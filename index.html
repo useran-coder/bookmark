@@ -51,6 +51,17 @@
   footer button:hover{color:var(--text)}
   /* 2026-11-19 사용자 요청: 도구 버튼을 약 50% 작게(→ 같은 날 10% 키움) + 여러 칸으로 배열 (넓은 화면 3칸, 보통 2칸, 휴대폰 1칸) */
   header{margin-bottom:26px}
+  /* 2026-11-30 출고매칭 레포트 카드(금일 수주·일일 매출현황) — 출고매칭(codematch v160)이 이 PC 저장소 sm_rpt_sum_v1 에 남긴 요약 */
+  #list .rpt{height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  #list .rpt .rh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+  #list .rpt .rh b{font-size:15px;color:var(--text)}
+  #list .rpt .rbs{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
+  #list .rpt a.rb{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.02);transition:background .15s,transform .15s;min-width:0}
+  #list .rpt a.rb:hover,#list .rpt a.rb:focus-visible{background:var(--card-h);transform:translateY(-1px);outline:none}
+  #list .rpt .rt{font-size:14px;font-weight:700;color:var(--codematch)}
+  #list .rpt .rt .rp{font-style:normal;font-size:12px;font-weight:700;color:#000;background:var(--codematch);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
+  #list .rpt .ra{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #list .rpt .rs{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   main#list{width:min(1300px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
   @media (max-width:1100px){ main#list{grid-template-columns:repeat(2,minmax(0,1fr))} }
   #list .row{display:block}
@@ -756,6 +767,42 @@ button,input,select,textarea{font-family:inherit}
         '<span class="arrow">→</span></a>';
     list.appendChild(row);
   });
+
+  // 2026-11-30 출고매칭 레포트 카드: 버튼 2개(금일 수주·일일 매출현황) → 출고매칭 ?rp=order|sales 로 레포트 창 바로 열기
+  (function(){
+    var CM='https://useran-coder.github.io/codematch/';
+    var row=document.createElement('div'); row.className='row';
+    row.innerHTML='<div class="rpt"><div class="rh"><span>🖨️</span><b>출고매칭 레포트</b><span id="rptAt" style="margin-left:auto;font-size:12px"></span></div>'+
+      '<div class="rbs"><a class="rb" id="rpO" href="'+CM+'?rp=order" target="_blank" rel="noopener"><span class="rt">금일 수주</span><span class="ra">–</span><span class="rs">주문현황 –</span></a>'+
+      '<a class="rb" id="rpS" href="'+CM+'?rp=sales" target="_blank" rel="noopener"><span class="rt">일일 매출현황</span><span class="ra">–</span><span class="rs">출고현황 –</span></a></div></div>';
+    list.appendChild(row);
+    function won(n){ return (n==null||isNaN(n))?'–':Math.round(n).toLocaleString('ko-KR')+'원'; }
+    function md(x){ if(!x) return ''; var d=new Date(x); if(isNaN(d)){ var m=/(\d{4})-(\d{2})-(\d{2})/.exec(String(x)); return m?m[2]+'-'+m[3]:String(x); }
+      var k=kst(d); function z(v){return (v<10?'0':'')+v}
+      return z(k.m)+'-'+z(k.d)+' '+z(k.h)+':'+z(k.mi); }
+    function dd(x){ var m=/(\d{4})-(\d{2})-(\d{2})/.exec(String(x||'')); return m?(+m[2])+'/'+(+m[3]):''; }
+    function paint(){
+      var v=null; try{ v=JSON.parse(localStorage.getItem('sm_rpt_sum_v1')||'null'); }catch(e){}
+      var o=$('rpO'), s=$('rpS');
+      if(!v){
+        o.querySelector('.ra').textContent='–'; s.querySelector('.ra').textContent='–';
+        o.querySelector('.rs').textContent='출고매칭 한 번 열면 표시'; s.querySelector('.rs').textContent='출고매칭 한 번 열면 표시';
+        s.querySelector('.rt').textContent='일일 매출현황'; $('rptAt').textContent=''; return;
+      }
+      o.querySelector('.ra').textContent=(v.oDay?dd(v.oDay)+' ':'')+won(v.oAmt);
+      o.querySelector('.rs').textContent='주문현황 '+(v.oAt?md(v.oAt):'–')+(v.oBy?' · '+v.oBy:'');
+      s.querySelector('.ra').textContent=(v.sM?v.sM+'월 ':'')+won(v.sAmt);
+      s.querySelector('.rt').innerHTML='일일 매출현황'+(v.sPct!=null?' <i class="rp">목표 '+(Math.round(v.sPct*10)/10).toFixed(1)+'%</i>':'');
+      s.querySelector('.rs').textContent='출고현황 '+(v.sAt?md(v.sAt):'–')+(v.sBy?' · '+v.sBy:'');
+      o.title='금일 수주 레포트 열기'+(v.oDay?' ('+v.oDay+' 수주 합계)':'');
+      s.title='일일 매출현황 레포트 열기'+(v.sDay?' ('+v.sDay+'까지 그달 매출 누계·목표달성률)':'');
+      $('rptAt').textContent=v.at?'기준 '+md(v.at):'';
+    }
+    paint();
+    window.addEventListener('storage',function(e){ if(!e.key||e.key==='sm_rpt_sum_v1') paint(); });
+    window.addEventListener('focus',paint);
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) paint(); });
+  })();
 
   function show(t, info){
     var box = $('upd-'+t.key);
