@@ -784,8 +784,8 @@ button,input,select,textarea{font-family:inherit}
   (function(){
     var CM='https://useran-coder.github.io/codematch/';
     var row=document.createElement('div'); row.className='row';
-    row.innerHTML='<div class="rpt"><div class="rh"><span>🖨️</span><b>출고매칭 레포트</b><span id="rptAt" style="margin-left:auto;font-size:12px"></span></div>'+
-      '<div class="rbs"><a class="rb" id="rpO" href="'+CM+'?rp=order" target="_blank" rel="noopener"><span class="rt">금일 수주</span><span class="ra">–</span><span class="rs">주문현황 –</span></a>'+
+    row.innerHTML='<div class="rpt">'+
+      '<div class="rbs"><a class="rb" id="rpO" href="'+CM+'?rp=order" target="_blank" rel="noopener"><span class="rt">일일 수주현황</span><span class="ra">–</span><span class="rs">주문현황 –</span></a>'+
       '<a class="rb" id="rpS" href="'+CM+'?rp=sales" target="_blank" rel="noopener"><span class="rt">일일 매출현황</span><span class="ra">–</span><span class="rs">출고현황 –</span></a></div></div>';
     list.appendChild(row);
     // 2026-12-01 버튼 누르면 출고매칭 화면 대신 레포트 창만(홈 위에 띄움). 창은 닫아도 남겨 두어 다음엔 바로 열림
@@ -835,16 +835,16 @@ button,input,select,textarea{font-family:inherit}
       if(!v){
         o.querySelector('.ra').textContent='–'; s.querySelector('.ra').textContent='–';
         o.querySelector('.rs').textContent='출고매칭 한 번 열면 표시'; s.querySelector('.rs').textContent='출고매칭 한 번 열면 표시';
-        s.querySelector('.rt').textContent='일일 매출현황'; $('rptAt').textContent=''; return;
+        s.querySelector('.rt').textContent='일일 매출현황'; return;
       }
       o.querySelector('.ra').textContent=(v.oDay?dd(v.oDay)+' ':'')+won(v.oAmt);
       o.querySelector('.rs').textContent='주문현황 '+(v.oAt?md(v.oAt):'–')+(v.oBy?' · '+v.oBy:'');
       s.querySelector('.ra').textContent=(v.sM?v.sM+'월 ':'')+won(v.sAmt);
       s.querySelector('.rt').innerHTML='일일 매출현황'+(v.sPct!=null?' <i class="rp">목표 '+(Math.round(v.sPct*10)/10).toFixed(1)+'%</i>':'');
       s.querySelector('.rs').textContent='출고현황 '+(v.sAt?md(v.sAt):'–')+(v.sBy?' · '+v.sBy:'');
-      o.title='금일 수주 레포트 열기'+(v.oDay?' ('+v.oDay+' 수주 합계)':'');
+      o.title='일일 수주현황 레포트 열기'+(v.oDay?' ('+v.oDay+' 수주 합계)':'');
       s.title='일일 매출현황 레포트 열기'+(v.sDay?' ('+v.sDay+'까지 그달 매출 누계·목표달성률)':'');
-      $('rptAt').textContent=v.at?'기준 '+md(v.at):'';
+      o.title+=v.at?'\n기준 '+md(v.at):''; s.title+=v.at?'\n기준 '+md(v.at):'';
     }
     paint();
     window.addEventListener('storage',function(e){ if(!e.key||e.key==='sm_rpt_sum_v1') paint(); });
