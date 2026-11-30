@@ -62,6 +62,18 @@
   #list .rpt .rt .rp{font-style:normal;font-size:12px;font-weight:700;color:#000;background:var(--codematch);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
   #list .rpt .ra{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #list .rpt .rs{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 2026-12-01 레포트 카드 버튼 → 출고매칭 «레포트만 보기»(?rp=…&only=1)를 홈 화면 위 창(iframe)으로 */
+  #rpv{position:fixed;inset:0;z-index:60;display:none;background:rgba(0,0,0,.55)}
+  #rpv.on{display:block}
+  #rpv.ready{background:transparent}
+  #rpv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;visibility:hidden;color-scheme:light}
+  #rpv.ready iframe{visibility:visible}
+  #rpv .ld{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;text-align:center;font-size:14px;color:var(--text);min-width:260px}
+  #rpv.ready .ld{display:none}
+  #rpv .ld .sp{width:26px;height:26px;margin:0 auto 10px;border:3px solid var(--line);border-top-color:var(--codematch);border-radius:50%;animation:rpvSp .8s linear infinite}
+  @keyframes rpvSp{to{transform:rotate(360deg)}}
+  #rpv .ld .sm{font-size:12px;color:var(--sub);margin-top:8px}
+  #rpv .ld button{margin-top:10px;background:none;border:1px solid var(--line);color:var(--sub);border-radius:8px;padding:4px 12px;cursor:pointer;font:inherit;font-size:12px}
   main#list{width:min(1300px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
   @media (max-width:1100px){ main#list{grid-template-columns:repeat(2,minmax(0,1fr))} }
   #list .row{display:block}
@@ -776,6 +788,42 @@ button,input,select,textarea{font-family:inherit}
       '<div class="rbs"><a class="rb" id="rpO" href="'+CM+'?rp=order" target="_blank" rel="noopener"><span class="rt">금일 수주</span><span class="ra">–</span><span class="rs">주문현황 –</span></a>'+
       '<a class="rb" id="rpS" href="'+CM+'?rp=sales" target="_blank" rel="noopener"><span class="rt">일일 매출현황</span><span class="ra">–</span><span class="rs">출고현황 –</span></a></div></div>';
     list.appendChild(row);
+    // 2026-12-01 버튼 누르면 출고매칭 화면 대신 레포트 창만(홈 위에 띄움). 창은 닫아도 남겨 두어 다음엔 바로 열림
+    var rpv=null, rpvReady=false, rpvKind='';
+    function rpvClose(){ if(!rpv) return; rpv.classList.remove('on'); }
+    function rpvOpen(kind){
+      if(!rpv){
+        rpv=document.createElement('div'); rpv.id='rpv';
+        rpv.innerHTML='<div class="ld"><div class="sp"></div><div class="tt">레포트 준비 중…</div><div class="sm">출고매칭 자료 불러오는 중 (처음 한 번만 몇 초)</div><button type="button">닫기</button></div>';
+        rpv.querySelector('.ld button').onclick=rpvClose;
+        document.body.appendChild(rpv);
+        window.addEventListener('message',function(e){
+          if(e.origin!==location.origin && e.origin!=='https://useran-coder.github.io') return;
+          var d=e.data; if(!d||!d.smRp) return;
+          if(d.smRp==='ready'){ rpvReady=true; rpv.classList.add('ready'); }
+          else if(d.smRp==='close'){ rpvClose(); }
+          else if(d.smRp==='fail'){ rpv.querySelector('.tt').textContent='레포트를 못 열었음'; rpv.querySelector('.sm').textContent=d.msg||'출고매칭에서 자료 확인 필요'; }
+        });
+        document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&rpv&&rpv.classList.contains('on')&&!rpvReady) rpvClose(); });
+      }
+      rpvKind=kind; rpv.classList.add('on');
+      var f=rpv.querySelector('iframe');
+      if(f&&rpvReady){ try{ f.contentWindow.postMessage({smRp:'open',kind:kind},'*'); f.focus(); }catch(e){} return; }
+      if(!f){
+        f=document.createElement('iframe'); f.title='출고매칭 레포트';
+        f.setAttribute('allow','clipboard-write; web-share');
+        f.src=CM+'?rp='+kind+'&only=1';
+        rpv.appendChild(f);
+      } else {
+        try{ f.contentWindow.postMessage({smRp:'open',kind:kind},'*'); }catch(e){}
+      }
+    }
+    [['rpO','order'],['rpS','sales']].forEach(function(x){
+      $(x[0]).addEventListener('click',function(e){
+        if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey) return; // 새 탭 열기는 그대로
+        e.preventDefault(); rpvOpen(x[1]);
+      });
+    });
     function won(n){ return (n==null||isNaN(n))?'–':Math.round(n).toLocaleString('ko-KR')+'원'; }
     function md(x){ if(!x) return ''; var d=new Date(x); if(isNaN(d)){ var m=/(\d{4})-(\d{2})-(\d{2})/.exec(String(x)); return m?m[2]+'-'+m[3]:String(x); }
       var k=kst(d); function z(v){return (v<10?'0':'')+v}
