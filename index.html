@@ -265,8 +265,58 @@
   .srh .c{font-size:13px;color:var(--sub)}
   .srh .x{margin-left:auto;background:none;border:1px solid var(--line);color:var(--sub);border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
   .srh .x:hover{color:var(--text)}
-  .arif{display:block;width:100%;height:calc(100vh - 150px);min-height:560px;border:0;border-radius:12px;background:#fff;color-scheme:light}
-  .arif.bk{height:calc(100vh - 196px)}
+  /* 미수관리 업체 상세(홈 화면에 직접 그림) */
+  .arhid{position:fixed;left:-12000px;top:0;width:1300px;height:900px;border:0;visibility:hidden;pointer-events:none}
+  .arx{display:flex;flex-direction:column;gap:14px}
+  .ax-kps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+  .ax-kp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+  .ax-kp .l{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
+  .ax-kp b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ax-kp small{display:block;margin-top:5px;font-size:11.5px;line-height:1.5;color:var(--sub)}
+  .ax-kp.dg{border-color:#7f1d1d;background:#170d0e} .ax-kp.dg b{color:#fca5a5}
+  .ax-kp.wn{border-color:#78350f;background:#16110a} .ax-kp.wn b{color:#fcd34d}
+  .ax-kp.gd{border-color:#14532d;background:#0b140e} .ax-kp.gd b{color:#86efac}
+  .ax-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+  .ax-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .ax-h b{font-size:15px} .ax-h span{margin-left:auto;font-size:12px;color:var(--sub)}
+  .ax-h i.cash,.ax-h i.bill{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 8px;background:#34d399} .ax-h i.bill{background:#a78bfa}
+  .ax-svg{overflow-x:auto} .ax-svg svg{min-width:760px}
+  .ax-bill{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--sub);margin-top:6px}
+  .ax-bill .inc{color:#fb923c} .ax-bill .exp{color:#22d3ee}
+  .ax-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .ax-chip{font-size:12.5px;background:#15171b;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--text)}
+  .ax-chip i{font-style:normal;color:var(--sub);margin-right:2px} .ax-chip.neg{color:#fca5a5}
+  .ax-plan{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+  .ax-plan .ax-ph{font-weight:700} .ax-plan i{font-style:normal;color:var(--sub);font-size:12px;margin-right:6px}
+  .ax-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
+  .ax-tw{overflow-x:auto}
+  .ax-tbl{width:100%;min-width:900px;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .ax-tbl th{font-size:12px;font-weight:600;color:var(--sub);text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom}
+  .ax-tbl th:first-child,.ax-tbl td.c{text-align:center}
+  .ax-tbl th span,.ax-tbl th small{display:block;font-size:10.5px;font-weight:400}
+  .ax-tbl td{text-align:right;padding:7px 8px;border-bottom:1px solid #1c1f24;white-space:nowrap}
+  .ax-tbl tbody tr:hover td{background:#14161a}
+  .ax-tbl tr.ar-opening-row td{background:#17140b}
+  .ax-tbl tfoot td{font-weight:700;border-top:1px solid #3a3f47;border-bottom:0;background:#121418}
+  .ax-tbl .ar-neg{color:#f87171} .ax-tbl .ar-pos{color:#60a5fa} .ax-tbl .ar-muted{color:#6b7280} .ax-tbl .ar-od-v1220{color:#c4b5fd}
+  .ax-tbl .ar-dm-prev-inline{display:inline-flex;gap:4px;align-items:baseline}
+  .ax-agsum{font-size:12.5px;background:#15171b;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+  .ax-agr{display:grid;grid-template-columns:150px 1fr 96px 36px;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid #1c1f24;font-size:12.5px}
+  .ax-agr.none{color:#6b7280}
+  .ax-agr small{color:var(--sub)} .ax-agr .tr{height:8px;background:#1f2228;border-radius:5px;overflow:hidden} .ax-agr .tr i{display:block;height:100%;border-radius:5px}
+  .ax-agr .v{text-align:right;font-variant-numeric:tabular-nums} .ax-agr .p{text-align:right;color:var(--sub)}
+  .ax-agr em{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-top:3px;display:inline-block}
+  .ax-agr em.has{background:#0c2a3a;color:#7dd3fc} .ax-agr em.old{background:#3a0f12;color:#fca5a5}
+  .ax-recb{margin-top:12px;background:#11141a;border:1px solid #1e3a5f;border-radius:10px;padding:10px 12px}
+  .ax-rt{font-size:13px;font-weight:700;margin-bottom:6px}
+  .ax-rec{width:100%;border-collapse:collapse;font-size:12.5px}
+  .ax-rec td{padding:6px 4px;border-bottom:1px solid #1c1f24;vertical-align:top}
+  .ax-rec td.sg{width:20px;color:var(--sub);text-align:center} .ax-rec td.v{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+  .ax-rec .nt{font-size:11.5px;color:var(--sub);margin-top:2px}
+  .ax-rec tr.sub td{color:var(--sub)} .ax-rec tr.tot td{border-top:1px solid #3a3f47;background:#141821} .ax-rec tr:last-child td{border-bottom:0}
+  .ax-rec .pos{color:#60a5fa} .ax-rec .neg{color:#f87171}
+  @media(max-width:1400px){ .ax-kps{grid-template-columns:repeat(4,minmax(0,1fr))} .ax-grid{grid-template-columns:1fr} }
+  @media(max-width:700px){ .ax-kps{grid-template-columns:repeat(2,minmax(0,1fr))} .ax-agr{grid-template-columns:110px 1fr 84px 32px} }
   .sbox{background:var(--card);border:1px solid var(--line);border-radius:12px}
   .sbox table{width:100%;min-width:1100px;border-collapse:separate;border-spacing:0;font-size:13px}
   .sbox td.nm{white-space:nowrap}
@@ -2082,24 +2132,111 @@ button,input,select,textarea{font-family:inherit}
     $('srin').querySelectorAll('th[data-ak]').forEach(function(t){ t.addEventListener('click', function(){ var nk=t.getAttribute('data-ak'); if(AR.sk===nk) AR.dir=-AR.dir; else { AR.sk=nk; AR.dir=(nk==='cust'||nk==='manager'||nk==='risk')?1:-1; } arList(); }); });
     $('srin').querySelectorAll('tr.pick[data-ai]').forEach(function(tr){ tr.addEventListener('click', function(){ var c=AR.view[+tr.getAttribute('data-ai')]; nav(function(){ arOpen(c, true); }); }); });
   }
-  /* 2026-12-01 : 업체 미수 상세 = 미수관리 페이지(sales/ar.html?cust=업체명&emb=1) 그대로 넣음
-     (매출분석 v1892 : 준비 끝난 뒤 업체별 상세 탭으로 엶, 위 메뉴 숨김 · 계산·화면이 미수관리 페이지와 같음) */
-  var AR_PAGE='https://useran-coder.github.io/sales/ar.html';
+  /* 2026-12-01 (2차) : 업체 미수 상세 = 홈 검은 화면 안에 직접 그림(미수관리 페이지로 안 감)
+     숫자는 미수관리 페이지와 꼭 같아야 해서 숨은 미수관리 화면(sales/ar.html?cust=&emb=1, 매출분석 v1893)이 계산·그린 업체별 상세에서
+     KPI·월별 차트·월별 표·미수 기간·전년 이월 회수현황·회수계획 값을 읽어 와 홈 모양으로 다시 그림.
+     숨은 화면은 한 번만 열고 다음 업체는 {arEmb:'open'} 으로 바꿈(빠름). */
+  var AR_PAGE='https://useran-coder.github.io/sales/ar.html', ARX={f:null, ready:false, want:'', tok:0, pt:0};
   function arOpen(c, fromList){ return arFrame(c.cust, fromList||(AR&&AR.hits&&AR.hits.length>1)); }
   function arFrame(name, back){
-    var src=AR_PAGE+'?cust='+encodeURIComponent(name)+'&emb=1', full=AR_PAGE+'?cust='+encodeURIComponent(name);
-    show(head('<span id="arFT">'+esc(name)+'</span> 미수 현황', '<a href="'+full+'" target="_blank" rel="noopener" style="color:#60a5fa">미수관리 페이지로 열기 ↗</a>')+
-      (back?'<button type="button" class="co-tab" id="arBack" style="margin-bottom:10px">← 목록으로</button>':'')+
-      '<div class="snote" id="arNo" style="display:none;margin:0 0 10px"></div>'+
-      '<iframe id="arIf" class="arif'+(back?' bk':'')+'" src="'+src+'" title="미수관리"></iframe>');
+    ARX.want=name; var tok=++ARX.tok;
+    show(head('<span id="arFT">'+esc(name)+'</span> 미수 현황', '<span id="arFS"></span> · <a href="'+AR_PAGE+'?cust='+encodeURIComponent(name)+'" target="_blank" rel="noopener" style="color:#60a5fa">미수관리 페이지 ↗</a>')+
+      (back?'<button type="button" class="co-tab" id="arBack" style="margin-bottom:12px">← 목록으로</button>':'')+
+      '<div class="snote" id="arLd">미수관리 자료 계산 중 <b id="arPct"></b></div><div id="arX" class="arx"></div>');
     var bk=$('arBack'); if(bk) bk.addEventListener('click', function(){ nav(arList); });
+    var f=ARX.f;
+    if(f && f.isConnected && ARX.ready){ try{ f.contentWindow.postMessage({arEmb:'open', cust:name}, location.origin); }catch(_e){} }
+    else {
+      if(f) f.remove();
+      f=document.createElement('iframe'); f.className='arhid'; f.setAttribute('aria-hidden','true'); f.tabIndex=-1;
+      f.src=AR_PAGE+'?cust='+encodeURIComponent(name)+'&emb=1'; document.body.appendChild(f); ARX.f=f; ARX.ready=false;
+    }
+    clearInterval(ARX.pt);
+    ARX.pt=setInterval(function(){   /* 숨은 화면 준비 % 표시 */
+      if(tok!==ARX.tok || !$('arPct')){ clearInterval(ARX.pt); return; }
+      try{ var d=ARX.f.contentDocument, e=d&&(d.querySelector('#readyGateV1129 .rgPct')||d.querySelector('#pxLdV2 div[style*="font-size:54px"]')); $('arPct').textContent=e?e.textContent.replace(/\s/g,''):''; }catch(_e){}
+    }, 300);
   }
   window.addEventListener('message', function(e){
     var d=e.data; if(!d || !d.arEmb || e.origin!==location.origin) return;
-    var f=$('arIf'); if(!f || e.source!==f.contentWindow) return;
-    if(d.arEmb==='shown'){ var t=$('arFT'); if(t) t.textContent=d.cust||''; }
-    else if(d.arEmb==='none'){ var n=$('arNo'); if(n){ n.style.display='block'; n.textContent='«'+(d.cust||'')+'» 미수 자료 없음 (분석연도 기준) · 아래는 미수관리 종합현황'; } }
+    if(!ARX.f || e.source!==ARX.f.contentWindow) return;
+    if(d.ask!=null && d.ask!==ARX.want) return;   /* 이전 검색 응답 */
+    var tok=ARX.tok;
+    if(d.arEmb==='shown'){ ARX.ready=true; ARX.cust=d.cust||''; [350,2500,8000].forEach(function(ms){ setTimeout(function(){ if(tok===ARX.tok) arBuild(); }, ms); }); }
+    else if(d.arEmb==='none'){ ARX.ready=true; clearInterval(ARX.pt); var l=$('arLd'); if(l) l.innerHTML='«'+esc(d.cust||'')+'» 미수 자료 없음 (분석연도 기준)'; }
+    else if(d.arEmb==='gate'){ clearInterval(ARX.pt); var l2=$('arLd'); if(l2) l2.innerHTML='미수관리 로그인 필요 · <a href="'+AR_PAGE+'" target="_blank" rel="noopener" style="color:#60a5fa">미수관리 페이지</a>에서 로그인 후 다시 검색'; if(ARX.f){ ARX.f.remove(); ARX.f=null; ARX.ready=false; } }
   });
+  /* SVG 는 원래 색을 그대로 옮기고(계산된 스타일을 줄마다 적음) 밝은 배경용 색만 어두운 화면용으로 바꿈 */
+  function arRgb(c){ var m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c||''); return m?[+m[1],+m[2],+m[3],m[4]==null?1:+m[4]]:null; }
+  function arLum(r){ return (0.299*r[0]+0.587*r[1]+0.114*r[2])/255; }
+  function arSvgClone(src){
+    var dst=src.cloneNode(true), A=[src].concat([].slice.call(src.querySelectorAll('*'))), B=[dst].concat([].slice.call(dst.querySelectorAll('*')));
+    for(var i=0;i<A.length;i++){
+      var cs; try{ cs=getComputedStyle(A[i]); }catch(_e){ continue; }
+      var t=A[i].tagName.toLowerCase(), st=[];
+      if(cs.display==='none'){ B[i].setAttribute('style','display:none'); continue; }
+      var fl=arRgb(cs.fill), sk=arRgb(cs.stroke);
+      var fill=cs.fill, stroke=cs.stroke;
+      if(fl && fl[3]>0){ var L=arLum(fl); if(t==='text'||t==='tspan'){ if(L<0.45) fill=L<0.3?'#d1d5db':'#9aa0a8'; } else if(L>0.93) fill='#0b0c0e'; }
+      if(sk && sk[3]>0){ var L2=arLum(sk); if(L2>0.85) stroke=(t==='line'||t==='path')?'#2a2f37':'#0b0c0e'; }
+      if(t!=='svg' && t!=='g'){ st.push('fill:'+fill, 'stroke:'+stroke); if(cs.strokeWidth) st.push('stroke-width:'+cs.strokeWidth); if(cs.strokeDasharray && cs.strokeDasharray!=='none') st.push('stroke-dasharray:'+cs.strokeDasharray); }
+      if(t==='text'||t==='tspan'){ st.push('font-size:'+cs.fontSize, 'font-weight:'+cs.fontWeight); }
+      if(cs.opacity!=='1') st.push('opacity:'+cs.opacity);
+      B[i].setAttribute('style', st.join(';'));
+      B[i].removeAttribute('class');
+    }
+    dst.removeAttribute('data-focus'); dst.setAttribute('style','display:block;width:100%;height:auto');
+    return dst;
+  }
+  function arTxt(el){ return el ? String(el.innerText||el.textContent||'').trim() : ''; }
+  function arBuild(){
+    var box=$('arX'); if(!box || !ARX.f) return;
+    var d; try{ d=ARX.f.contentDocument; }catch(_e){ return; } if(!d) return;
+    var R=d.getElementById('result'); if(!R || !R.querySelector('.ar-dm-tbl, .ar-search-top-v1199')) return;
+    var cust=ARX.cust||'';
+    var o='';
+    /* ① KPI 7개 */
+    var kp=[].slice.call(R.querySelectorAll('.ar-search-top-v1199 .ar-kpi'));
+    if(kp.length) o+='<div class="ax-kps">'+kp.map(function(k){
+      var cl=/danger/.test(k.className)?'dg':/warn/.test(k.className)?'wn':/good/.test(k.className)?'gd':'';
+      return '<div class="ax-kp '+cl+'"><span class="l">'+esc(arTxt(k.querySelector('.k')))+'</span><b>'+esc(arTxt(k.querySelector('.v')))+'</b><small>'+esc(arTxt(k.querySelector('.s'))).replace(/\n+/g,'<br>')+'</small></div>'; }).join('')+'</div>';
+    /* ② 월별 차트 */
+    var sv=R.querySelector('.ar-search-top-v1199 svg.ar-svg, .ar-dashboard-chart svg.ar-svg'), ct=R.querySelector('.ar-dashboard-chart .ar-card-title');
+    if(sv){ o+='<div class="ax-card"><div class="ax-h"><b>'+esc(arTxt(ct&&ct.firstElementChild)||'📈 월별 매출·수금·추정미수 추이')+'</b><span>'+esc(arTxt(ct&&ct.querySelector('.ar-muted')))+'</span></div><div class="ax-svg" id="axSvg"></div>';
+      var bs=R.querySelector('.arBillSumV1719'); if(bs) o+='<div class="ax-bill">'+[].slice.call(bs.children).map(function(x){ return '<span class="'+(/inc/.test(x.className)?'inc':/exp/.test(x.className)?'exp':'')+'">'+esc(arTxt(x))+'</span>'; }).join('')+'</div>';
+      o+='</div>'; }
+    /* ③ 업체 요약 줄 + 회수계획 값 */
+    var chips=[].slice.call(R.querySelectorAll('.ar-summary-strip .ar-summary-chip'));
+    var fv=function(id){ var e=d.getElementById(id); if(!e) return ''; if(e.tagName==='SELECT'){ var op=e.options[e.selectedIndex]; return op&&e.value?arTxt(op):''; } return String(e.value||'').trim(); };
+    var pl=[['arOpening','전년 이월금'],['arBalance','실제 미수잔액'],['arGrade','신용등급'],['arPay','결제일(일)'],['arPlanStatus','회수상태'],['arPlanDate','회수예정일'],['arPlanOwner','담당자'],['arPlanAction','다음 조치'],['arPlanMemo','관리 메모']]
+      .map(function(x){ return [x[1], fv(x[0])]; }).filter(function(x){ return x[1]; });
+    if(chips.length||pl.length) o+='<div class="ax-card ax-info">'+(chips.length?'<div class="ax-chips">'+chips.map(function(c){ var r=c.querySelector('.ar-risk'); var fc=c.firstChild, lb=(fc&&fc.nodeType===3)?fc.textContent.trim():'', all=arTxt(c), vl=lb&&all.indexOf(lb)===0?all.slice(lb.length).trim():all; return '<span class="ax-chip'+(c.querySelector('.ar-neg')?' neg':'')+'">'+(lb?'<i>'+esc(lb)+'</i> ':'')+esc(vl)+'</span>'; }).join('')+'</div>':'')+
+      (pl.length?'<div class="ax-plan"><span class="ax-ph">회수계획</span>'+pl.map(function(x){ return '<span><i>'+x[0]+'</i>'+esc(x[1])+'</span>'; }).join('')+'</div>':'')+'</div>';
+    /* ④ 월별 표 + 미수 기간·전년 이월 */
+    var tb=R.querySelector('table.ar-dm-tbl'), mt=R.querySelector('.ar-detail-months .ar-card-title'), ag=R.querySelector('.ar-detail-aging-card');
+    o+='<div class="ax-grid">';
+    if(tb){ var tc=tb.cloneNode(true); tc.removeAttribute('style'); tc.querySelectorAll('[style]').forEach(function(x){ if(!/^(B|SPAN)$/.test(x.tagName)) x.removeAttribute('style'); }); tc.querySelectorAll('colgroup').forEach(function(x){ x.remove(); });
+      tc.querySelectorAll('[data-rm1183]').forEach(function(x){ ['data-rm1183','data-ry1183','data-rc1183'].forEach(function(a){ x.removeAttribute(a); }); });
+      tc.className='ax-tbl';
+      o+='<div class="ax-card ax-mon"><div class="ax-h"><b>'+esc(arTxt(mt&&mt.firstChild&&mt.firstChild.nodeType===3?{innerText:mt.firstChild.textContent}:null)||'월별 매출·수금')+'</b><span><i class="cash"></i>현금 <i class="bill"></i>어음</span></div><div class="ax-tw">'+tc.outerHTML+'</div></div>'; }
+    if(ag){ var sm=ag.querySelector('.ar-ag-summ-v1211'), rows=[].slice.call(ag.querySelectorAll('.ar-aging-row'));
+      o+='<div class="ax-card ax-ag"><div class="ax-h"><b>⏳ 미수 기간</b></div>'+(sm?'<div class="ax-agsum">'+sm.innerHTML+'</div>':'')+
+        rows.map(function(r){ var b=r.querySelector(':scope > b'), lab=b?b.cloneNode(true):null, tags='';
+          if(lab){ lab.querySelectorAll('.ar-ag-tag-v1211').forEach(function(t){ tags+='<em class="'+(/old/.test(t.className)?'old':'has')+'">'+esc(arTxt(t))+'</em>'; t.remove(); }); }
+          var mon=lab&&lab.querySelector('.ar-aging-mon'), mt2=mon?arTxt(mon):''; if(mon) mon.remove();
+          var fill=r.querySelector('.ar-aging-fill'), sp=r.querySelectorAll(':scope > span');
+          return '<div class="ax-agr'+(/none/.test(r.className)?' none':'')+'"><span class="lb"><b>'+esc(arTxt(lab))+'</b> <small>'+esc(mt2)+'</small>'+(tags?'<br>'+tags:'')+'</span><span class="tr"><i style="width:'+(fill?fill.style.width:'0')+';background:'+(fill?fill.style.background:'#555')+'"></i></span><b class="v">'+esc(arTxt(sp[0]))+'</b><span class="p">'+esc(arTxt(sp[1]))+'</span></div>'; }).join('');
+      var rc=ag.querySelector('.ar-opening-recovery');
+      if(rc){ var rt=rc.querySelector('.ar-opening-recovery-title'), rl=rc.querySelector('table'); var rlc=rl?rl.cloneNode(true):null; if(rlc){ rlc.className='ax-rec'; rlc.querySelectorAll('colgroup').forEach(function(x){ x.remove(); }); rlc.querySelectorAll('[style]').forEach(function(x){ x.removeAttribute('style'); }); }
+        o+='<div class="ax-recb"><div class="ax-rt">'+esc(arTxt(rt))+'</div>'+(rlc?rlc.outerHTML:'')+'</div>'; }
+      o+='</div>'; }
+    o+='</div>';
+    box.innerHTML=o;
+    if(sv){ var hs=$('axSvg'); if(hs) hs.appendChild(arSvgClone(sv)); }
+    var t=$('arFT'); if(t&&cust) t.textContent=cust;
+    var mtd=d.querySelector('#result .ar-meta'); var fs=$('arFS'); if(fs) fs.textContent=arTxt(mtd).split('\n')[0].replace(/\s*🟢.*$/,'');
+    var l=$('arLd'); if(l) l.remove(); clearInterval(ARX.pt);
+  }
 
   /* ── 제품/원자재 검색: 제품별 제조원가 프로그램(/product/)의 BOM(제품 → 반제품 → 원자재)으로
         제품이 쓰는 원자재, 원자재가 들어가는 제품을 찾음. 이 PC에서 제조원가 프로그램에 직접 추가한 BOM(dbfastec_cost_user_bom_v1)도 합침 ── */
