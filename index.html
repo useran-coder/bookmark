@@ -58,8 +58,9 @@
   #list .rpt .rbs{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
   #list .rpt a.rb{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.02);transition:background .15s,transform .15s;min-width:0}
   #list .rpt a.rb:hover,#list .rpt a.rb:focus-visible{background:var(--card-h);transform:translateY(-1px);outline:none}
-  #list .rpt .rt{font-size:14px;font-weight:700;color:var(--codematch)}
-  #list .rpt .rt .rp{font-style:normal;font-size:12px;font-weight:700;color:#000;background:var(--codematch);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
+  #list .rpt .rt{font-size:14px;font-weight:700;color:#facc15;white-space:nowrap;display:flex;align-items:center;gap:5px;min-width:0}
+  #list .rpt .rt .rtt{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #list .rpt .rt .rp{flex:0 0 auto;font-style:normal;white-space:nowrap;font-size:12px;font-weight:700;color:#facc15;border:1px solid rgba(250,204,21,.55);border-radius:6px;padding:0 5px;vertical-align:1px}
   #list .rpt .ra{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #list .rpt .rs{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 2026-12-01 레포트 카드 버튼 → 출고매칭 «레포트만 보기»(?rp=…&only=1)를 홈 화면 위 창(iframe)으로 */
@@ -789,9 +790,10 @@ button,input,select,textarea{font-family:inherit}
       '<a class="rb" id="rpS" href="'+CM+'?rp=sales" target="_blank" rel="noopener"><span class="rt">일일 매출현황</span><span class="ra">–</span><span class="rs">출고현황 –</span></a></div></div>';
     list.appendChild(row);
     // 2026-12-01 버튼 누르면 출고매칭 화면 대신 레포트 창만(홈 위에 띄움). 창은 닫아도 남겨 두어 다음엔 바로 열림
-    var rpv=null, rpvReady=false, rpvKind='';
+    var rpv=null, rpvReady=false, rpvKind='', rpvGate=false;
     function rpvClose(){ if(!rpv) return; rpv.classList.remove('on'); }
-    function rpvOpen(kind){
+    function rpvSend(kind){ var f=rpv&&rpv.querySelector('iframe'); if(f) try{ f.contentWindow.postMessage({smRp:'open',kind:kind},'*'); }catch(e){} }
+    function rpvEnsure(src){
       if(!rpv){
         rpv=document.createElement('div'); rpv.id='rpv';
         rpv.innerHTML='<div class="ld"><div class="sp"></div><div class="tt">레포트 준비 중…</div><div class="sm">출고매칭 자료 불러오는 중 (처음 한 번만 몇 초)</div><button type="button">닫기</button></div>';
@@ -803,21 +805,29 @@ button,input,select,textarea{font-family:inherit}
           if(d.smRp==='ready'){ rpvReady=true; rpv.classList.add('ready'); }
           else if(d.smRp==='close'){ rpvClose(); }
           else if(d.smRp==='fail'){ rpv.querySelector('.tt').textContent='레포트를 못 열었음'; rpv.querySelector('.sm').textContent=d.msg||'출고매칭에서 자료 확인 필요'; }
+          else if(d.smRp==='gate'){ rpvGate=true; paint(); if(rpv.classList.contains('on')&&!rpvReady) rpvSend(rpvKind); }
+          else if(d.smRp==='loaded'){ rpvGate=false; paint(); if(rpv.classList.contains('on')&&!rpvReady) rpvSend(rpvKind); }
         });
         document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&rpv&&rpv.classList.contains('on')&&!rpvReady) rpvClose(); });
       }
-      rpvKind=kind; rpv.classList.add('on');
       var f=rpv.querySelector('iframe');
-      if(f&&rpvReady){ try{ f.contentWindow.postMessage({smRp:'open',kind:kind},'*'); f.focus(); }catch(e){} return; }
       if(!f){
         f=document.createElement('iframe'); f.title='출고매칭 레포트';
         f.setAttribute('allow','clipboard-write; web-share');
-        f.src=CM+'?rp='+kind+'&only=1';
-        rpv.appendChild(f);
-      } else {
-        try{ f.contentWindow.postMessage({smRp:'open',kind:kind},'*'); }catch(e){}
+        f.src=src; rpv.appendChild(f);
+        return true;
       }
+      return false;
     }
+    function rpvOpen(kind){
+      rpvKind=kind;
+      var fresh=rpvEnsure(CM+'?rp='+kind+'&only=1');
+      rpv.classList.add('on');
+      if(!fresh){ rpvSend(kind); if(rpvReady) try{ rpv.querySelector('iframe').focus(); }catch(e){} }
+    }
+    // 2026-12-01 출고매칭을 안 열어도 금액·시각 표시: 홈이 숨은 창으로 출고매칭을 미리 불러 요약(sm_rpt_sum_v1)을 새로 저장하게 함(레포트도 바로 열림)
+    function rpvPre(){ try{ rpvEnsure(CM+'?rp=order&only=1&bg=1'); }catch(e){} }
+    if(window.requestIdleCallback) setTimeout(function(){ requestIdleCallback(rpvPre,{timeout:4000}); },1500); else setTimeout(rpvPre,2500);
     [['rpO','order'],['rpS','sales']].forEach(function(x){
       $(x[0]).addEventListener('click',function(e){
         if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey) return; // 새 탭 열기는 그대로
@@ -834,13 +844,13 @@ button,input,select,textarea{font-family:inherit}
       var o=$('rpO'), s=$('rpS');
       if(!v){
         o.querySelector('.ra').textContent='–'; s.querySelector('.ra').textContent='–';
-        o.querySelector('.rs').textContent='출고매칭 한 번 열면 표시'; s.querySelector('.rs').textContent='출고매칭 한 번 열면 표시';
+        var w=rpvGate?'출고매칭 로그인 필요 · 누르면 로그인':'출고매칭 자료 불러오는 중…'; o.querySelector('.rs').textContent=w; s.querySelector('.rs').textContent=w;
         s.querySelector('.rt').textContent='일일 매출현황'; return;
       }
       o.querySelector('.ra').textContent=(v.oDay?dd(v.oDay)+' ':'')+won(v.oAmt);
       o.querySelector('.rs').textContent='주문현황 '+(v.oAt?md(v.oAt):'–')+(v.oBy?' · '+v.oBy:'');
       s.querySelector('.ra').textContent=(v.sM?v.sM+'월 ':'')+won(v.sAmt);
-      s.querySelector('.rt').innerHTML='일일 매출현황'+(v.sPct!=null?' <i class="rp">목표 '+(Math.round(v.sPct*10)/10).toFixed(1)+'%</i>':'');
+      s.querySelector('.rt').innerHTML='<span class="rtt">일일 매출현황</span>'+(v.sPct!=null?'<i class="rp">목표 '+(Math.round(v.sPct*10)/10).toFixed(1)+'%</i>':'');
       s.querySelector('.rs').textContent='출고현황 '+(v.sAt?md(v.sAt):'–')+(v.sBy?' · '+v.sBy:'');
       o.title='일일 수주현황 레포트 열기'+(v.oDay?' ('+v.oDay+' 수주 합계)':'');
       s.title='일일 매출현황 레포트 열기'+(v.sDay?' ('+v.sDay+'까지 그달 매출 누계·목표달성률)':'');
