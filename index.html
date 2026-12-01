@@ -797,7 +797,8 @@ button,input,select,textarea{font-family:inherit}
     // 2026-12-01 버튼 누르면 출고매칭 화면 대신 레포트 창만(홈 위에 띄움). 창은 닫아도 남겨 두어 다음엔 바로 열림
     var rpv=null, rpvReady=false, rpvKind='', rpvGate=false;
     function rpvClose(){ if(!rpv) return; rpv.classList.remove('on'); }
-    function rpvSend(kind){ var f=rpv&&rpv.querySelector('iframe'); if(f) try{ f.contentWindow.postMessage({smRp:'open',kind:kind},'*'); }catch(e){} }
+    function rpvDay(kind){ try{ var v=JSON.parse(localStorage.getItem('sm_rpt_sum_v1')||'null'); return v?(kind==='sales'?v.sDay:v.oDay)||'':''; }catch(e){ return ''; } }
+    function rpvSend(kind){ var f=rpv&&rpv.querySelector('iframe'); if(f) try{ f.contentWindow.postMessage({smRp:'open',kind:kind,day:rpvDay(kind)},'*'); }catch(e){} }
     function rpvEnsure(src){
       if(!rpv){
         rpv=document.createElement('div'); rpv.id='rpv';
@@ -826,9 +827,9 @@ button,input,select,textarea{font-family:inherit}
     }
     function rpvOpen(kind){
       rpvKind=kind;
-      var fresh=rpvEnsure(CM+'?rp='+kind+'&only=1');
+      var fresh=rpvEnsure(CM+'?rp='+kind+'&only=1'+(rpvDay(kind)?'&day='+rpvDay(kind):''));
       rpv.classList.add('on');
-      if(!fresh){ rpvSend(kind); if(rpvReady) try{ rpv.querySelector('iframe').focus(); }catch(e){} }
+      if(!fresh){ rpvReady=false; rpv.classList.remove('ready'); rpv.querySelector('.tt').textContent='레포트 준비 중…'; rpv.querySelector('.sm').textContent='최신 자료 받는 중'; rpvSend(kind); }
     }
     // 2026-12-01 출고매칭을 안 열어도 금액·시각 표시: 홈이 숨은 창으로 출고매칭을 미리 불러 요약(sm_rpt_sum_v1)을 새로 저장하게 함(레포트도 바로 열림)
     function rpvPre(){ try{ rpvEnsure(CM+'?rp=order&only=1&bg=1'); }catch(e){} }
