@@ -3274,5 +3274,24 @@ P.init=function(opt){
   F.addEventListener('load',function(){ setTimeout(function(){ if(!ready)V.classList.add('ready'); },8000); });
 })();
 </script>
+<style id="card-motion-v1">
+/* 2026-12-01 사용자 요청: 카드 누르면 모션 — 마우스 올림 떠오름·빛, 누를 때 살짝 눌림 + 물결 */
+.stc,.fdu,#list a.btn,#list .rpt a.rb{position:relative;overflow:hidden;will-change:transform}
+.stc,.fdu{transition:background .18s,transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s}
+#list a.btn,#list .rpt a.rb{transition:background .18s,transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s}
+.stc:hover,.stc:focus-visible{transform:translateY(-3px);box-shadow:0 14px 26px -12px rgba(0,0,0,.9),0 8px 24px -12px var(--c)}
+.fdu:hover,.fdu:focus-visible{transform:translateY(-3px);box-shadow:0 14px 26px -12px rgba(0,0,0,.9),0 0 0 1px rgba(250,204,21,.45),0 8px 24px -12px rgba(250,204,21,.6);border-color:rgba(250,204,21,.5);outline:none}
+.stc:active,.fdu:active,#list a.btn:active,#list .rpt a.rb:active{transform:translateY(0) scale(.97);transition-duration:.08s}
+.stc.on{animation:cmPop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes cmPop{0%{transform:scale(.95)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.cm-rpl{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.35) 0%,rgba(255,255,255,.12) 45%,transparent 70%);transform:scale(0);animation:cmRpl .55s ease-out forwards;z-index:0}
+@keyframes cmRpl{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.stc,.fdu,#list a.btn,#list .rpt a.rb{transition:none!important;animation:none!important}.cm-rpl{display:none}}
+</style>
+<script id="card-motion-v1-js">
+(function(){document.addEventListener('pointerdown',function(e){if(e.button!==0)return;var el=e.target.closest&&e.target.closest('.stc,.fdu,#list a.btn,#list .rpt a.rb');if(!el)return;
+  var r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');sp.className='cm-rpl';
+  sp.style.width=sp.style.height=d+'px';sp.style.left=(e.clientX-r.left-d/2)+'px';sp.style.top=(e.clientY-r.top-d/2)+'px';el.appendChild(sp);setTimeout(function(){sp.remove()},650)},true)})();
+</script>
 </body>
 </html>
