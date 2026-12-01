@@ -77,9 +77,9 @@
   #rpv .ld button{margin-top:10px;background:none;border:1px solid var(--line);color:var(--sub);border-radius:8px;padding:4px 12px;cursor:pointer;font:inherit;font-size:12px}
   /* 2026-12-01 사용자 요청: 버튼에 마우스 올리면 세련된 음영 (도구 카드·레포트 버튼) */
   #list a.btn{transition:background .18s,transform .18s,box-shadow .18s,border-color .18s}
-  #list a.btn:hover,#list a.btn:focus-visible{box-shadow:0 10px 24px -8px rgba(0,0,0,.75),0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent),0 6px 22px -10px color-mix(in srgb,var(--c) 70%,transparent);border-color:color-mix(in srgb,var(--c) 40%,var(--line))}
+  #list a.btn:hover,#list a.btn:focus-visible{transform:translateY(-3px);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,var(--card-h)),var(--card-h));box-shadow:0 16px 34px -10px rgba(0,0,0,.9),0 0 0 1px color-mix(in srgb,var(--c) 75%,transparent),0 10px 34px -8px color-mix(in srgb,var(--c) 85%,transparent);border-color:color-mix(in srgb,var(--c) 75%,var(--line))}
   #list .rpt a.rb{transition:background .18s,transform .18s,box-shadow .18s,border-color .18s}
-  #list .rpt a.rb:hover,#list .rpt a.rb:focus-visible{box-shadow:0 10px 22px -8px rgba(0,0,0,.75),0 0 0 1px rgba(250,204,21,.35),0 6px 20px -10px rgba(250,204,21,.55);border-color:rgba(250,204,21,.45)}
+  #list .rpt a.rb:hover,#list .rpt a.rb:focus-visible{transform:translateY(-3px);background:linear-gradient(180deg,rgba(250,204,21,.10),var(--card-h));box-shadow:0 16px 30px -10px rgba(0,0,0,.9),0 0 0 1px rgba(250,204,21,.8),0 10px 30px -8px rgba(250,204,21,.75);border-color:rgba(250,204,21,.8)}
   main#list{width:min(1300px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
   @media (max-width:1100px){ main#list{grid-template-columns:repeat(2,minmax(0,1fr))} }
   #list .row{display:block}
