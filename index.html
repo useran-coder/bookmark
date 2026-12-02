@@ -3418,5 +3418,83 @@ P.init=function(opt){
   var r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');sp.className='cm-rpl';
   sp.style.width=sp.style.height=d+'px';sp.style.left=(e.clientX-r.left-d/2)+'px';sp.style.top=(e.clientY-r.top-d/2)+'px';el.appendChild(sp);setTimeout(function(){sp.remove()},650)},true)})();
 </script>
+<style id="home-btn-off-css">
+/* 2026-12-03 버튼 사용·비활성: 관리자가 정하면 다른 사람은 비활성(흐림·누를 수 없음), 관리자는 모두 사용 */
+#list a.btn.hoOff,#list .rpt a.rb.hoOff{opacity:.32;filter:grayscale(1);pointer-events:none;cursor:not-allowed}
+#list a.btn.hoOff::after,#list .rpt a.rb.hoOff::after{content:'비활성';position:absolute;right:10px;top:8px;font-size:11px;font-weight:700;color:#e5e7eb;background:#374151;border-radius:999px;padding:1px 8px;opacity:1}
+body.hoAdm #list a.btn.hoOff,body.hoAdm #list .rpt a.rb.hoOff{opacity:.55;filter:grayscale(.8);pointer-events:auto;cursor:pointer;border-style:dashed}
+body.hoAdm #list a.btn.hoOff::after,body.hoAdm #list .rpt a.rb.hoOff::after{display:none}
+.hoTg{display:none}
+body.hoAdm .hoTg{display:inline-flex;align-items:center;gap:4px;position:absolute;right:8px;top:7px;z-index:3;font-size:11px;font-weight:700;line-height:1;padding:4px 8px;border-radius:999px;border:1px solid #14532d;background:#052e16;color:#86efac;cursor:pointer;opacity:0;transition:opacity .15s}
+body.hoAdm #list a.btn:hover .hoTg,body.hoAdm #list .rpt a.rb:hover .hoTg,body.hoAdm .hoOff .hoTg,body.hoAdm .hoTg:focus-visible{opacity:1}
+body.hoAdm .hoOff .hoTg{border-color:#7f1d1d;background:#2a0b0e;color:#fca5a5}
+body.hoAdm .hoTg:hover{filter:brightness(1.25)}
+.hoToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;background:#111827;border:1px solid #374151;color:#e5e7eb;font-size:13px;padding:9px 16px;border-radius:10px;box-shadow:0 8px 24px #0008}
+</style>
+<script id="home-btn-off-js">
+/* 2026-12-03 사용자 요청: 관리자는 버튼 모두 사용, 관리자가 비활성으로 정한 버튼은 다른 사람에게 비활성으로 보임
+   - 관리자: 버튼에 마우스 올리면 오른쪽 위 «사용/비활성» 칩 → 누르면 바꿈(비활성 버튼도 관리자는 누를 수 있음, 점선 테두리)
+   - 저장: 모든 PC 공유 = 출고매칭 서버(홈이 미리 띄운 숨은 출고매칭 창의 sync)에 숨은 기록 {kind:'homecfg', off:{도구키:true}} · 가장 늦은 기록 사용
+   - 이 PC 사본 LS 'dbf_home_off_v1' (출고매칭 창이 늦거나 로그인 안 됐을 때 먼저 씀) */
+(function(){
+  var LSK='dbf_home_off_v1', OFF={}, T=0;
+  try{ var c=JSON.parse(localStorage.getItem(LSK)||'null'); if(c){ OFF=c.off||{}; T=+c.t||0; } }catch(e){}
+  function keep(){ try{ localStorage.setItem(LSK, JSON.stringify({t:T, off:OFF})); }catch(e){} }
+  function admin(){ try{ var c=window.__home&&window.__home.getCur(); return !!(c&&c.role==='admin'); }catch(e){ return false; } }
+  function btns(){
+    var a=[];
+    document.querySelectorAll('#list a.btn').forEach(function(el){ var u=el.querySelector('.upd[id^="upd-"]'); if(u) a.push({el:el, k:u.id.slice(4), n:((el.querySelector('.name')||{}).textContent||'').trim()}); });
+    [['rpO','일일 수주현황'],['rpS','일일 매출현황']].forEach(function(x){ var el=document.getElementById(x[0]); if(el) a.push({el:el, k:x[0], n:x[1]}); });
+    return a;
+  }
+  function apply(){
+    var ad=admin(); document.body.classList.toggle('hoAdm', ad);
+    btns().forEach(function(b){
+      var off=!!OFF[b.k]; b.el.classList.toggle('hoOff', off);
+      if(off && !ad){ b.el.setAttribute('aria-disabled','true'); b.el.tabIndex=-1; } else { b.el.removeAttribute('aria-disabled'); b.el.removeAttribute('tabindex'); }
+      var tg=b.el.querySelector(':scope > .hoTg');
+      if(!tg){ tg=document.createElement('span'); tg.className='hoTg'; tg.setAttribute('role','button'); tg.tabIndex=0; tg.setAttribute('data-k', b.k); b.el.appendChild(tg); }
+      var t=off?'⛔ 비활성':'✅ 사용'; if(tg.textContent!==t) tg.textContent=t;
+      tg.title=b.n+' — 누르면 '+(off?'다른 사람도 사용 가능':'다른 사람에게 비활성')+'으로 바꿈';
+    });
+  }
+  function frame(){ return document.querySelector('#rpv iframe'); }
+  function readSrv(){
+    var f=frame(); if(!f) return;
+    try{
+      var ups=f.contentWindow.eval('typeof state!=="undefined"&&state.db&&state.db.upload'); if(!ups||!ups.forEach) return;
+      var last=null; ups.forEach(function(u){ if(u&&u.kind==='homecfg'&&(!last||(+u.t||0)>(+last.t||0))) last=u; });
+      if(last && (+last.t||0)>T){ OFF=Object.assign({}, last.off||{}); T=+last.t||0; keep(); apply(); }
+    }catch(e){}
+  }
+  function toast(m){ var d=document.createElement('div'); d.className='hoToast'; d.textContent=m; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2600); }
+  function save(k, name){
+    var prev=Object.assign({}, OFF), prevT=T;
+    if(OFF[k]) delete OFF[k]; else OFF[k]=true;
+    T=Date.now(); keep(); apply();
+    var f=frame(), w=f&&f.contentWindow, ok=false;
+    try{ ok=!!(w && w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db')); }catch(e){}
+    if(!ok){ OFF=prev; T=prevT; keep(); apply(); alert('저장 못함 — 출고매칭 자료가 아직 안 불러와짐(로그인 확인). 잠시 뒤 다시 누르기'); return; }
+    var cur=null; try{ cur=window.__home.getCur(); }catch(e){}
+    var u={id:w.eval('uid()'), kind:'homecfg', name:'홈 버튼 사용 설정', rows:0, maxS:0, hidden:true, t:T, off:Object.assign({}, OFF), who:cur?(cur.name||cur.id):''};
+    Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){
+      try{ w.eval('state').db.upload.set(u.id, u); }catch(e){}
+      toast('«'+name+'» '+(OFF[k]?'비활성 — 다른 사람은 못 누름':'사용 — 모두 누를 수 있음')+' · 모든 PC 저장됨');
+    }).catch(function(err){ OFF=prev; T=prevT; keep(); apply(); alert('저장 못함: '+(err&&err.message||err)); });
+  }
+  document.addEventListener('click', function(e){
+    var tg=e.target.closest&&e.target.closest('.hoTg'); if(!tg) return;
+    e.preventDefault(); e.stopPropagation(); if(!admin()) return;
+    var b=btns().filter(function(x){ return x.k===tg.getAttribute('data-k'); })[0]; if(b) save(b.k, b.n);
+  }, true);
+  document.addEventListener('keydown', function(e){ var tg=e.target.closest&&e.target.closest('.hoTg'); if(tg&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); e.stopPropagation(); tg.click(); } }, true);
+  /* 비활성 버튼: 관리자 아니면 눌러도 안 열림(키보드 Enter 포함) */
+  document.addEventListener('click', function(e){ var a=e.target.closest&&e.target.closest('#list a.hoOff'); if(a && !admin()){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  window.addEventListener('message', function(e){ var d=e.data; if(d&&(d.smRp==='loaded'||d.smRp==='ready')) setTimeout(readSrv, 300); });
+  var who=document.getElementById('who'); if(who) new MutationObserver(apply).observe(who,{attributes:true,attributeFilter:['data-role']});
+  apply(); setTimeout(apply, 1500); setInterval(readSrv, 60000); setTimeout(readSrv, 8000);
+  window.__homeBtnOff={apply:apply, read:readSrv, off:function(){ return OFF; }};
+})();
+</script>
 </body>
 </html>
