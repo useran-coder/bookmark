@@ -3852,8 +3852,8 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
     var wkH='<div class="dc-wk">'+[1,2,3,4,5].map(function(i){ var a=wkN[i]?wk[i]/wkN[i]:0; return '<div><b>'+(a?a.toFixed(1):'–')+'</b><i style="height:'+(a/wkMax*62)+'px"></i>'+WD[i]+'</div>'; }).join('')+'</div>';
     var t2='<div class="dc-card"><h4>📈 일별 방문 추이<small>막대 색 = 기사</small></h4>'+bars+'<h4 style="margin-top:12px">요일별 하루 평균</h4>'+wkH+'</div>';
     var top=Object.keys(cust).map(function(c){ return [c,cust[c]]; }).sort(function(a,b){ return b[1].n-a[1].n; }).slice(0,12);
-    var t3='<div class="dc-card"><h4>🏢 많이 간 업체 TOP'+(ST.drv?' · '+esc(ST.drv):'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr><th>업체</th><th>횟수</th><th>주 기사</th><th>마지막</th></tr></thead><tbody>'+
-      top.map(function(r){ var by=Object.keys(r[1].by).sort(function(a,b){ return r[1].by[b]-r[1].by[a]; }); return '<tr><td>'+tag({c:r[0]})+'</td><td>'+r[1].n+'</td><td>'+esc(by[0]||'')+(by.length>1?' 외 '+(by.length-1):'')+'</td><td>'+md(r[1].last)+'</td></tr>'; }).join('')+'</tbody></table>':'<div class="dc-note">업체명 자료가 들어오면 표시</div>');
+    var t3='<div class="dc-card"><h4>🏢 많이 간 업체 TOP'+(ST.drv?' · '+esc(ST.drv):'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr><th>업체</th><th>횟수</th><th title="이 달 횟수 ÷ (이 달 날수 ÷ 7)">주 평균</th><th>주 기사</th><th>마지막</th></tr></thead><tbody>'+
+      top.map(function(r){ var by=Object.keys(r[1].by).sort(function(a,b){ return r[1].by[b]-r[1].by[a]; }); return '<tr><td>'+tag({c:r[0]})+'</td><td>'+r[1].n+'</td><td title="'+r[1].n+'회 ÷ '+(last/7).toFixed(1)+'주('+last+'일)">주 '+(r[1].n/(last/7)).toFixed(1)+'회</td><td>'+esc(by[0]||'')+(by.length>1?' 외 '+(by.length-1):'')+'</td><td>'+md(r[1].last)+'</td></tr>'; }).join('')+'</tbody></table>':'<div class="dc-note">업체명 자료가 들어오면 표시</div>');
     /* 배차 점검(전문가 눈으로 보는 신호) */
     var tips=[];
     if(opDays){
