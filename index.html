@@ -3518,7 +3518,8 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
   var today = ymd(Date.now());
   var nx = new Date(today + 'T00:00:00Z'); do { nx.setUTCDate(nx.getUTCDate() + 1); } while (nx.getUTCDay() === 0 || nx.getUTCDay() === 6);
   var next = nx.toISOString().slice(0, 10);
-  var sum = function (d) { var day = (v.days || {})[d]; if (!day) return null; var names = Object.keys(day); if (!names.length) return null; var n = 0; names.forEach(function (k) { n += day[k]; }); return { names: names, n: n, day: day }; };
+  var cnt = function (x) { return Array.isArray(x) ? x.length : (x && typeof x === 'object') ? (+x.n || (x.stops || x.list || []).length) : (+x || 0); };
+  var sum = function (d) { var day = (v.days || {})[d]; if (!day) return null; var names = Object.keys(day); if (!names.length) return null; var n = 0; names.forEach(function (k) { n += cnt(day[k]); }); return { names: names, n: n, day: day }; };
   var t = sum(today), x = sum(next);
   var ch = (v.changes || []).filter(function (c) { return ymd(c.at) === today; });
   var last = (v.changes || [])[0];
@@ -3527,7 +3528,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
   var badge = ch.length ? '<i class="rp" style="color:#f87171;border-color:rgba(248,113,113,.6)">오늘 변경 ' + ch.length + '</i>' : '';
   var tip = (v.changes || []).slice(0, 12).map(function (c) { return hm(c.at) + '  ' + c.text; }).join('\n') || '최근 변경 없음';
   row.innerHTML = '<div class="rpt"><div class="rbs">' +
-    '<a class="rb" href="' + HUB + '?date=' + today + '" target="_blank" rel="noopener" title="' + esc(t ? t.names.map(function (k) { return k + ' ' + t.day[k] + '곳'; }).join('\n') : '오늘 일정 없음') + '">' +
+    '<a class="rb" href="' + HUB + '?date=' + today + '" target="_blank" rel="noopener" title="' + esc(t ? t.names.map(function (k) { return k + ' ' + cnt(t.day[k]) + '곳'; }).join('\n') : '오늘 일정 없음') + '">' +
       '<span class="rt"><span class="rtt">🚚 오늘 배차</span></span>' +
       '<span class="ra">' + (t ? md(today) + ' ' + t.names.length + '명 · ' + t.n + '곳' : md(today) + ' 일정 없음') + '</span>' +
       '<span class="rs">다음 ' + md(next) + ' ' + (x ? x.names.length + '명 · ' + x.n + '곳' : '미등록') + '</span></a>' +
@@ -3725,7 +3726,10 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
     var h=rd(HK)||{days:{}}, v=rd(KEY); h.days=h.days||{};
     if(v&&v.days){ Object.keys(v.days).forEach(function(d){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
         var cur=h.days[d], named=cur&&Object.keys(cur).some(function(k){ return Array.isArray(cur[k])||(cur[k]&&typeof cur[k]==='object'); });
-        if(named){ /* 붙여 넣은 업체 자료는 지키고, 요약에만 있는 기사(곳 수)는 더함 */ Object.keys(v.days[d]).forEach(function(k){ if(!(k in cur)) cur[k]=v.days[d][k]; }); }
+        var inNamed=Object.keys(v.days[d]).some(function(k){ var x=v.days[d][k]; return Array.isArray(x)||(x&&typeof x==='object'); });
+        /* 12-03 Aside: 루틴 요약에 업체명(HUB 원본)이 들어오면 그것이 최신 → 그날 통째로 바꿈 */
+        if(inNamed){ h.days[d]=v.days[d]; }
+        else if(named){ /* 붙여 넣은 업체 자료는 지키고, 요약에만 있는 기사(곳 수)는 더함 */ Object.keys(v.days[d]).forEach(function(k){ if(!(k in cur)) cur[k]=v.days[d][k]; }); }
         else h.days[d]=v.days[d]; }); h.at=v.at||h.at;
       try{ localStorage.setItem(HK, JSON.stringify(h)); }catch(e){} }
     h.changes=(v&&v.changes)||[]; return h;
