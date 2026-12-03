@@ -3866,14 +3866,20 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
     var wkH='<div class="dc-wk">'+[1,2,3,4,5].map(function(i){ var a=wkN[i]?wk[i]/wkN[i]:0; return '<div><b>'+(a?a.toFixed(1):'–')+'</b><i style="height:'+(a/wkMax*62)+'px"></i>'+WD[i]+'</div>'; }).join('')+'</div>';
     var t2='<div class="dc-card dc-trend"><h4>📈 일별 방문 추이<small>막대 색 = 기사</small></h4>'+bars+'<h4 style="margin-top:12px">요일별 하루 평균</h4>'+wkH+'</div>';
     /* 12-03 Aside: 업체 TOP «이번 주»(월~일, 달 경계 무관) · «주 평균» = 이 달 횟수 ÷ (지난 평일 수 ÷ 5) — 이번 달은 오늘까지, 지난 달은 달 전체 평일 */
-    var wdEl=0; days.forEach(function(d){ var w=new Date(d+'T00:00:00Z').getUTCDay(); if(w>0&&w<6&&d<=today) wdEl++; });
-    var wkDen=wdEl/5, twS=(function(){ var x=new Date(today+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7)); return x.toISOString().slice(0,10); })();
+    var dKeys=Object.keys(H.days||{}).filter(function(d){ var x=H.days[d]; return x&&Object.keys(x).length; }).sort(), d0=dKeys[0]||today;
+    /* 주 평균: 이번 달 = 최근 4주(오늘 포함 28일), 지난 달 = 그 달 전체 · 배차 기록이 시작된 날 이전은 빼고 평일 수 ÷ 5 로 주 수 계산 */
+    var curM=(ym===today.slice(0,7)), aE=curM?today:days[days.length-1], aS=curM?(function(){ var x=new Date(today+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()-27); return x.toISOString().slice(0,10); })():days[0];
+    if(aS<d0) aS=d0; if(aE>today) aE=today;
+    var wdEl=0; for(var dc=new Date(aS+'T00:00:00Z'); dc.toISOString().slice(0,10)<=aE; dc.setUTCDate(dc.getUTCDate()+1)){ var wq=dc.getUTCDay(); if(wq>0&&wq<6) wdEl++; }
+    var wkDen=wdEl/5, avgC={};
+    dKeys.forEach(function(d){ if(d<aS||d>aE) return; var x=dayInfo(H,d); if(!x) return; Object.keys(x.drv).forEach(function(k){ if(ST.drv&&k!==ST.drv) return; x.drv[k].stops.forEach(function(s){ if(cls(s.c).k==='base') return; avgC[s.c]=(avgC[s.c]||0)+1; }); }); });
+    var twS=(function(){ var x=new Date(today+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7)); return x.toISOString().slice(0,10); })();
     var twE=(function(){ var x=new Date(twS+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()+6); return x.toISOString().slice(0,10); })(), twC={};
     Object.keys(H.days||{}).forEach(function(d){ if(d<twS||d>twE) return; var x=dayInfo(H,d); if(!x) return; Object.keys(x.drv).forEach(function(k){ if(ST.drv&&k!==ST.drv) return; x.drv[k].stops.forEach(function(s){ if(cls(s.c).k==='base') return; twC[s.c]=(twC[s.c]||0)+1; }); }); });
-    var wkNote='이번 주 = '+md(twS)+'~'+md(twE)+' 방문 횟수 · 주 평균 = '+(ST.m+1)+'월 횟수 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일'+(ym===today.slice(0,7)?', 오늘까지':'')+' ÷ 5)';
+    var wkNote='이번 주 = '+md(twS)+'~'+md(twE)+' 방문 횟수 · 주 평균 = '+(curM?'최근 4주':(ST.m+1)+'월')+' ('+md(aS)+'~'+md(aE)+') 방문 횟수 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일 ÷ 5)'+(curM&&aS===d0?' · 배차 기록이 '+md(d0)+'부터라 그날부터 계산':'');
     var top=Object.keys(cust).map(function(c){ return [c,cust[c]]; }).sort(function(a,b){ return b[1].n-a[1].n; }).slice(0,12);
-    var t3='<div class="dc-card"><h4>🏢 많이 간 업체 TOP'+(ST.drv?' · '+esc(ST.drv):'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr><th>업체</th><th>횟수</th><th title="'+esc(wkNote)+'">이번 주</th><th title="'+esc(wkNote)+'">주 평균</th><th>주 기사</th><th>마지막</th></tr></thead><tbody>'+
-      top.map(function(r){ var by=Object.keys(r[1].by).sort(function(a,b){ return r[1].by[b]-r[1].by[a]; }); return '<tr><td>'+tag({c:r[0]})+'</td><td>'+r[1].n+'</td><td>'+(twC[r[0]]?twC[r[0]]+'회':'–')+'</td><td title="'+r[1].n+'회 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일 ÷ 5)">'+(wkDen?'주 '+(r[1].n/wkDen).toFixed(1)+'회':'–')+'</td><td>'+esc(by[0]||'')+(by.length>1?' 외 '+(by.length-1):'')+'</td><td>'+md(r[1].last)+'</td></tr>'; }).join('')+'</tbody></table><div class="dc-note" style="margin-top:6px">'+esc(wkNote)+'</div>':'<div class="dc-note">업체명 자료가 들어오면 표시</div>');
+    var t3='<div class="dc-card"><h4>🏢 많이 간 업체 TOP'+(ST.drv?' · '+esc(ST.drv):'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr><th>업체</th><th>횟수</th><th title="'+esc(wkNote)+'">이번 주</th><th title="'+esc(wkNote)+'">'+(curM?'주 평균(4주)':'주 평균')+'</th><th>주 기사</th><th>마지막</th></tr></thead><tbody>'+
+      top.map(function(r){ var by=Object.keys(r[1].by).sort(function(a,b){ return r[1].by[b]-r[1].by[a]; }); return '<tr><td>'+tag({c:r[0]})+'</td><td>'+r[1].n+'</td><td>'+(twC[r[0]]?twC[r[0]]+'회':'–')+'</td><td title="'+md(aS)+'~'+md(aE)+' '+(avgC[r[0]]||0)+'회 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일 ÷ 5)">'+(wkDen>=1?'주 '+((avgC[r[0]]||0)/wkDen).toFixed(1)+'회':'–')+'</td><td>'+esc(by[0]||'')+(by.length>1?' 외 '+(by.length-1):'')+'</td><td>'+md(r[1].last)+'</td></tr>'; }).join('')+'</tbody></table><div class="dc-note" style="margin-top:6px">'+esc(wkNote)+'</div>':'<div class="dc-note">업체명 자료가 들어오면 표시</div>');
     /* 배차 점검(전문가 눈으로 보는 신호) */
     var tips=[];
     if(opDays){
