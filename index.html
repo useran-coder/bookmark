@@ -3629,6 +3629,9 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
 #dpCal .dc-drv button i{width:9px;height:9px;border-radius:50%;display:inline-block}
 #dpCal .dc-drv button small{color:var(--sub);font-size:11.5px}
 #dpCal .dc-drv button.on{border-color:#facc15;background:#1f1a07;color:#fde68a}
+#dpCal .dc-car{margin-top:-6px}
+#dpCal .dc-car button{border-radius:8px;font-size:12.5px;padding:4px 10px}
+#dpCal .dc-car button.on{border-color:#38bdf8;background:#071a24;color:#bae6fd}
 #dpCal .dc-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
 #dpCal .dc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0f1114}
 #dpCal .dc-wd{font-size:12px;color:var(--sub);text-align:center;padding:7px 0;border-bottom:1px solid var(--line);background:#121418}
@@ -3728,7 +3731,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
 (function(){
   var KEY='dbfDispatchV1', HK='dbfDispatchHistV1';
   var WD=['일','월','화','수','목','금','토'], PAL=['#60a5fa','#f472b6','#34d399','#fbbf24','#a78bfa','#f87171','#22d3ee','#fb923c','#a3e635','#e879f9','#94a3b8','#2dd4bf'];
-  var ST={y:0,m:0,drv:'',day:''};
+  var ST={y:0,m:0,drv:'',day:'',car:''}, CARF=null, CARLBL='';
   /* v2 (2026-12-03 사용자 «중요한 업체명이 표시되게 전문가 입장에서 추적»):
      - HUB 배차·운행일정 화면 글을 붙여 넣으면(📋) 날짜·기사·순번·거래처·차량·비고·인수확인서를 읽어 그날 자료로 저장
        (이 PC + 출고매칭 서버 숨은 기록 kind 'dpday' → 다른 PC도 같은 자료)
@@ -3787,8 +3790,15 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
       try{ localStorage.setItem(HK, JSON.stringify(h)); }catch(e){} }
     h.changes=(v&&v.changes)||[]; return h;
   }
-  function dayInfo(H,d){ var raw=H.days[d]; if(!raw) return null; var o={}, tot=0, named=false;
-    Object.keys(raw).forEach(function(k){ var x=norm(raw[k]); o[k]=x; tot+=x.n; if(x.stops.length) named=true; }); return {drv:o, tot:tot, named:named}; }
+  /* 12-04 차량: 그날 기사 줄의 첫 차량 값, 없으면 그 기사가 가장 많이 탄 차(전체 기간) */
+  function carKey(c){ c=String(c||'').trim(); if(!c||c==='-') return ''; var m=c.match(/\d{2,3}\s*[가-힣]\s*\d{4}/); return m?m[0].replace(/\s/g,''):c.replace(/\s+/g,' '); }
+  function carLbl(c){ c=String(c||'').trim(); var t=(c.match(/\d+(?:\.\d+)?\s*톤/)||[''])[0].replace(/\s/g,''), pl=carKey(c); return (t&&pl!==c.replace(/\s+/g,' ')?t+' ':'')+pl; }
+  function usualCars(H){ var cnt={}; Object.keys(H.days||{}).forEach(function(d){ var raw=H.days[d]; Object.keys(raw).forEach(function(k){ var x=norm(raw[k]), c=''; x.stops.some(function(s){ return (c=carKey(s.car)); }); if(c){ var a=cnt[k]||(cnt[k]={}); a[c]=(a[c]||0)+1; } }); });
+    var u={}; Object.keys(cnt).forEach(function(k){ u[k]=Object.keys(cnt[k]).sort(function(a,b){ return cnt[k][b]-cnt[k][a]; })[0]; }); return u; }
+  function dayInfo(H,d,all){ var raw=H.days[d]; if(!raw) return null; var o={}, tot=0, named=false, U=CARF&&CARF.u||{};
+    Object.keys(raw).forEach(function(k){ var x=norm(raw[k]), c='', full=''; x.stops.some(function(s){ if((c=carKey(s.car))) full=s.car; return c; });
+      x.carGuess=!c; x.car=c||U[k]||''; x.carFull=full; if(!all&&CARF&&CARF.k&&x.car!==CARF.k) return; o[k]=x; tot+=x.n; if(x.stops.length) named=true; });
+    if(!all&&CARF&&CARF.k&&!Object.keys(o).length) return null; return {drv:o, tot:tot, named:named}; }
   function ymKey(y,m){ return y+'-'+String(m+1).padStart(2,'0'); }
   function color(name, all){ var i=all.indexOf(name); return PAL[(i<0?0:i)%PAL.length]; }
   function open(){
@@ -3811,7 +3821,8 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
       r.forEach(pushSrv); ST.paste=false; ST.day=r[0].date; ST.y=+r[0].date.slice(0,4); ST.m=+r[0].date.slice(5,7)-1; draw();
       var m2=$('dcPM'); toastDc(r.map(function(x){ var n=0; Object.keys(x.drv).forEach(function(k){ n+=x.drv[k].length; }); return md(x.date)+' '+Object.keys(x.drv).length+'명 '+n+'곳'; }).join(', ')+' 반영'); return; }
     var nv=t.closest('[data-mv]'); if(nv){ var mv=+nv.getAttribute('data-mv'); if(mv===0){ var k=kday(); ST.y=+k.slice(0,4); ST.m=+k.slice(5,7)-1; ST.day=k; } else { ST.m+=mv; if(ST.m<0){ST.m=11;ST.y--;} if(ST.m>11){ST.m=0;ST.y++;} ST.day=''; } return draw(); }
-    var dv=t.closest('[data-drv]'); if(dv){ var n=dv.getAttribute('data-drv'); ST.drv=(ST.drv===n?'':n); return draw(); }
+    var cv=t.closest('[data-car]'); if(cv){ var cn=cv.getAttribute('data-car'); ST.car=(ST.car===cn?'':cn); if(ST.car) ST.drv=''; return draw(); }
+    var dv=t.closest('[data-drv]'); if(dv){ var n=dv.getAttribute('data-drv'); ST.drv=(ST.drv===n?'':n); if(ST.drv) ST.car=''; return draw(); }
     if(t.closest('.dc-q')) return;
     var mo=t.closest('[data-more]'); if(mo){ ST.open=mo.getAttribute('data-more'); ST.day=ST.open; return draw(); }
     if(t.closest('[data-less]')){ ST.open=''; return draw(); }
@@ -3824,6 +3835,12 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
     var H=hist(), ym=ymKey(ST.y,ST.m), today=kday();
     var first=new Date(Date.UTC(ST.y,ST.m,1)), last=new Date(Date.UTC(ST.y,ST.m+1,0)).getUTCDate();
     var days=[]; for(var i=1;i<=last;i++) days.push(ym+'-'+String(i).padStart(2,'0'));
+    /* 12-04 차량 칩(이 달, 거르기 전) */
+    CARF={k:'',u:usualCars(H)}; var CS={}, carOrd=[];
+    days.forEach(function(d){ var x=dayInfo(H,d,true); if(!x) return; Object.keys(x.drv).forEach(function(k){ var q=x.drv[k]; if(!q.car) return; var C=CS[q.car]||(CS[q.car]={n:0,days:0,drv:{},lbl:'',guess:0}); if(!CS[q.car].seen){ C.seen=1; carOrd.push(q.car); }
+      C.n+=q.n; C.days++; C.drv[k]=(C.drv[k]||0)+1; if(q.carFull&&!C.lbl) C.lbl=carLbl(q.carFull); if(q.carGuess) C.guess++; }); });
+    if(ST.car&&!CS[ST.car]) ST.car=''; CARF.k=ST.car; CARLBL=ST.car?(CS[ST.car].lbl||ST.car):'';
+    carOrd.sort(function(a,b){ return CS[b].n-CS[a].n; });
     /* 이 달 자료 */
     var M={}, allDrv=[], named=false;
     days.forEach(function(d){ var x=dayInfo(H,d); if(x){ M[d]=x; if(x.named) named=true; Object.keys(x.drv).forEach(function(k){ if(allDrv.indexOf(k)<0) allDrv.push(k); }); } });
@@ -3840,6 +3857,9 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
       '<div class="dc-paste"'+(ST.paste?'':' hidden')+'><textarea id="dcPT" placeholder="HUB 배차·운행일정 화면(hub.dbang.co.kr/prodlog/dispatch?date=…)에서 Ctrl+A → Ctrl+C 후 여기에 Ctrl+V\n날짜·기사·순번·거래처·차량·비고·인수확인서를 읽어 그날 자료로 저장 (여러 날 화면을 이어 붙여도 됨)"></textarea><div><button type="button" class="dc-pgo">반영</button> <span id="dcPM" class="dc-note"></span></div></div>';
     o+='<div class="dc-drv"><button type="button" data-drv="" class="'+(ST.drv?'':'on')+'">전체 기사 <small>'+allDrv.length+'명</small></button>'+
       allDrv.map(function(k){ return '<button type="button" data-drv="'+esc(k)+'" class="'+(ST.drv===k?'on':'')+'"><i style="background:'+color(k,allDrv)+'"></i>'+esc(k)+' <small>'+sumD[k].n+'곳</small></button>'; }).join('')+'</div>';
+    if(carOrd.length) o+='<div class="dc-drv dc-car"><button type="button" data-car="" class="'+(ST.car?'':'on')+'">🚚 전체 차량 <small>'+carOrd.length+'대</small></button>'+
+      carOrd.map(function(c){ var C=CS[c], dn=Object.keys(C.drv).sort(function(a,b){ return C.drv[b]-C.drv[a]; });
+        return '<button type="button" data-car="'+esc(c)+'" class="'+(ST.car===c?'on':'')+'" title="'+esc((C.lbl||c)+'\n운행 '+C.days+'일 · '+C.n+'곳\n기사 '+dn.map(function(k){ return k+' '+C.drv[k]+'일'; }).join(', ')+(C.guess?'\n차량 미기재 '+C.guess+'일은 그 기사가 주로 탄 차로 셈':''))+'">'+esc(C.lbl||c)+' <small>'+esc(dn.slice(0,2).join('·'))+(dn.length>2?' 외':'')+' · '+C.n+'곳</small></button>'; }).join('')+'</div>';
     if(!Object.keys(M).length) o+='<div class="dc-warn">이 달 배차 자료 없음 · 요약은 이 PC가 받은 날부터 쌓임(지난 달은 그때부터 보임)</div>';
     else if(!named) o+='<div class="dc-warn">이 달은 기사별 «곳 수»만 있음(배차 요약에 업체명 없음) → 위 «📋 HUB 붙여넣기»로 그날 HUB 화면 글을 넣으면 업체명·차량·비고·인수확인서까지 표시</div>';
     o+='<div class="dc-lg"><b class="st">★ 주요 거래처</b> 매출분석 올해 매출 상위 30 · <span class="cu">거래처</span> 매출분석 업체 · 그 밖 = 매입처·협력사 등 · <span class="bs">🏭 출발·복귀지</span> 방문 수에서 뺌</div>';
@@ -3871,7 +3891,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
     var drvN=ST.drv?1:allDrv.length, avg=opDays?totAll/opDays:0, perDrv=0;
     if(opDays){ var dd2=0; days.forEach(function(d){ var x=M[d]; if(!x) return; Object.keys(x.drv).forEach(function(k){ if((!ST.drv||k===ST.drv)&&x.drv[k].n>0) dd2++; }); }); perDrv=dd2?totAll/dd2:0; }
     var nCust=Object.keys(cust).length;
-    var kpiH='<div class="dc-card dc-kpirow"><h4>📊 '+(ST.m+1)+'월 요약'+(ST.drv?' · '+esc(ST.drv):'')+'</h4><div class="dc-kps">'+
+    var kpiH='<div class="dc-card dc-kpirow"><h4>📊 '+(ST.m+1)+'월 요약'+(ST.drv?' · '+esc(ST.drv):ST.car?' · 🚚 '+esc(CARLBL||ST.car):'')+'</h4><div class="dc-kps">'+
       kp('운행일', opDays+'일', '평일 '+days.filter(function(d){ var w=new Date(d+'T00:00:00Z').getUTCDay(); return w>0&&w<6; }).length+'일 중')+
       kp('총 방문', totAll.toLocaleString()+'곳', named?'업체 '+nCust+'곳':'')+
       kp('하루 평균', avg.toFixed(1)+'곳', '운행일 기준')+
@@ -3906,7 +3926,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
     Object.keys(H.days||{}).forEach(function(d){ if(d<twS||d>twE) return; var x=dayInfo(H,d); if(!x) return; Object.keys(x.drv).forEach(function(k){ if(ST.drv&&k!==ST.drv) return; x.drv[k].stops.forEach(function(s){ if(cls(s.c).k==='base') return; twC[s.c]=(twC[s.c]||0)+1; }); }); });
     var wkNote='이번 주 = '+md(twS)+'~'+md(twE)+' 방문 횟수 · 주 평균 = '+(curM?'최근 4주':(ST.m+1)+'월')+' ('+md(aS)+'~'+md(aE)+') 방문 횟수 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일 ÷ 5)'+(curM&&aS===d0?' · 배차 기록이 '+md(d0)+'부터라 그날부터 계산':'');
     var top=Object.keys(cust).map(function(c){ return [c,cust[c]]; }).sort(function(a,b){ return b[1].n-a[1].n; }).slice(0,12);
-    var t3='<div class="dc-card"><h4>🏢 많이 간 업체 TOP'+(ST.drv?' · '+esc(ST.drv):'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr><th>업체</th><th>횟수</th><th title="'+esc(wkNote)+'">이번 주</th><th title="'+esc(wkNote)+'">'+(curM?'주 평균(4주)':'주 평균')+'</th><th>주 기사</th><th>마지막</th></tr></thead><tbody>'+
+    var t3='<div class="dc-card"><h4>🏢 많이 간 업체 TOP'+(ST.drv?' · '+esc(ST.drv):ST.car?' · 🚚 '+esc(CARLBL||ST.car):'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr><th>업체</th><th>횟수</th><th title="'+esc(wkNote)+'">이번 주</th><th title="'+esc(wkNote)+'">'+(curM?'주 평균(4주)':'주 평균')+'</th><th>주 기사</th><th>마지막</th></tr></thead><tbody>'+
       top.map(function(r){ var by=Object.keys(r[1].by).sort(function(a,b){ return r[1].by[b]-r[1].by[a]; }); return '<tr><td>'+tag({c:r[0]})+'</td><td>'+r[1].n+'</td><td>'+(twC[r[0]]?twC[r[0]]+'회':'–')+'</td><td title="'+md(aS)+'~'+md(aE)+' '+(avgC[r[0]]||0)+'회 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일 ÷ 5)">'+(wkDen>=1?'주 '+((avgC[r[0]]||0)/wkDen).toFixed(1)+'회':'–')+'</td><td>'+esc(by[0]||'')+(by.length>1?' 외 '+(by.length-1):'')+'</td><td>'+md(r[1].last)+'</td></tr>'; }).join('')+'</tbody></table><div class="dc-note" style="margin-top:6px">'+esc(wkNote)+'</div>':'<div class="dc-note">업체명 자료가 들어오면 표시</div>');
     /* 배차 점검(전문가 눈으로 보는 신호) */
     var tips=[];
@@ -3967,7 +3987,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
     Object.keys(H.days||{}).sort().reverse().forEach(function(d){ var x=dayInfo(H,d); if(!x) return;
       Object.keys(x.drv).forEach(function(k){ if(ST.drv&&k!==ST.drv) return; x.drv[k].stops.forEach(function(s,i){ if(qm(s.c)){ rows.push({d:d,k:k,s:s,i:i+1}); names[s.c]=(names[s.c]||0)+1; } }); }); });
     var nm=Object.keys(names).sort(function(a,b){ return names[b]-names[a]; });
-    var o='<div class="dc-card"><h4>🔎 «'+esc(ST.q)+'» 방문 '+rows.length+'회'+(ST.drv?' · '+esc(ST.drv):'')+'<small>'+(rows.length?md(rows[rows.length-1].d)+' ~ '+md(rows[0].d):'기록 없음')+'</small></h4>';
+    var o='<div class="dc-card"><h4>🔎 «'+esc(ST.q)+'» 방문 '+rows.length+'회'+(ST.drv?' · '+esc(ST.drv):ST.car?' · 🚚 '+esc(CARLBL||ST.car):'')+'<small>'+(rows.length?md(rows[rows.length-1].d)+' ~ '+md(rows[0].d):'기록 없음')+'</small></h4>';
     if(nm.length>1) o+='<div class="dc-note" style="margin-bottom:6px">'+nm.slice(0,8).map(function(n){ return esc(n)+' '+names[n]+'회'; }).join(' · ')+'</div>';
     o+='<div class="dc-qr">'+rows.slice(0,300).map(function(r){ var s=r.s;
       return '<div class="r" data-jump="'+r.d+'" title="눌러서 그날 보기"><span class="d">'+md(r.d)+'</span><span>'+esc(r.k)+' '+r.i+'번 · '+tag(s)+(s.car?' <span class="dc-note">🚚 '+esc(s.car)+'</span>':'')+(s.m?' <span class="dc-note">· '+esc(s.m)+'</span>':'')+(s.ph&&!/^-?$/.test(String(s.ph))?' <span class="dc-note">📎'+esc(s.ph)+'</span>':'')+'</span></div>'; }).join('')+
