@@ -3496,12 +3496,14 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
   window.__homeBtnOff={apply:apply, read:readSrv, off:function(){ return OFF; }};
 })();
 </script>
-<!-- 배차·운행일정 카드 (2026-12-03 추가)
-     HUB 배차 일정 요약을 localStorage 'dbfDispatchV1' 에서 읽어 #list 맨 끝에 카드로 그립니다.
-     값은 Aside 루틴이 매시 이 브라우저 안에서만 저장합니다 (일정 내용은 깃허브에 올라가지 않음).
-     #list 와 .rpt/.rb 스타일이 있는 bookmark/index.html 의 </body> 바로 앞에 넣으세요. -->
-<script>
+<!-- 배차·운행일정 카드 dp-card v2 (2026-12-03)
+     HUB 배차 일정 요약을 매출분석 로그인 서버(dispatch.gs · dpGet)에서 받아 #list 맨 끝에 카드로 그립니다.
+     · 요약은 Aside 루틴이 매시 서버에 저장(dpPut) · 일정 원본은 저장소에 없음
+     · 로그인(관리자)한 PC 에서만 보임 · 받은 요약은 localStorage 'dbfDispatchV1' 에 보관 -->
+<script id="dp-card">
 (function(){
+  var KEY = 'dbfDispatchV1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxSlND4ZKOpxISNQMRdV2d-LA5YxXS1BDe0k2TXKq6g7Tfm6PZ1Rse3mp0Nm4ndZXZdiQ/exec';
   var render = () => {
   var KEY = 'dbfDispatchV1';
   var v; try { v = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { v = null; }
@@ -3537,9 +3539,45 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
   return 'ok';
 };
   function paint(){ try { render(); } catch(e){} }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
-  window.addEventListener('storage', function(e){ if (!e.key || e.key === 'dbfDispatchV1') paint(); });
-  window.addEventListener('focus', paint);
+  function ok(a){ return !!(a && a.token && a.exp && Date.now() < a.exp); }
+  function idbAuth(){
+    return new Promise(function(res){
+      try{
+        var created=false, rq=indexedDB.open('dbpastec_sales');
+        rq.onupgradeneeded=function(){ created=true; try{ rq.transaction.abort(); }catch(e){} };
+        rq.onerror=function(){ res(null); };
+        rq.onsuccess=function(){ var db=rq.result;
+          if(created || !db.objectStoreNames.contains('kv')){ db.close(); return res(null); }
+          try{ var g=db.transaction('kv','readonly').objectStore('kv').get('auth_v1');
+            g.onsuccess=function(){ db.close(); res(g.result||null); }; g.onerror=function(){ db.close(); res(null); };
+          }catch(e){ db.close(); res(null); } };
+      }catch(e){ res(null); }
+    });
+  }
+  function token(){
+    var own=null; try{ own=JSON.parse(sessionStorage.getItem('dbfHomeAu_v1')||'null'); }catch(e){}
+    if(ok(own)) return Promise.resolve(own.token);
+    return idbAuth().then(function(a){ return ok(a)?a.token:''; });
+  }
+  var busy=false, last=0;
+  function pull(){
+    if(busy || Date.now()-last < 60000) return; busy=true; last=Date.now();
+    token().then(function(t){
+      if(!t) return;
+      return fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'dpGet',key:'dbang2026!',token:t})})
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if(!d || !d.ok || !d.data) return;
+          var cur=null; try{ cur=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+          if(!cur || !cur.at || String(d.data.at||'') >= String(cur.at)){ localStorage.setItem(KEY, JSON.stringify(d.data)); }
+          paint();
+        });
+    }).catch(function(){}).then(function(){ busy=false; });
+  }
+  function start(){ paint(); pull(); setInterval(pull, 300000); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.addEventListener('storage', function(e){ if (!e.key || e.key === KEY) paint(); });
+  window.addEventListener('focus', function(){ paint(); pull(); });
 })();
 </script>
 </body>
