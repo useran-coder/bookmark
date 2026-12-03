@@ -3496,5 +3496,51 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
   window.__homeBtnOff={apply:apply, read:readSrv, off:function(){ return OFF; }};
 })();
 </script>
+<!-- 배차·운행일정 카드 (2026-12-03 추가)
+     HUB 배차 일정 요약을 localStorage 'dbfDispatchV1' 에서 읽어 #list 맨 끝에 카드로 그립니다.
+     값은 Aside 루틴이 매시 이 브라우저 안에서만 저장합니다 (일정 내용은 깃허브에 올라가지 않음).
+     #list 와 .rpt/.rb 스타일이 있는 bookmark/index.html 의 </body> 바로 앞에 넣으세요. -->
+<script>
+(function(){
+  var render = () => {
+  var KEY = 'dbfDispatchV1';
+  var v; try { v = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { v = null; }
+  var list = document.getElementById('list'); if (!list || !v) return 'no-data';
+  var HUB = 'https://hub.dbang.co.kr/prodlog/dispatch';
+  var WD = ['일','월','화','수','목','금','토'];
+  var kst = function (d) { return new Date(new Date(d).getTime() + 9 * 3600e3); };
+  var ymd = function (d) { return kst(d).toISOString().slice(0, 10); };
+  var md = function (s) { var p = s.split('-'); return (+p[1]) + '/' + (+p[2]) + '(' + WD[new Date(s + 'T00:00:00Z').getUTCDay()] + ')'; };
+  var hm = function (iso) { var k = kst(iso).toISOString(); return k.slice(5, 10) + ' ' + k.slice(11, 16); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var today = ymd(Date.now());
+  var nx = new Date(today + 'T00:00:00Z'); do { nx.setUTCDate(nx.getUTCDate() + 1); } while (nx.getUTCDay() === 0 || nx.getUTCDay() === 6);
+  var next = nx.toISOString().slice(0, 10);
+  var sum = function (d) { var day = (v.days || {})[d]; if (!day) return null; var names = Object.keys(day); if (!names.length) return null; var n = 0; names.forEach(function (k) { n += day[k]; }); return { names: names, n: n, day: day }; };
+  var t = sum(today), x = sum(next);
+  var ch = (v.changes || []).filter(function (c) { return ymd(c.at) === today; });
+  var last = (v.changes || [])[0];
+  var row = document.getElementById('dspRow');
+  if (!row) { row = document.createElement('div'); row.className = 'row'; row.id = 'dspRow'; list.appendChild(row); }
+  var badge = ch.length ? '<i class="rp" style="color:#f87171;border-color:rgba(248,113,113,.6)">오늘 변경 ' + ch.length + '</i>' : '';
+  var tip = (v.changes || []).slice(0, 12).map(function (c) { return hm(c.at) + '  ' + c.text; }).join('\n') || '최근 변경 없음';
+  row.innerHTML = '<div class="rpt"><div class="rbs">' +
+    '<a class="rb" href="' + HUB + '?date=' + today + '" target="_blank" rel="noopener" title="' + esc(t ? t.names.map(function (k) { return k + ' ' + t.day[k] + '곳'; }).join('\n') : '오늘 일정 없음') + '">' +
+      '<span class="rt"><span class="rtt">🚚 오늘 배차</span></span>' +
+      '<span class="ra">' + (t ? md(today) + ' ' + t.names.length + '명 · ' + t.n + '곳' : md(today) + ' 일정 없음') + '</span>' +
+      '<span class="rs">다음 ' + md(next) + ' ' + (x ? x.names.length + '명 · ' + x.n + '곳' : '미등록') + '</span></a>' +
+    '<a class="rb" href="' + HUB + (last ? '?date=' + last.date : '') + '" target="_blank" rel="noopener" title="' + esc(tip) + '">' +
+      '<span class="rt"><span class="rtt">운행일정 변경</span>' + badge + '</span>' +
+      '<span class="ra">' + (last ? esc(last.text) : '변경 없음') + '</span>' +
+      '<span class="rs">' + (last ? '감지 ' + hm(last.at) + ' · ' : '') + '확인 ' + hm(v.at) + '</span></a>' +
+  '</div></div>';
+  return 'ok';
+};
+  function paint(){ try { render(); } catch(e){} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+  window.addEventListener('storage', function(e){ if (!e.key || e.key === 'dbfDispatchV1') paint(); });
+  window.addEventListener('focus', paint);
+})();
+</script>
 </body>
 </html>
