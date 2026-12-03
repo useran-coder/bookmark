@@ -3676,6 +3676,20 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
 #dpCal .dc-qr .r .d{color:var(--sub);flex:none;min-width:64px}
 @media(max-width:1200px){#dpCal .dc-main{grid-template-columns:1fr}#dpCal .dc-row2{grid-template-columns:1fr}}
 @media(max-width:700px){#dpCal .dc-d{min-height:74px;font-size:11px}#dpCal .dc-d ul{display:none}}
+/* 12-03 Aside 레이아웃: 요약 한 줄 위로 · 오른쪽 상세는 달력 높이에 맞춰 안에서 스크롤 · 아래 3칸 높이 맞춤 */
+#dpCal .dc-kpirow{margin:0 0 12px;padding:10px 14px}
+#dpCal .dc-kpirow h4{margin-bottom:6px}
+#dpCal .dc-kpirow .dc-kps{grid-template-columns:repeat(6,minmax(0,1fr))}
+#dpCal .dc-main{align-items:stretch}
+#dpCal .dc-side{height:0;min-height:100%;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+#dpCal .dc-side .dc-qr{max-height:none}
+#dpCal .dc-row2{align-items:stretch}
+#dpCal .dc-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+#dpCal .dc-col>.dc-card:last-child{flex:1 1 auto}
+#dpCal .dc-trend{display:flex;flex-direction:column}
+#dpCal .dc-trend .dc-bars{flex:1 1 60%;height:auto;min-height:110px}
+#dpCal .dc-trend .dc-wk{flex:1 1 40%;height:auto;min-height:110px}
+@media(max-width:1200px){#dpCal .dc-side{height:auto;min-height:0;overflow:visible}#dpCal .dc-kpirow .dc-kps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <script id="dp-cal-js">
 /* 2026-12-03 사용자 요청: «오늘 배차» 카드 안 월달력 아이콘 → 월달력(그날 방문 업체), 위 기사 이름 고르면 그 기사 업체만, 배차 분석 화면
@@ -3829,7 +3843,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
     var drvN=ST.drv?1:allDrv.length, avg=opDays?totAll/opDays:0, perDrv=0;
     if(opDays){ var dd2=0; days.forEach(function(d){ var x=M[d]; if(!x) return; Object.keys(x.drv).forEach(function(k){ if((!ST.drv||k===ST.drv)&&x.drv[k].n>0) dd2++; }); }); perDrv=dd2?totAll/dd2:0; }
     var nCust=Object.keys(cust).length;
-    side+='<div class="dc-card"><h4>📊 '+(ST.m+1)+'월 요약'+(ST.drv?' · '+esc(ST.drv):'')+'</h4><div class="dc-kps">'+
+    var kpiH='<div class="dc-card dc-kpirow"><h4>📊 '+(ST.m+1)+'월 요약'+(ST.drv?' · '+esc(ST.drv):'')+'</h4><div class="dc-kps">'+
       kp('운행일', opDays+'일', '평일 '+days.filter(function(d){ var w=new Date(d+'T00:00:00Z').getUTCDay(); return w>0&&w<6; }).length+'일 중')+
       kp('총 방문', totAll.toLocaleString()+'곳', named?'업체 '+nCust+'곳':'')+
       kp('하루 평균', avg.toFixed(1)+'곳', '운행일 기준')+
@@ -3837,7 +3851,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
       kp('기사 1명 하루', perDrv.toFixed(1)+'곳', '운행한 날 평균')+
       kp('일정 변경', ((H.changes||[]).filter(function(c){ return c&&String(c.date||'').slice(0,7)===ym; }).length)+'건', '받은 변경 이력 기준')+
       '</div></div>';
-    o+='<div class="dc-main"><div>'+g+'</div><div class="dc-side">'+side+'</div></div>';
+    o+=kpiH+'<div class="dc-main"><div class="dc-calw">'+g+'</div><div class="dc-side">'+side+'</div></div>';
     /* 아래 3칸: 기사별 · 요일·일별 · 업체 TOP / 점검 */
     var maxN=Math.max.apply(null,[1].concat(allDrv.map(function(k){ return sumD[k].n; })));
     var t1='<div class="dc-card"><h4>👷 기사별 실적<small>누르면 그 기사만</small></h4><table class="dc-t"><thead><tr><th>기사</th><th>운행일</th><th>총 방문</th><th>일평균</th><th>최다</th>'+(named?'<th>업체수</th>':'')+'</tr></thead><tbody>'+
@@ -3850,7 +3864,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
         return '<div class="b'+(w===0||w===6?' we':'')+'" title="'+(+d.slice(8))+'일 '+tot+'곳">'+seg+'<em style="bottom:'+(tot/mxDay*78+2)+'%">'+(tot||'')+'</em></div>'; }).join('')+'</div>';
     var wkMax=Math.max.apply(null,[1].concat([1,2,3,4,5].map(function(i){ return wkN[i]?wk[i]/wkN[i]:0; })));
     var wkH='<div class="dc-wk">'+[1,2,3,4,5].map(function(i){ var a=wkN[i]?wk[i]/wkN[i]:0; return '<div><b>'+(a?a.toFixed(1):'–')+'</b><i style="height:'+(a/wkMax*62)+'px"></i>'+WD[i]+'</div>'; }).join('')+'</div>';
-    var t2='<div class="dc-card"><h4>📈 일별 방문 추이<small>막대 색 = 기사</small></h4>'+bars+'<h4 style="margin-top:12px">요일별 하루 평균</h4>'+wkH+'</div>';
+    var t2='<div class="dc-card dc-trend"><h4>📈 일별 방문 추이<small>막대 색 = 기사</small></h4>'+bars+'<h4 style="margin-top:12px">요일별 하루 평균</h4>'+wkH+'</div>';
     var top=Object.keys(cust).map(function(c){ return [c,cust[c]]; }).sort(function(a,b){ return b[1].n-a[1].n; }).slice(0,12);
     var t3='<div class="dc-card"><h4>🏢 많이 간 업체 TOP'+(ST.drv?' · '+esc(ST.drv):'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr><th>업체</th><th>횟수</th><th title="이 달 횟수 ÷ (이 달 날수 ÷ 7)">주 평균</th><th>주 기사</th><th>마지막</th></tr></thead><tbody>'+
       top.map(function(r){ var by=Object.keys(r[1].by).sort(function(a,b){ return r[1].by[b]-r[1].by[a]; }); return '<tr><td>'+tag({c:r[0]})+'</td><td>'+r[1].n+'</td><td title="'+r[1].n+'회 ÷ '+(last/7).toFixed(1)+'주('+last+'일)">주 '+(r[1].n/(last/7)).toFixed(1)+'회</td><td>'+esc(by[0]||'')+(by.length>1?' 외 '+(by.length-1):'')+'</td><td>'+md(r[1].last)+'</td></tr>'; }).join('')+'</tbody></table>':'<div class="dc-note">업체명 자료가 들어오면 표시</div>');
@@ -3875,8 +3889,8 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
         rep=Object.keys(cust).filter(function(c){ return cust[c].n>=Math.max(4,opDays*0.4); });
         if(rep.length) tips.push(['','자주 가는 업체 '+rep.length+'곳(운행일 40%↑): '+rep.slice(0,5).join(', ')+' → 정기 노선·묶음 배송 후보']); }
     } else tips.push(['','이 달 자료가 쌓이면 편차·요일 쏠림·변경 빈도 자동 점검']);
-    t3+='<h4 style="margin-top:12px">🧭 배차 점검</h4><ul class="dc-tips">'+tips.map(function(x){ return '<li class="'+x[0]+'">'+esc(x[1])+'</li>'; }).join('')+'</ul></div>';
-    o+='<div class="dc-row2">'+t1+t2+t3+'</div></div>';
+    t3+='</div>'; var t4='<div class="dc-card"><h4>🧭 배차 점검</h4><ul class="dc-tips">'+tips.map(function(x){ return '<li class="'+x[0]+'">'+esc(x[1])+'</li>'; }).join('')+'</ul></div>';
+    o+='<div class="dc-row2"><div class="dc-col">'+t1+t4+'</div><div class="dc-col">'+t2+'</div><div class="dc-col">'+t3+'</div></div></div>';
     $('dpCal').innerHTML=o;
   }
   /* HUB 화면 글 읽기: «2026-12-03 (목) · 22곳» 날짜, «김남용 5곳» 기사, «1⇥홍죽리⇥차량⇥비고⇥인수확인서» 줄 */
