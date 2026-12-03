@@ -3507,7 +3507,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
   var render = () => {
   var KEY = 'dbfDispatchV1';
   var v; try { v = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { v = null; }
-  var list = document.getElementById('list'); if (!list || !v) return 'no-data';
+  var list = document.getElementById('list'); if (!list) return 'no-data'; var nov = !v || !v.at; if (!v) v = {days:{}, changes:[]};
   var HUB = 'https://hub.dbang.co.kr/prodlog/dispatch';
   var WD = ['일','월','화','수','목','금','토'];
   var kst = function (d) { return new Date(new Date(d).getTime() + 9 * 3600e3); };
@@ -3530,12 +3530,12 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
   row.innerHTML = '<div class="rpt"><div class="rbs">' +
     '<a class="rb" href="' + HUB + '?date=' + today + '" target="_blank" rel="noopener" title="' + esc(t ? t.names.map(function (k) { return k + ' ' + cnt(t.day[k]) + '곳'; }).join('\n') : '오늘 일정 없음') + '">' +
       '<span class="rt"><span class="rtt">🚚 오늘 배차</span></span>' +
-      '<span class="ra">' + (t ? md(today) + ' ' + t.names.length + '명 · ' + t.n + '곳' : md(today) + ' 일정 없음') + '</span>' +
+      '<span class="ra">' + (t ? md(today) + ' ' + t.names.length + '명 · ' + t.n + '곳' : md(today) + (nov ? ' 자료 받는 중' : ' 일정 없음')) + '</span>' +
       '<span class="rs">다음 ' + md(next) + ' ' + (x ? x.names.length + '명 · ' + x.n + '곳' : '미등록') + '</span></a>' +
     '<a class="rb" href="' + HUB + (last ? '?date=' + last.date : '') + '" target="_blank" rel="noopener" title="' + esc(tip) + '">' +
       '<span class="rt"><span class="rtt">운행일정 변경</span>' + badge + '</span>' +
       '<span class="ra">' + (last ? esc(last.text) : '변경 없음') + '</span>' +
-      '<span class="rs">' + (last ? '감지 ' + hm(last.at) + ' · ' : '') + '확인 ' + hm(v.at) + '</span></a>' +
+      '<span class="rs">' + (last ? '감지 ' + hm(last.at) + ' · ' : '') + (nov ? '자료 받는 중 · 매출분석 로그인 필요할 수 있음' : '확인 ' + hm(v.at)) + '</span></a>' +
   '</div></div>';
   return 'ok';
 };
@@ -3556,6 +3556,8 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
     });
   }
   function token(){
+    var hc=null; try{ hc=window.__home&&window.__home.getCur(); }catch(e){}
+    if(hc&&hc.token&&(!hc.exp||Date.now()<hc.exp)) return Promise.resolve(hc.token);
     var own=null; try{ own=JSON.parse(sessionStorage.getItem('dbfHomeAu_v1')||'null'); }catch(e){}
     if(ok(own)) return Promise.resolve(own.token);
     return idbAuth().then(function(a){ return ok(a)?a.token:''; });
@@ -3579,6 +3581,32 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.addEventListener('storage', function(e){ if (!e.key || e.key === KEY) paint(); });
   window.addEventListener('focus', function(){ paint(); pull(); });
+})();
+</script>
+<script id="dp-share">
+/* 12-03 오늘 배차 자료 PC 간 공유: 자료를 받은 브라우저(예: Aside)가 출고매칭 서버 숨은 기록 kind 'dpsum' 으로 올리고,
+   로그인 토큰이 없어 dpGet 을 못 하는 브라우저(예: 크롬)는 그 기록을 받아 카드 표시 */
+(function(){
+  var KEY='dbfDispatchV1', LP=0;
+  function cmf(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db&&state.db.upload instanceof Map'))?w:null; }catch(e){ return null; } }
+  function rd(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
+  function slim(v){ var d={}, ks=Object.keys(v.days||{}).sort().slice(-40); ks.forEach(function(k){ d[k]=v.days[k]; });
+    return {at:v.at, days:d, changes:(v.changes||[]).slice(0,40)}; }
+  function tick(){
+    var w=cmf(); if(!w) return;
+    var best=null; try{ w.eval('state.db.upload').forEach(function(u){ if(u&&u.kind==='dpsum'&&u.data&&u.data.at&&(!best||String(u.data.at)>String(best.data.at))) best=u; }); }catch(e){ return; }
+    var v=rd(), la=v&&v.at?String(v.at):'';
+    if(best && String(best.data.at)>la){
+      try{ localStorage.setItem(KEY, JSON.stringify(best.data)); }catch(e){}
+      window.dispatchEvent(new Event('focus'));
+    } else if(la && (!best || la>String(best.data.at)) && Date.now()-LP>60000){
+      LP=Date.now();
+      try{ var u={id:w.eval('uid()'), kind:'dpsum', name:'오늘 배차 요약', rows:0, maxS:0, hidden:true, t:Date.now(), data:slim(v)};
+        Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ try{ w.eval('state.db.upload').set(u.id,u); }catch(e){} }).catch(function(){}); }catch(e){}
+    }
+  }
+  setTimeout(tick, 5000); setInterval(tick, 20000);
+  window.addEventListener('focus', function(){ setTimeout(tick, 1500); });
 })();
 </script>
 <style id="dp-cal-css">
