@@ -3663,6 +3663,17 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
 #dpCal .dc-lg{font-size:11.5px;color:var(--sub);margin:-4px 0 10px}
 #dpCal .st{color:#facc15;font-weight:700}#dpCal .cu{color:#93c5fd}#dpCal .bs{color:#6b7280}
 #dpCal li.base{color:#6b7280}#dpCal .nph{color:#fca5a5;font-size:11px}
+#dpCal .dc-q{height:30px;width:240px;background:#0f1114;border:1px solid #3a3f47;color:var(--text);border-radius:8px;padding:0 10px;font:inherit;font-size:13px}
+#dpCal .dc-q:focus{outline:none;border-color:#facc15}
+#dpCal .dc-d.dim{opacity:.32}
+#dpCal .dc-d li.more[data-more],#dpCal .dc-d li.more[data-less]{cursor:pointer;color:#93c5fd}
+#dpCal .dc-d li.more[data-more]:hover,#dpCal .dc-d li.more[data-less]:hover{text-decoration:underline}
+#dpCal .dc-d.open{background:#15181d}
+#dpCal .dc-day li.hit{background:#2a2208;border-radius:4px}
+#dpCal .dc-qr{max-height:430px;overflow:auto}
+#dpCal .dc-qr .r{display:flex;gap:8px;padding:5px 4px;border-top:1px solid #1c1f24;cursor:pointer;font-size:12.5px;line-height:1.5}
+#dpCal .dc-qr .r:hover{background:#14161a}
+#dpCal .dc-qr .r .d{color:var(--sub);flex:none;min-width:64px}
 @media(max-width:1200px){#dpCal .dc-main{grid-template-columns:1fr}#dpCal .dc-row2{grid-template-columns:1fr}}
 @media(max-width:700px){#dpCal .dc-d{min-height:74px;font-size:11px}#dpCal .dc-d ul{display:none}}
 </style>
@@ -3741,7 +3752,9 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
   function open(){
     var t=kday(); ST.y=+t.slice(0,4); ST.m=+t.slice(5,7)-1; ST.day=t;
     var box=$('dpCal'); if(!box){ box=document.createElement('div'); box.id='dpCal'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); document.body.appendChild(box);
-      box.addEventListener('click', onClick); }
+      box.addEventListener('click', onClick); box.addEventListener('input', onInput);
+      box.addEventListener('compositionend', function(e){ if(e.target&&e.target.id==='dcQ') qRun(e.target.value); });
+      box.addEventListener('keydown', function(e){ if(e.target&&e.target.id==='dcQ'&&e.key==='Enter'&&!e.isComposing){ e.preventDefault(); qRun(e.target.value, true); } }); }
     box.classList.add('on'); draw();
   }
   function close(){ var b=$('dpCal'); if(b) b.classList.remove('on'); }
@@ -3757,6 +3770,10 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
       var m2=$('dcPM'); toastDc(r.map(function(x){ var n=0; Object.keys(x.drv).forEach(function(k){ n+=x.drv[k].length; }); return md(x.date)+' '+Object.keys(x.drv).length+'명 '+n+'곳'; }).join(', ')+' 반영'); return; }
     var nv=t.closest('[data-mv]'); if(nv){ var mv=+nv.getAttribute('data-mv'); if(mv===0){ var k=kday(); ST.y=+k.slice(0,4); ST.m=+k.slice(5,7)-1; ST.day=k; } else { ST.m+=mv; if(ST.m<0){ST.m=11;ST.y--;} if(ST.m>11){ST.m=0;ST.y++;} ST.day=''; } return draw(); }
     var dv=t.closest('[data-drv]'); if(dv){ var n=dv.getAttribute('data-drv'); ST.drv=(ST.drv===n?'':n); return draw(); }
+    if(t.closest('.dc-q')) return;
+    var mo=t.closest('[data-more]'); if(mo){ ST.open=mo.getAttribute('data-more'); ST.day=ST.open; return draw(); }
+    if(t.closest('[data-less]')){ ST.open=''; return draw(); }
+    var jp=t.closest('[data-jump]'); if(jp){ var j=jp.getAttribute('data-jump'); ST.y=+j.slice(0,4); ST.m=+j.slice(5,7)-1; ST.day=j; return draw(); }
     var dd=t.closest('[data-day]'); if(dd&&!dd.classList.contains('out')){ ST.day=dd.getAttribute('data-day'); return draw(); }
   }
   function draw(){
@@ -3777,7 +3794,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
       if(!ST.drv && ns.length>1){ var sp=Math.max.apply(null,ns)-Math.min.apply(null,ns); if(!spreadMax||sp>spreadMax.v) spreadMax={v:sp,d:d}; } });
     /* 머리 */
     var o='<div class="dc-box"><div class="dc-hd"><b class="t">🚚 배차 달력 · 분석</b><span class="dc-nav"><button type="button" data-mv="-1" title="이전 달">‹</button><span class="dc-ym">'+ST.y+'년 '+(ST.m+1)+'월</span><button type="button" data-mv="1" title="다음 달">›</button><button type="button" data-mv="0">이번 달</button></span>'+
-      '<span class="dc-src">'+(H.at?'요약 받은 시각 '+esc(String(H.at).replace('T',' ').slice(0,16)):'')+'</span><button type="button" class="dc-pb" title="HUB 배차·운행일정 화면에서 Ctrl+A → Ctrl+C 한 글을 붙여 넣기">📋 HUB 붙여넣기</button><button type="button" class="dc-x">닫기 ✕</button></div>'+
+      '<input id="dcQ" class="dc-q" type="search" placeholder="🔎 업체명 검색 (전체 기간)" value="'+esc(ST.q||'')+'" autocomplete="off">'+'<span class="dc-src">'+(H.at?'요약 받은 시각 '+esc(String(H.at).replace('T',' ').slice(0,16)):'')+'</span><button type="button" class="dc-pb" title="HUB 배차·운행일정 화면에서 Ctrl+A → Ctrl+C 한 글을 붙여 넣기">📋 HUB 붙여넣기</button><button type="button" class="dc-x">닫기 ✕</button></div>'+
       '<div class="dc-paste"'+(ST.paste?'':' hidden')+'><textarea id="dcPT" placeholder="HUB 배차·운행일정 화면(hub.dbang.co.kr/prodlog/dispatch?date=…)에서 Ctrl+A → Ctrl+C 후 여기에 Ctrl+V\n날짜·기사·순번·거래처·차량·비고·인수확인서를 읽어 그날 자료로 저장 (여러 날 화면을 이어 붙여도 됨)"></textarea><div><button type="button" class="dc-pgo">반영</button> <span id="dcPM" class="dc-note"></span></div></div>';
     o+='<div class="dc-drv"><button type="button" data-drv="" class="'+(ST.drv?'':'on')+'">전체 기사 <small>'+allDrv.length+'명</small></button>'+
       allDrv.map(function(k){ return '<button type="button" data-drv="'+esc(k)+'" class="'+(ST.drv===k?'on':'')+'"><i style="background:'+color(k,allDrv)+'"></i>'+esc(k)+' <small>'+sumD[k].n+'곳</small></button>'; }).join('')+'</div>';
@@ -3788,21 +3805,22 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
     var g='<div class="dc-grid">'+WD.map(function(w,i){ return '<div class="dc-wd'+(i===0?' su':i===6?' sa':'')+'">'+w+'</div>'; }).join('');
     for(var b=0;b<first.getUTCDay();b++) g+='<div class="dc-d out"></div>';
     var chBy={}; (H.changes||[]).forEach(function(c){ if(c&&c.date) chBy[c.date]=(chBy[c.date]||0)+1; });
-    days.forEach(function(d){ var w=new Date(d+'T00:00:00Z').getUTCDay(), x=M[d], li=[], cnt=0, bs={};
+    days.forEach(function(d){ var w=new Date(d+'T00:00:00Z').getUTCDay(), x=M[d], li=[], cnt=0, bs={}, hitN=0;
       if(x){ Object.keys(x.drv).forEach(function(k){ if(ST.drv&&k!==ST.drv) return; var q=x.drv[k], col=color(k,allDrv); cnt+=q.n;
-          if(q.stops.length) q.stops.forEach(function(s){ var c=cls(s.c); if(c.k==='base'){ bs[s.c]=(bs[s.c]||0)+1; return; } li.push([rank(c.k), '<li title="'+esc(k+' · '+s.c+(s.car?' · '+s.car:'')+(s.m?' · '+s.m:''))+'"><i style="background:'+col+'"></i>'+tag(s)+'</li>']); });
-          else if(q.n) li.push([5,'<li><i style="background:'+col+'"></i>'+esc(k)+' '+q.n+'곳</li>']); }); }
+          if(q.stops.length) q.stops.forEach(function(s){ var c=cls(s.c); if(ST.q){ if(!qm(s.c)) return; hitN++; } else if(c.k==='base'){ bs[s.c]=(bs[s.c]||0)+1; return; } li.push([rank(c.k), '<li title="'+esc(k+' · '+s.c+(s.car?' · '+s.car:'')+(s.m?' · '+s.m:''))+'"><i style="background:'+col+'"></i>'+tag(s)+'</li>']); });
+          else if(q.n&&!ST.q) li.push([5,'<li><i style="background:'+col+'"></i>'+esc(k)+' '+q.n+'곳</li>']); }); }
       li.sort(function(a,b){ return a[0]-b[0]; }); li=li.map(function(x){ return x[1]; });
       Object.keys(bs).forEach(function(b){ li.push('<li class="more">🏭 '+esc(b)+' ×'+bs[b]+'</li>'); });
-      var MAXL=6, more=li.length>MAXL?'<li class="more">외 '+(li.length-MAXL)+'곳</li>':'';
-      g+='<div class="dc-d'+(w===0?' su':w===6?' sa':'')+(d===today?' td':'')+(d===ST.day?' sel':'')+'" data-day="'+d+'"><div class="n"><span>'+(+d.slice(8))+'</span>'+(chBy[d]?'<em class="ch" title="운행일정 변경 '+chBy[d]+'건">변경 '+chBy[d]+'</em>':'')+(cnt?'<em>'+cnt+'곳</em>':'')+'</div><ul>'+li.slice(0,MAXL).join('')+more+'</ul></div>'; });
+      var opn=(ST.open===d), MAXL=(opn||ST.q)?999:6, more=li.length>6&&!ST.q?(opn?'<li class="more" data-less="'+d+'">▴ 접기</li>':'<li class="more" data-more="'+d+'" title="눌러서 이날 업체 전체 보기">외 '+(li.length-MAXL)+'곳 ▾</li>'):'';
+      g+='<div class="dc-d'+(w===0?' su':w===6?' sa':'')+(d===today?' td':'')+(d===ST.day?' sel':'')+(ST.q&&!hitN?' dim':'')+(opn?' open':'')+'" data-day="'+d+'"><div class="n"><span>'+(+d.slice(8))+'</span>'+(chBy[d]?'<em class="ch" title="운행일정 변경 '+chBy[d]+'건">변경 '+chBy[d]+'</em>':'')+(ST.q?(hitN?'<em title="검색 업체 방문">'+hitN+'회</em>':''):(cnt?'<em>'+cnt+'곳</em>':''))+'</div><ul>'+li.slice(0,MAXL).join('')+more+'</ul></div>'; });
     var tail=(7-(first.getUTCDay()+last)%7)%7; for(var e=0;e<tail;e++) g+='<div class="dc-d out"></div>';
     g+='</div>';
     /* 오른쪽: 고른 날 상세 */
     var side='', sd=ST.day&&ST.day.slice(0,7)===ym?ST.day:'', X=sd?M[sd]:null;
+    if(ST.q) side+=qCard(H);
     side+='<div class="dc-card dc-day"><h4>📍 '+(sd?(+sd.slice(5,7))+'/'+(+sd.slice(8))+'('+WD[new Date(sd+'T00:00:00Z').getUTCDay()]+') 방문':'날짜를 누르면 그날 방문 업체')+'<small>'+(X?(ST.drv?(X.drv[ST.drv]?X.drv[ST.drv].n:0):X.tot)+'곳':'')+'</small></h4>';
     if(X){ Object.keys(X.drv).forEach(function(k){ if(ST.drv&&k!==ST.drv) return; var q=X.drv[k];
-        side+='<div class="dv"><b><i style="background:'+color(k,allDrv)+'"></i>'+esc(k)+'<small>'+q.n+'곳</small></b>'+(q.stops.length?'<ol>'+q.stops.map(function(s){ var c=cls(s.c); return '<li class="'+c.k+'">'+tag(s)+(s.car&&s.car!=='-'?' <span class="dc-note">🚚 '+esc(s.car)+'</span>':'')+(s.t?' <span class="dc-note">'+esc(s.t)+'</span>':'')+(s.m&&s.m!=='-'?' <span class="dc-note">· '+esc(s.m)+'</span>':'')+(c.k!=='base'&&s.ph!==''?(/^-?$/.test(String(s.ph))?' <span class="nph" title="인수확인서 없음">📎없음</span>':' <span class="dc-note">📎'+esc(s.ph)+'</span>'):'')+'</li>'; }).join('')+'</ol>':'')+'</div>'; });
+        side+='<div class="dv"><b><i style="background:'+color(k,allDrv)+'"></i>'+esc(k)+'<small>'+q.n+'곳</small></b>'+(q.stops.length?'<ol>'+q.stops.map(function(s){ var c=cls(s.c); return '<li class="'+c.k+(ST.q&&qm(s.c)?' hit':'')+'">'+tag(s)+(s.car&&s.car!=='-'?' <span class="dc-note">🚚 '+esc(s.car)+'</span>':'')+(s.t?' <span class="dc-note">'+esc(s.t)+'</span>':'')+(s.m&&s.m!=='-'?' <span class="dc-note">· '+esc(s.m)+'</span>':'')+(c.k!=='base'&&s.ph!==''?(/^-?$/.test(String(s.ph))?' <span class="nph" title="인수확인서 없음">📎없음</span>':' <span class="dc-note">📎'+esc(s.ph)+'</span>'):'')+'</li>'; }).join('')+'</ol>':'')+'</div>'; });
       var chs=(H.changes||[]).filter(function(c){ return c&&c.date===sd; });
       if(chs.length) side+='<div class="dv"><b>🔁 운행일정 변경 '+chs.length+'건</b><ol>'+chs.map(function(c){ return '<li>'+esc(c.text)+'</li>'; }).join('')+'</ol></div>';
     } else if(sd) side+='<div class="dc-note">이날 배차 기록 없음</div>';
@@ -3888,6 +3906,23 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
       ks.forEach(function(d){ if((h.srvT[d]||0)<(+best[d].t||0)){ h.days[d]=best[d].drv; h.srvT[d]=+best[d].t||0; ch=true; } });
       if(ch){ try{ localStorage.setItem(HK, JSON.stringify(h)); }catch(e){} setTimeout(function(){ var b=$('dpCal'); if(b&&b.classList.contains('on')) draw(); },0); } }catch(e){} }
   function toastDc(m){ var d=document.createElement('div'); d.className='hoToast'; d.textContent=m; document.body.appendChild(d); setTimeout(function(){ d.remove(); },3000); }
+  /* 12-03 Aside: 업체명 검색 (전체 기간) · «외 N곳» 눌러 그날 전체 보기 */
+  function qm(c){ var q=String(ST.q||'').trim(); if(!q) return false; var a=nz(c), b=nz(q); return (!!b && a.indexOf(b)>=0) || String(c||'').toLowerCase().indexOf(q.toLowerCase())>=0; }
+  function qCard(H){
+    var rows=[], names={};
+    Object.keys(H.days||{}).sort().reverse().forEach(function(d){ var x=dayInfo(H,d); if(!x) return;
+      Object.keys(x.drv).forEach(function(k){ if(ST.drv&&k!==ST.drv) return; x.drv[k].stops.forEach(function(s,i){ if(qm(s.c)){ rows.push({d:d,k:k,s:s,i:i+1}); names[s.c]=(names[s.c]||0)+1; } }); }); });
+    var nm=Object.keys(names).sort(function(a,b){ return names[b]-names[a]; });
+    var o='<div class="dc-card"><h4>🔎 «'+esc(ST.q)+'» 방문 '+rows.length+'회'+(ST.drv?' · '+esc(ST.drv):'')+'<small>'+(rows.length?md(rows[rows.length-1].d)+' ~ '+md(rows[0].d):'기록 없음')+'</small></h4>';
+    if(nm.length>1) o+='<div class="dc-note" style="margin-bottom:6px">'+nm.slice(0,8).map(function(n){ return esc(n)+' '+names[n]+'회'; }).join(' · ')+'</div>';
+    o+='<div class="dc-qr">'+rows.slice(0,300).map(function(r){ var s=r.s;
+      return '<div class="r" data-jump="'+r.d+'" title="눌러서 그날 보기"><span class="d">'+md(r.d)+'</span><span>'+esc(r.k)+' '+r.i+'번 · '+tag(s)+(s.car?' <span class="dc-note">🚚 '+esc(s.car)+'</span>':'')+(s.m?' <span class="dc-note">· '+esc(s.m)+'</span>':'')+(s.ph&&!/^-?$/.test(String(s.ph))?' <span class="dc-note">📎'+esc(s.ph)+'</span>':'')+'</span></div>'; }).join('')+
+      (rows.length>300?'<div class="dc-note">… 최근 300건만 표시</div>':'')+(rows.length?'':'<div class="dc-note">받아 둔 배차 기록(11/18~)에 이 업체가 없습니다</div>')+'</div></div>';
+    return o; }
+  var QT=0;
+  function qRun(v, now){ clearTimeout(QT); QT=setTimeout(function(){ var nv=String(v||'').trim(); if(nv===(ST.q||'')) return; ST.q=nv; ST.open='';
+      draw(); var el=$('dcQ'); if(el){ el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(_e){} } }, now?0:350); }
+  function onInput(e){ var t=e.target; if(!t||t.id!=='dcQ') return; if(e.isComposing){ clearTimeout(QT); QT=setTimeout(function(){ qRun(t.value, true); }, 900); return; } qRun(t.value); }
   function kp(l,v,s){ return '<div class="dc-kp"><span>'+l+'</span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'; }
   function md(d){ return d?(+d.slice(5,7))+'/'+(+d.slice(8))+'('+WD[new Date(d+'T00:00:00Z').getUTCDay()]+')':''; }
   /* 카드에 📅 붙이기 (dp-card 가 카드를 다시 그릴 때마다) */
