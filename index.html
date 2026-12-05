@@ -28,7 +28,7 @@ html.thL .thb::before{
 html.thL{color-scheme:light;background:#fff;
   --bg:#ffffff; --card:#ffffff; --card-h:#f9fafb; --line:#e1e4e9;
   --text:#111827; --sub:#4b5563; --dim:#8b929c;
-  --sales:#2563eb; --purchase:#059669; --cost:#7c3aed; --team:#db2777; --coil:#0891b2; --price:#ea580c; --material:#c2410c; --codematch:#0284c7; --subul:#65a30d; --ar:#ca8a04; --crm:#0d9488; --new:#f59e0b;
+  --sales:#2563eb; --purchase:#059669; --cost:#7c3aed; --team:#db2777; --coil:#0891b2; --price:#ea580c; --material:#c2410c; --codematch:#0284c7; --subul:#65a30d; --ar:#ca8a04; --crm:#0d9488; --order:#4f46e5; --new:#f59e0b;
   --shd:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06)}
 html.thL body{background:var(--bg);color:var(--text)}
 /* 머리줄·버튼 */
@@ -101,7 +101,7 @@ html.thL :is(.drawer,.sr,.mkv,.modal .mbox,.hp .hpbox,.fdm .fdm-box,#dpCal .dc-b
 html.thL .emj{display:inline-block}
 html.thL :is(.drawer,.sr,.mkv,.modal .mbox,.hp .hpbox,.fdm .fdm-box,#dpCal .dc-box,.hoToast){color-scheme:dark;color:#f2f3f5;
   --bg:#000; --card:#0b0c0d; --card-h:#15171a; --line:#2a2d33; --text:#f2f3f5; --sub:#9aa0a8; --dim:#6b7078;
-  --sales:#3b82f6; --purchase:#10b981; --cost:#a78bfa; --team:#f472b6; --coil:#22d3ee; --price:#fb923c; --material:#f97316; --codematch:#38bdf8; --subul:#a3e635; --ar:#facc15; --crm:#2dd4bf}
+  --sales:#3b82f6; --purchase:#10b981; --cost:#a78bfa; --team:#f472b6; --coil:#22d3ee; --price:#fb923c; --material:#f97316; --codematch:#38bdf8; --subul:#a3e635; --ar:#facc15; --crm:#2dd4bf; --order:#818cf8; --order:#818cf8}
 html.thL .drawer,html.thL .modal .mbox,html.thL .hp .hpbox,html.thL .fdm .fdm-box,html.thL #dpCal .dc-box{background:#030304}
 html.thL .stt-h b{filter:brightness(.72) saturate(1.4)}
 html.thL .scrim,html.thL .modal,html.thL .hp,html.thL #rpv{background:rgba(15,23,42,.35)}
@@ -150,7 +150,7 @@ html.thL :is(.sr,.hp .hpbox) svg rect[fill="#0d0e10"],html.thL :is(.sr,.hp .hpbo
   :root{
     --bg:#000; --card:#111214; --card-h:#1a1c20; --line:#2a2d33;
     --text:#f2f3f5; --sub:#9aa0a8; --dim:#6b7078;
-    --sales:#3b82f6; --purchase:#10b981; --cost:#a78bfa; --team:#f472b6; --coil:#22d3ee; --price:#fb923c; --material:#f97316; --codematch:#38bdf8; --subul:#a3e635; --ar:#facc15; --crm:#2dd4bf; --new:#f59e0b;
+    --sales:#3b82f6; --purchase:#10b981; --cost:#a78bfa; --team:#f472b6; --coil:#22d3ee; --price:#fb923c; --material:#f97316; --codematch:#38bdf8; --subul:#a3e635; --ar:#facc15; --crm:#2dd4bf; --order:#818cf8; --new:#f59e0b;
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text)}
@@ -900,6 +900,9 @@ button,input,select,textarea{font-family:inherit}
     // 고객관리 = 매출 분석 도구와 같은 파일을 «고객관리 전용 화면»(거래처 360°·담당자별·영업활동·자료 올리기)으로 엶 → 업데이트 일자·버전은 매출 분석 도구 것
     { key:'crm',      name:'고객관리',       icon:'🤝', color:'var(--crm)',
       url:'https://useran-coder.github.io/sales/crm.html', repo:'sales', src:'https://useran-coder.github.io/sales/' },
+    // 주문서 매칭 = 메일·팩스 주문서(PDF·이미지)를 읽어 단가표·출고 품목과 매칭 (sales/order.html, 매출분석 이 PC 자료 사용)
+    { key:'order',    name:'주문서 매칭',    icon:'🧾', color:'var(--order)',
+      url:'https://useran-coder.github.io/sales/order.html', repo:'sales' },
     // 원자재 사용현황 = 생산일지 «원자재 사용현황» 구글시트를 읽어 보여 줌(시트 수정 → 1분 안에 반영)
     { key:'material', name:'원자재 사용현황', icon:'🧱', color:'var(--material)',
       url:'https://useran-coder.github.io/material/', repo:'material' },
