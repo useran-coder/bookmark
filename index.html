@@ -126,8 +126,20 @@ html.thL :is(.sr,.hp .hpbox) .bm-k[style*="#93c5fd"]{background:#040b14;color:#8
 html.thL :is(.sr,.hp .hpbox) .bm-k[style*="#9ca3af"]{background:#0a0b0d;color:#a2acba!important;border-color:#16181c!important}
 /* 12-05 검색 상세(업체·제품·원자재·미수) 카드·그래프 바탕도 흰색 (반전 전 색으로 적음) */
 html.thL :is(.sr,.hp .hpbox){--card:#000!important;--card-h:#03070d!important;--line:#121820!important}
-html.thL :is(.sr,.hp .hpbox) :is(.chip,.co-i,.co-p,.co-tab,.co-vb,.co-tbh input,.plist span,.ax-chip,.ax-agsum,.ax-recb,.am-b,.sc-ud){background:#05070a}
-html.thL :is(.sr,.hp .hpbox) :is(.co-tab.on,.pfbar){background:#070f1c;border-color:#0f1d38}
+html.thL :is(.sr,.hp .hpbox) :is(.co-i,.co-p,.co-tbh input,.plist span,.ax-chip,.ax-agsum,.ax-recb,.am-b,.sc-ud){background:#05070a}
+html.thL :is(.sr,.hp .hpbox) .pfbar{background:#070f1c;border-color:#0f1d38}
+/* 12-05 버튼 재디자인(보이는 색): 기본 흰 바탕·회색 테두리 #d9dde3·글자 #374151, 선택 = 파랑 #2563eb 바탕 흰 글자(연도·금액/수량), 탭 선택 = 연파랑 바탕+파랑 테두리 */
+html.thL :is(.sr,.hp .hpbox) .chip{background:#000;border-color:#1f2329;color:#b6c0d0}
+html.thL :is(.sr,.hp .hpbox) .chip:hover{background:#0a0b0d;color:#e1e9fc}
+html.thL :is(.sr,.hp .hpbox) .chip.on{background:#65a3ff;border-color:#65a3ff;color:#000;font-weight:700}
+html.thL :is(.sr,.hp .hpbox) .co-vw{border-color:#1f2329;background:#000}
+html.thL :is(.sr,.hp .hpbox) .co-vb{background:#000;color:#a2acba}
+html.thL :is(.sr,.hp .hpbox) .co-vb+.co-vb{border-left-color:#1f2329}
+html.thL :is(.sr,.hp .hpbox) .co-vb:hover{background:#0a0b0d}
+html.thL :is(.sr,.hp .hpbox) .co-vb.on{background:#65a3ff;color:#000}
+html.thL :is(.sr,.hp .hpbox) .co-tab{background:#000;border-color:#1f2329;color:#a2acba}
+html.thL :is(.sr,.hp .hpbox) .co-tab:hover{background:#0a0b0d}
+html.thL :is(.sr,.hp .hpbox) .co-tab.on{background:#040b14;border-color:#65a3ff;color:#81b2ff;font-weight:700}
 html.thL :is(.sr,.hp .hpbox) :is(.ax-tbl tfoot td,.ax-rec tr.tot td){background:#05070a}
 html.thL :is(.sr,.hp .hpbox) .ax-tbl tbody tr:hover td{background:#03070d}
 html.thL :is(.sr,.hp .hpbox) :is(.co-card,.co-chart,.co-kp,.kpis div,.bp,.ax-card,.ax-kp,.sbox){box-shadow:0 1px 3px rgba(255,255,255,.07)}
