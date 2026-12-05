@@ -107,6 +107,23 @@ html.thL .stt-h b{filter:brightness(.72) saturate(1.4)}
 html.thL .scrim,html.thL .modal,html.thL .hp,html.thL #rpv{background:rgba(15,23,42,.35)}
 html.thL .fdm{background:rgba(15,23,42,.45)}
 html.thL #dpCal{background:rgba(15,23,42,.45)}
+/* 12-05 검색 결과 표 흰색 (사용자 요청). 이 창은 통째로 반전되므로 «반전 전 색»으로 적음 → 보이는 색은 주석
+   표 흰색 · 제목줄 #f1f5f9/#334155 · 줄선 #eef1f4 · 마우스 줄 #f0f7ff · 굵은 숫자 진남색 · 구분 배지 연한 바탕 */
+html.thL :is(.sr,.hp .hpbox) .sbox{background:#000;border-color:#121820;box-shadow:0 1px 3px rgba(255,255,255,.06)}
+html.thL :is(.sr,.hp .hpbox) .sbox th,html.thL :is(.sr,.hp .hpbox) .sbox tfoot td{background:#070b0f;color:#b3c1d5;border-bottom-color:#232d39}
+html.thL :is(.sr,.hp .hpbox) .sbox th.srt.on,html.thL :is(.sr,.hp .hpbox) table.gs thead th.on{color:#81b2ff}
+html.thL :is(.sr,.hp .hpbox) .sbox td{border-bottom-color:#0c0f12}
+html.thL :is(.sr,.hp .hpbox) .sbox tr.pick:hover td{background:#030a12}
+html.thL :is(.sr,.hp .hpbox) .sbox tr.sub td{background:#040608}
+html.thL :is(.sr,.hp .hpbox) .sbox tfoot td{background:#090500;color:inherit}
+html.thL :is(.sr,.hp .hpbox) .sbox td.code{color:#7f8fa6}
+html.thL :is(.sr,.hp .hpbox) .sbox td.n b{color:#a9c5ff}
+html.thL :is(.sr,.hp .hpbox) .bm-sec{color:#e1e9fc}
+html.thL :is(.sr,.hp .hpbox) .bm-k[style*="#6ee7b7"]{background:#000a02;color:#49bd9c!important;border-color:#00310e!important}
+html.thL :is(.sr,.hp .hpbox) .bm-k[style*="#c4b5fd"]{background:#0b0915;color:#e5a0ff!important;border-color:#272048!important}
+html.thL :is(.sr,.hp .hpbox) .bm-k[style*="#fbbf24"]{background:#090500;color:#ee8d43!important;border-color:#331c00!important}
+html.thL :is(.sr,.hp .hpbox) .bm-k[style*="#93c5fd"]{background:#040b14;color:#81b2ff!important;border-color:#0f2b4e!important}
+html.thL :is(.sr,.hp .hpbox) .bm-k[style*="#9ca3af"]{background:#0a0b0d;color:#a2acba!important;border-color:#16181c!important}
 @media print{html.thL *{filter:none!important}}
 </style>
 <style>
