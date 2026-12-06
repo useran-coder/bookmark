@@ -3668,6 +3668,80 @@ P.init=function(opt){
   var r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');sp.className='cm-rpl';
   sp.style.width=sp.style.height=d+'px';sp.style.left=(e.clientX-r.left-d/2)+'px';sp.style.top=(e.clientY-r.top-d/2)+'px';el.appendChild(sp);setTimeout(function(){sp.remove()},650)},true)})();
 </script>
+<style id="home-login-gate-css">
+/* 12-07 사용자: 로그인 전에는 화면 가운데 심플한 로그인 창 */
+#hLg{position:fixed;inset:0;z-index:2147481000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.62);padding:16px}
+#hLg.on{display:flex}
+#hLg .bx{width:min(340px,100%);background:#111317;border:1px solid #2a2e35;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:26px 24px 20px;color:#f2f3f5;text-align:center}
+#hLg .co{font-size:12px;letter-spacing:.3em;color:#9ca3af}
+#hLg h2{margin:4px 0 18px;font-size:20px;font-weight:800}
+#hLg form{display:flex;flex-direction:column;gap:9px}
+#hLg input[type=text],#hLg input[type=password]{height:42px;border-radius:10px;border:1px solid #30353d;background:#0b0c0e;color:#f2f3f5;padding:0 12px;font:inherit;font-size:14px;outline:none}
+#hLg input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+#hLg .ck{display:flex;align-items:center;gap:6px;justify-content:center;font-size:12.5px;color:#9ca3af;margin:2px 0}
+#hLg button.go{height:42px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+#hLg button.go:hover{background:#1d4ed8}
+#hLg button.go:disabled{opacity:.6;cursor:wait}
+#hLg .msg{min-height:17px;font-size:12.5px;color:#f87171}
+#hLg .later{margin-top:4px;background:none;border:0;color:#6b7280;font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+html.thL #hLg{background:rgba(15,23,42,.35)}
+html.thL #hLg .bx{background:#fff;border-color:#e5e7eb;color:#111827;box-shadow:0 24px 60px rgba(15,23,42,.18)}
+html.thL #hLg .co{color:#6b7280}
+html.thL #hLg input[type=text],html.thL #hLg input[type=password]{background:#fff;border-color:#d1d5db;color:#111827}
+html.thL #hLg .ck{color:#4b5563}
+html.thL #hLg .msg{color:#dc2626}
+</style>
+<script id="home-login-gate">
+/* 12-07 사용자 요청: 로그인 전에는 화면 가운데 로그인 창
+   ① 로그인 없으면 먼저 매출분석도구 «자동 로그인» 저장값(IDB auth_auto_v1)으로 조용히 로그인
+   ② 그래도 없으면 가운데 창 → 로그인하면 홈(sessionStorage dbfHomeAu_v1) + 매출분석 로그인(auth_v1)에 같이 저장 → 다른 도구·카드도 바로 됨 → 새로고침
+   «나중에» 누르면 이 탭에서는 다시 안 띄움 */
+(function(){
+  var SKIP='dbfHomeLgLater';
+  function mask(s,un){try{var k='dbps@2026#au',o='',t=un?decodeURIComponent(escape(atob(String(s||'')))):String(s||'');for(var i=0;i<t.length;i++)o+=String.fromCharCode(t.charCodeAt(i)^k.charCodeAt(i%k.length));return un?o:btoa(unescape(encodeURIComponent(o)));}catch(e){return '';}}
+  function db(){return new Promise(function(res){try{var c=false,rq=indexedDB.open('dbpastec_sales');rq.onupgradeneeded=function(){c=true;try{rq.transaction.abort();}catch(e){}};rq.onerror=function(){res(null);};
+    rq.onsuccess=function(){var d=rq.result;if(c||!d.objectStoreNames.contains('kv')){d.close();return res(null);}res(d);};}catch(e){res(null);}});}
+  function get(d,k){return new Promise(function(res){try{var g=d.transaction('kv','readonly').objectStore('kv').get(k);g.onsuccess=function(){res(g.result||null);};g.onerror=function(){res(null);};}catch(e){res(null);}});}
+  function put(d,k,v){return new Promise(function(res){try{var tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=function(){res(true);};tx.onerror=function(){res(false);};}catch(e){res(false);}});}
+  function login(id,pw){return window.__home.call({action:'auLogin',id:id,pw:pw}).then(function(d){if(!d||!d.token||!d.user)throw new Error('로그인하지 못함');return d;});}
+  function keep(d,id,pw,auto){
+    var c={token:d.token,id:d.user.id,name:d.user.name,role:d.user.role,exp:d.exp,src:'own'};
+    try{sessionStorage.setItem('dbfHomeAu_v1',JSON.stringify(c));}catch(e){}
+    if(d.skey){try{localStorage.setItem('dpt_auth_key',d.skey);}catch(e){}}
+    return db().then(function(x){if(!x)return;return get(x,'auth_v1').then(function(old){
+      return put(x,'auth_v1',{token:d.token,id:d.user.id,name:d.user.name,role:d.user.role,exp:d.exp,urlOverride:(old&&old.urlOverride)||''}).then(function(){
+        return auto?put(x,'auth_auto_v1',{id:id,p:mask(pw)}):null;});}).then(function(){x.close();});});
+  }
+  function silent(){return db().then(function(x){if(!x)return false;return get(x,'auth_auto_v1').then(function(a){x.close();if(!a||!a.id)return false;var pw=mask(a.p,true);if(!pw)return false;
+    return login(a.id,pw).then(function(d){return keep(d,a.id,pw,false).then(function(){return true;});},function(){return false;});});});}
+  function show(){
+    var w=document.getElementById('hLg');
+    if(!w){w=document.createElement('div');w.id='hLg';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+      w.innerHTML='<div class="bx"><div class="co">(주)동방파스텍</div><h2>업무분석도구 로그인</h2><form autocomplete="on">'+
+        '<input type="text" id="hLgI" name="username" placeholder="아이디" autocomplete="username">'+
+        '<input type="password" id="hLgP" name="password" placeholder="비밀번호" autocomplete="current-password">'+
+        '<label class="ck"><input type="checkbox" id="hLgA" checked> 이 PC 자동 로그인</label>'+
+        '<button type="submit" class="go">로그인</button><div class="msg" id="hLgM"></div></form>'+
+        '<button type="button" class="later">나중에</button></div>';
+      document.body.appendChild(w);
+      w.querySelector('.later').onclick=function(){try{sessionStorage.setItem(SKIP,'1');}catch(e){}w.classList.remove('on');};
+      w.querySelector('form').onsubmit=function(e){e.preventDefault();var id=document.getElementById('hLgI').value.trim(),pw=document.getElementById('hLgP').value,M=document.getElementById('hLgM'),B=w.querySelector('.go');
+        if(!id||!pw){M.textContent='아이디·비밀번호 넣기';return;}B.disabled=true;B.textContent='확인 중…';M.textContent='';
+        login(id,pw).then(function(d){return keep(d,id,pw,document.getElementById('hLgA').checked);}).then(function(){location.reload();})
+          .catch(function(err){M.textContent=String(err&&err.message||err);B.disabled=false;B.textContent='로그인';});};}
+    w.classList.add('on');setTimeout(function(){var i=document.getElementById('hLgI');if(i)i.focus();},50);
+  }
+  function run(){
+    if(!window.__home||!window.__home.refreshWho)return;
+    window.__home.refreshWho().then(function(c){if(c)return;
+      var tr=0;try{tr=+sessionStorage.getItem('dbfHomeLgTry')||0;}catch(e){}
+      return (Date.now()-tr<60000?Promise.resolve(false):silent()).then(function(ok){if(ok){try{sessionStorage.setItem('dbfHomeLgTry',String(Date.now()));}catch(e){}location.reload();return;}
+        var sk=null;try{sk=sessionStorage.getItem(SKIP);}catch(e){}if(!sk)show();});});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(run,300);});else setTimeout(run,300);
+  window.__homeLoginGate={show:show};
+})();
+</script>
 <style id="home-btn-off-css">
 /* 2026-12-03 버튼 사용·비활성 / 2026-12-06 숨기기: 관리자가 정하면 다른 사람은 비활성(흐림) 또는 숨김(안 보임), 관리자는 모두 보고 사용 */
 #list .rpt a.rb{position:relative}
@@ -3746,7 +3820,7 @@ html.thL .hoTg:hover{filter:brightness(.96)}
       var href=b.el.getAttribute('href'); if(href && b.el.classList.contains('btn')) dl.forEach(function(l){ if(l.getAttribute('href')===href){ l.classList.toggle('hoHid', h); l.classList.toggle('hoOff', off); } });
     });
     setTimeout(function(){ busy=false; }, 0);
-    menuList(ad);
+    var cu=null; try{ cu=window.__home&&window.__home.getCur(); }catch(e){} if(cu) menuList(ad);   /* 12-07: 로그인 확인 전(아무도 아님)엔 메뉴 목록 안 바꿈 — 관리자 PC 메뉴가 일반용(비활성)으로 덮였던 문제 */
   }
   /* 12-06 각 도구 왼쪽 삼선 메뉴(dbf-menu)는 같은 주소라 localStorage 'dbfMenuToolsV2' 목록을 먼저 씀
      → 홈이 «이 사람에게 보일 도구»만 넣어 둠(숨김 빼기, 관리자는 전부). at 을 먼 뒤로 둬서 도구가 홈 원본 목록을 다시 받아 덮지 않게 */
