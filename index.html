@@ -96,13 +96,13 @@ html.thL .fdn-sum b{color:#92400e}
 html.thL .cm-rpl{background:radial-gradient(circle,rgba(16,24,40,.10) 0%,rgba(16,24,40,.05) 45%,transparent 70%)}
 html.thL footer button{background:#fff;border-color:#d9dde3}
 /* 큰 창: 상자만 색 반전 · 어두운 막은 옅게 */
-html.thL .drawer,html.thL .sr,html.thL .mkv,html.thL .modal .mbox,html.thL .hp .hpbox,html.thL .fdm .fdm-box,html.thL #dpCal .dc-box,html.thL .hoToast{filter:invert(1) hue-rotate(180deg)}
-html.thL :is(.drawer,.sr,.mkv,.modal .mbox,.hp .hpbox,.fdm .fdm-box,#dpCal .dc-box,.hoToast) :is(img,video,iframe,.emj){filter:invert(1) hue-rotate(180deg)}
+html.thL .drawer,html.thL .sr,html.thL .mkv,html.thL .modal .mbox,html.thL .hp .hpbox,html.thL .fdm .fdm-box,html.thL .hoToast{filter:invert(1) hue-rotate(180deg)}
+html.thL :is(.drawer,.sr,.mkv,.modal .mbox,.hp .hpbox,.fdm .fdm-box,.hoToast) :is(img,video,iframe,.emj){filter:invert(1) hue-rotate(180deg)}
 html.thL .emj{display:inline-block}
-html.thL :is(.drawer,.sr,.mkv,.modal .mbox,.hp .hpbox,.fdm .fdm-box,#dpCal .dc-box,.hoToast){color-scheme:dark;color:#f2f3f5;
+html.thL :is(.drawer,.sr,.mkv,.modal .mbox,.hp .hpbox,.fdm .fdm-box,.hoToast){color-scheme:dark;color:#f2f3f5;
   --bg:#000; --card:#0b0c0d; --card-h:#15171a; --line:#2a2d33; --text:#f2f3f5; --sub:#9aa0a8; --dim:#6b7078;
   --sales:#3b82f6; --purchase:#10b981; --cost:#a78bfa; --team:#f472b6; --coil:#22d3ee; --price:#fb923c; --material:#f97316; --codematch:#38bdf8; --subul:#a3e635; --ar:#facc15; --crm:#2dd4bf; --order:#818cf8; --order:#818cf8}
-html.thL .drawer,html.thL .modal .mbox,html.thL .hp .hpbox,html.thL .fdm .fdm-box,html.thL #dpCal .dc-box{background:#030304}
+html.thL .drawer,html.thL .modal .mbox,html.thL .hp .hpbox,html.thL .fdm .fdm-box{background:#030304}
 html.thL .stt-h b{filter:brightness(.72) saturate(1.4)}
 html.thL .scrim,html.thL .modal,html.thL .hp,html.thL #rpv{background:rgba(15,23,42,.35)}
 html.thL .fdm{background:rgba(15,23,42,.45)}
@@ -144,6 +144,65 @@ html.thL :is(.sr,.hp .hpbox) :is(.ax-tbl tfoot td,.ax-rec tr.tot td){background:
 html.thL :is(.sr,.hp .hpbox) .ax-tbl tbody tr:hover td{background:#03070d}
 html.thL :is(.sr,.hp .hpbox) :is(.co-card,.co-chart,.co-kp,.kpis div,.bp,.ax-card,.ax-kp,.sbox){box-shadow:0 1px 3px rgba(255,255,255,.07)}
 html.thL :is(.sr,.hp .hpbox) svg rect[fill="#0d0e10"],html.thL :is(.sr,.hp .hpbox) svg rect[fill="#16181c"]{fill:#000}
+/* 12-06 배차 달력 흰색 테마 전용 디자인(반전 없이 직접 색) — 선택=파랑, 오늘=주황 테두리, 곳 수 배지 연주황, ★ 주요 거래처 진한 주황, 기사 색은 흰 바탕용 진한 팔레트(PAL_L) */
+html.thL #dpCal .dc-box{background:#fff;border-color:#e5e7eb;box-shadow:0 24px 64px -12px rgba(15,23,42,.35);color:#111827}
+html.thL #dpCal :is(.dc-nav button,.dc-x){background:#fff;border-color:#d9dde3;color:#374151}
+html.thL #dpCal :is(.dc-nav button,.dc-x):hover{background:#f3f4f6;border-color:#9ca3af}
+html.thL #dpCal .dc-src,html.thL #dpCal .dc-lg,html.thL #dpCal .dc-note{color:#6b7280}
+html.thL #dpCal .dc-pb{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+html.thL #dpCal .dc-pb:hover{border-color:#f59e0b}
+html.thL #dpCal .dc-q{background:#fff;border-color:#d9dde3;color:#111827}
+html.thL #dpCal .dc-q:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+html.thL #dpCal .dc-drv button{background:#fff;border-color:#e1e4e9;color:#1f2937}
+html.thL #dpCal .dc-drv button:hover{background:#f8fafc;border-color:#cbd5e1}
+html.thL #dpCal .dc-drv button small{color:#6b7280}
+html.thL #dpCal .dc-drv button.on{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700}
+html.thL #dpCal .dc-drv button.on small{color:rgba(255,255,255,.85)}
+html.thL #dpCal .dc-drv button.on i{box-shadow:0 0 0 2px #fff}
+html.thL #dpCal .dc-car button.on{background:#e0f2fe;border-color:#0284c7;color:#075985}
+html.thL #dpCal .dc-car button.on small{color:#0369a1}
+html.thL #dpCal .dc-grid{background:#fff;border-color:#e5e7eb}
+html.thL #dpCal .dc-wd{background:#f8fafc;color:#64748b;border-bottom-color:#e5e7eb;font-weight:700}
+html.thL #dpCal .dc-wd.su,html.thL #dpCal .dc-d.su .n>span:first-child{color:#dc2626}
+html.thL #dpCal .dc-wd.sa,html.thL #dpCal .dc-d.sa .n>span:first-child{color:#2563eb}
+html.thL #dpCal .dc-d{border-color:#eef0f3}
+html.thL #dpCal .dc-d:hover{background:#f8fafc}
+html.thL #dpCal .dc-d.sel{background:#eff6ff;box-shadow:inset 0 0 0 2px #2563eb}
+html.thL #dpCal .dc-d.td{box-shadow:inset 0 0 0 2px #f59e0b}
+html.thL #dpCal .dc-d.td.sel{box-shadow:inset 0 0 0 2px #2563eb,inset 0 0 0 4px #fde68a}
+html.thL #dpCal .dc-d.open{background:#f8fafc}
+html.thL #dpCal .dc-d.out{opacity:.35}
+html.thL #dpCal .dc-d .n em{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+html.thL #dpCal .dc-d .n .ch{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+html.thL #dpCal .dc-d li{color:#374151}
+html.thL #dpCal .dc-d li.more{color:#6b7280}
+html.thL #dpCal .dc-d li.more[data-more],html.thL #dpCal .dc-d li.more[data-less]{color:#2563eb}
+html.thL #dpCal .dc-card{background:#fff;border-color:#e5e7eb;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+html.thL #dpCal .dc-card h4 small{color:#6b7280}
+html.thL #dpCal .dc-kp{background:#f8fafc;border-color:#eef0f3}
+html.thL #dpCal .dc-kp span,html.thL #dpCal .dc-kp small{color:#6b7280}
+html.thL #dpCal .dc-kp b{color:#111827}
+html.thL #dpCal table.dc-t th{color:#64748b;border-bottom-color:#e5e7eb}
+html.thL #dpCal table.dc-t td{border-bottom-color:#f1f3f5}
+html.thL #dpCal table.dc-t tr.pick:hover td{background:#f8fafc}
+html.thL #dpCal .dc-bars .b em{color:#6b7280}
+html.thL #dpCal .dc-wk div{color:#6b7280}
+html.thL #dpCal .dc-wk div i{background:#3b82f6}
+html.thL #dpCal .dc-wk div b{color:#111827}
+html.thL #dpCal .dc-tips li.w{color:#b91c1c}
+html.thL #dpCal .dc-tips li.g{color:#15803d}
+html.thL #dpCal .dc-day .dv{border-top-color:#eef0f3}
+html.thL #dpCal .dc-day ol{color:#374151}
+html.thL #dpCal .dc-day li.hit{background:#fef3c7}
+html.thL #dpCal .dc-warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
+html.thL #dpCal .dc-paste textarea{background:#fff;border-color:#d9dde3;color:#111827}
+html.thL #dpCal .dc-paste .dc-pgo{background:#f59e0b;color:#fff}
+html.thL #dpCal .st{color:#b45309}
+html.thL #dpCal .cu{color:#1d4ed8}
+html.thL #dpCal .bs,html.thL #dpCal li.base{color:#9ca3af}
+html.thL #dpCal .nph{color:#dc2626}
+html.thL #dpCal .dc-qr .r{border-top-color:#eef0f3}
+html.thL #dpCal .dc-qr .r:hover{background:#f8fafc}
 @media print{html.thL *{filter:none!important}}
 </style>
 <style>
@@ -3926,7 +3985,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
    - 업체명이 요약에 없으면 달력에는 기사별 곳 수만 나오고, 위에 안내 줄 */
 (function(){
   var KEY='dbfDispatchV1', HK='dbfDispatchHistV1';
-  var WD=['일','월','화','수','목','금','토'], PAL=['#60a5fa','#f472b6','#34d399','#fbbf24','#a78bfa','#f87171','#22d3ee','#fb923c','#a3e635','#e879f9','#94a3b8','#2dd4bf'];
+  var WD=['일','월','화','수','목','금','토'], PAL=['#60a5fa','#f472b6','#34d399','#fbbf24','#a78bfa','#f87171','#22d3ee','#fb923c','#a3e635','#e879f9','#94a3b8','#2dd4bf'], PAL_L=['#2563eb','#db2777','#059669','#d97706','#7c3aed','#dc2626','#0891b2','#ea580c','#65a30d','#c026d3','#64748b','#0d9488'];
   var ST={y:0,m:0,drv:'',day:'',car:''}, CARF=null, CARLBL='';
   /* v2 (2026-12-03 사용자 «중요한 업체명이 표시되게 전문가 입장에서 추적»):
      - HUB 배차·운행일정 화면 글을 붙여 넣으면(📋) 날짜·기사·순번·거래처·차량·비고·인수확인서를 읽어 그날 자료로 저장
@@ -3996,7 +4055,7 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
       x.carGuess=!c; x.car=c||U[k]||''; x.carFull=full; if(!all&&CARF&&CARF.k&&x.car!==CARF.k) return; o[k]=x; tot+=x.n; if(x.stops.length) named=true; });
     if(!all&&CARF&&CARF.k&&!Object.keys(o).length) return null; return {drv:o, tot:tot, named:named}; }
   function ymKey(y,m){ return y+'-'+String(m+1).padStart(2,'0'); }
-  function color(name, all){ var i=all.indexOf(name); return PAL[(i<0?0:i)%PAL.length]; }
+  function color(name, all){ var i=all.indexOf(name), P=document.documentElement.classList.contains('thL')?PAL_L:PAL; return P[(i<0?0:i)%P.length]; }
   function open(){
     var t=kday(); ST.y=+t.slice(0,4); ST.m=+t.slice(5,7)-1; ST.day=t;
     var box=$('dpCal'); if(!box){ box=document.createElement('div'); box.id='dpCal'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); document.body.appendChild(box);
