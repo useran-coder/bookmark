@@ -3879,14 +3879,21 @@ html.thL .hoTg:hover{filter:brightness(.96)}
   function md(s){var p=s.split('-');return (+p[1])+'/'+(+p[2])+'('+WD[new Date(s+'T00:00:00').getDay()]+')';}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function rd(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
-  function sumOf(st){var P=st.pages||{},td=ymd(),fk={},out=[];
+  /* 12-06 날짜 = 주문서 매칭 «날짜별» 목록(sdk)과 같은 셈: 팩스는 파일명 도착일 → 팩스 들어온 시각 → 한 파일 첫 쪽 발주일 → 발주일 → 올린 날
+     (전: 발주일 없거나 미래면 올린 날로 세서, 지난 팩스를 오늘 올리면 «오늘 40장»으로 잘못 나왔음) */
+  function faxDay(m){var n=(m&&((m.file&&m.file.name)||m.name))||'',x=/(?:^|_)(\d\d)(\d\d)_(\d{6})(?=[_.\s]|$)/.exec(n)||/_(\d\d)(\d\d)(\d{4})(?=\.tiff?(?:\s|$))/i.exec(n);
+    if(!x||+x[1]<1||+x[1]>12||+x[2]<1||+x[2]>31)return '';var y=new Date().getFullYear(),d=y+'-'+x[1]+'-'+x[2];if(d>ymd())d=(y-1)+'-'+x[1]+'-'+x[2];return d;}
+  function fut(d,p){if(!d||d<=ymd()||(p.m&&p.m.dateMan))return d;var a=ymd(p.at);return a<=ymd()?a:ymd();}
+  function dayOf(P,p,fk){var m=p.m||{},fd=faxDay(m);if(fd)return fd;if(m.fax&&m.inAt)return ymd(m.inAt);
+    if(m.file&&m.file.fk){var f=fk[m.file.fk]||{};if(f.d1)return fut(f.d1,p);if(f.c){var ks=Object.keys(f.c).sort(function(a,b){return f.c[b]-f.c[a];});if(ks[0])return fut(ks[0],p);}}
+    return fut(m.date,p)||ymd(p.at);}
+  function sumOf(st){var P=st.pages||{},fk={},out=[];
     Object.keys(P).forEach(function(u){var m=P[u].m||{};if(m.file&&m.file.fk){var f=fk[m.file.fk]||(fk[m.file.fk]={});if(m.file.k===1&&m.date)f.d1=m.date;if(m.date){f.c=f.c||{};f.c[m.date]=(f.c[m.date]||0)+1;}}});
-    Object.keys(P).forEach(function(u){var p=P[u],m=p.m||{};if(m.ex)return;var d=m.date;
-      if(m.file&&m.file.fk){var f=fk[m.file.fk];d=f.d1||(f.c?Object.keys(f.c).sort(function(a,b){return f.c[b]-f.c[a];})[0]:'')||d;}
-      if(!d||d>td)d=ymd(p.at);var rows=(p.rows||[]),n=rows.length,cf=rows.filter(function(r){return r.cf&&r.selK;}).length;
+    Object.keys(P).forEach(function(u){var p=P[u],m=p.m||{};if(m.ex)return;var d=dayOf(P,p,fk);
+      var rows=(p.rows||[]),n=rows.length,cf=rows.filter(function(r){return r.cf&&r.selK;}).length;
       out.push({d:d,c:m.cust||'',n:n,cf:cf,st:!m.cust?'nc':(n&&cf===n?'ok':'warn')});});
-    return {at:Date.now(),pg:out};}
-  function render(){var v=rd();var row=document.getElementById('odRow'),list=document.getElementById('list');if(!list)return;
+    return {at:Date.now(),v:2,pg:out};}
+  function render(){var v=rd();if(v&&v.v!==2)v=null;var row=document.getElementById('odRow'),list=document.getElementById('list');if(!list)return;
     if(!row){row=document.createElement('div');row.className='row';row.id='odRow';list.appendChild(row);}
     var dr=document.getElementById('dspRow');if(dr&&dr.nextSibling!==row)list.insertBefore(row,dr.nextSibling);
     var td=ymd(),pg=v&&v.pg||[],t=pg.filter(function(x){return x.d===td;});
