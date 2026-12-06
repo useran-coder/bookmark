@@ -203,6 +203,19 @@ html.thL #dpCal .bs,html.thL #dpCal li.base{color:#9ca3af}
 html.thL #dpCal .nph{color:#dc2626}
 html.thL #dpCal .dc-qr .r{border-top-color:#eef0f3}
 html.thL #dpCal .dc-qr .r:hover{background:#f8fafc}
+
+/* 12-06 오늘 배차 + 운행일정 변경 한 카드 */
+#list #dspRow a.rb.dsp1{gap:6px}
+#list #dspRow .dsp-b{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+#list #dspRow .dsp-l,#list #dspRow .dsp-r{display:flex;flex-direction:column;gap:2px;min-width:0}
+#list #dspRow .dsp-r{border-left:1px solid var(--line);padding-left:12px}
+#list #dspRow .dsp-ct{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:5px;white-space:nowrap}
+#list #dspRow .dsp-ct .rp{font-size:11px;padding:0 5px;border:1px solid;border-radius:6px;font-style:normal}
+#list #dspRow .dsp-cx{font-size:13.5px;font-weight:400;line-height:1.4;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+#list #dspRow .dpCalTx{width:auto;height:26px;padding:0 10px;gap:4px;font-size:12.5px;font-weight:700;color:#fde68a;border-color:#713f12;background:#1f1a07;border-radius:8px;white-space:nowrap}
+#list #dspRow .dpCalTx:hover{border-color:#facc15;background:#2a2208}
+html.thL #list #dspRow .dpCalTx{color:#92400e;background:#fffbeb;border-color:#fcd34d}
+html.thL #list #dspRow .dpCalTx:hover{background:#fef3c7;border-color:#f59e0b}
 /* 12-06 사용자 요청: 오늘 배차·운행일정 변경 큰 글자 14px */
 #list #dspRow .rpt .ra{font-size:14px}
 @media print{html.thL *{filter:none!important}}
@@ -3728,15 +3741,16 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
   if (!row) { row = document.createElement('div'); row.className = 'row'; row.id = 'dspRow'; list.appendChild(row); }
   var badge = ch.length ? '<i class="rp" style="color:#f87171;border-color:rgba(248,113,113,.6)">오늘 변경 ' + ch.length + '</i>' : '';
   var tip = (v.changes || []).slice(0, 12).map(function (c) { return hm(c.at) + '  ' + c.text; }).join('\n') || '최근 변경 없음';
-  row.innerHTML = '<div class="rpt"><div class="rbs">' +
-    '<a class="rb" href="' + HUB + '?date=' + today + '" target="_blank" rel="noopener" title="' + esc(t ? t.names.map(function (k) { return k + ' ' + cnt(t.day[k]) + '곳'; }).join('\n') : '오늘 일정 없음') + '">' +
-      '<span class="rt"><span class="rtt">🚚 오늘 배차</span></span>' +
-      '<span class="ra">' + (t ? md(today) + ' ' + t.names.length + '명 · ' + t.n + '곳' : md(today) + (nov ? ' 자료 받는 중' : ' 일정 없음')) + '</span>' +
-      '<span class="rs">다음 ' + md(next) + ' ' + (x ? x.names.length + '명 · ' + x.n + '곳' : '미등록') + '</span></a>' +
-    '<a class="rb" href="' + HUB + (last ? '?date=' + last.date : '') + '" target="_blank" rel="noopener" title="' + esc(tip) + '">' +
-      '<span class="rt"><span class="rtt">운행일정 변경</span>' + badge + '</span>' +
-      '<span class="ra">' + (last ? esc(last.text) : '변경 없음') + '</span>' +
-      '<span class="rs">' + (last ? '감지 ' + hm(last.at) + ' · ' : '') + (nov ? '자료 받는 중 · 매출분석 로그인 필요할 수 있음' : '확인 ' + hm(v.at)) + '</span></a>' +
+  /* 12-06 사용자 요청: 오늘 배차 + 운행일정 변경 한 카드(오른쪽 1/2 = 변경 내용, 제목 굵게·내용 보통체), 📅 배차달력 글자 버튼 */
+  row.innerHTML = '<div class="rpt"><div class="rbs" style="grid-template-columns:1fr">' +
+    '<a class="rb dsp1" href="' + HUB + '?date=' + today + '" target="_blank" rel="noopener" title="' + esc((t ? t.names.map(function (k) { return k + ' ' + cnt(t.day[k]) + '곳'; }).join('\n') : '오늘 일정 없음') + '\n\n최근 변경\n' + tip) + '">' +
+      '<span class="rt"><span class="rtt">🚚 오늘 배차</span><span class="dpCalBtn dpCalTx" role="button" tabindex="0" title="월달력 · 기사별 방문 업체 · 배차 분석">📅 배차달력</span></span>' +
+      '<span class="dsp-b"><span class="dsp-l">' +
+        '<span class="ra">' + (t ? md(today) + ' ' + t.names.length + '명 · ' + t.n + '곳' : md(today) + (nov ? ' 자료 받는 중' : ' 일정 없음')) + '</span>' +
+        '<span class="rs">다음 ' + md(next) + ' ' + (x ? x.names.length + '명 · ' + x.n + '곳' : '미등록') + '</span></span>' +
+      '<span class="dsp-r"><span class="dsp-ct">운행일정 변경' + badge + '</span>' +
+        '<span class="dsp-cx">' + (last ? esc(last.text) : '변경 없음') + '</span>' +
+        '<span class="rs">' + (last ? '감지 ' + hm(last.at) + ' · ' : '') + (nov ? '자료 받는 중' : '확인 ' + hm(v.at)) + '</span></span></span></a>' +
   '</div></div>';
   return 'ok';
 };
