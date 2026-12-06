@@ -3681,6 +3681,8 @@ body:not(.hoAdm) #list .row:has(> a.btn.hoHid){display:none!important}
 body:not(.hoAdm) #list .rpt .rbs:has(> a.rb.hoHid){grid-template-columns:1fr!important}
 body:not(.hoAdm) #list .row:has(.rpt a.rb):not(:has(.rpt a.rb:not(.hoHid))){display:none!important}
 body:not(.hoAdm) #drawerLinks a.hoHid{display:none!important}
+body:not(.hoAdm) #drawerLinks a.hoOff{opacity:.4;filter:grayscale(1);pointer-events:none;cursor:not-allowed}
+body:not(.hoAdm) #drawerLinks a.hoOff::after{content:'비활성';margin-left:8px;font-size:11px;font-weight:700;color:#9ca3af}
 /* 관리자: 숨긴 카드는 빗금·점선(오른쪽 위 «🙈 숨김» 버튼 늘 보임) */
 body.hoAdm #list a.btn.hoHid,body.hoAdm #list .rpt a.rb.hoHid{border-style:dashed;background-image:repeating-linear-gradient(135deg,rgba(148,163,184,.10) 0 6px,transparent 6px 12px)}
 /* 관리자 작은 버튼 2개(카드 오른쪽 위, 마우스 올리면 보임) */
@@ -3741,7 +3743,7 @@ html.thL .hoTg:hover{filter:brightness(.96)}
       th.title=b.n+' — 누르면 '+(h?'모두에게 보이게':'관리자만 보이게(다른 사람은 숨김)');
       to.title=b.n+' — 누르면 '+(off?'다른 사람도 사용 가능':'다른 사람에게 비활성');
       /* 왼쪽 메뉴의 같은 도구 링크도 숨김 */
-      var href=b.el.getAttribute('href'); if(href && b.el.classList.contains('btn')) dl.forEach(function(l){ if(l.getAttribute('href')===href) l.classList.toggle('hoHid', h); });
+      var href=b.el.getAttribute('href'); if(href && b.el.classList.contains('btn')) dl.forEach(function(l){ if(l.getAttribute('href')===href){ l.classList.toggle('hoHid', h); l.classList.toggle('hoOff', off); } });
     });
     setTimeout(function(){ busy=false; }, 0);
     menuList(ad);
@@ -3750,7 +3752,11 @@ html.thL .hoTg:hover{filter:brightness(.96)}
      → 홈이 «이 사람에게 보일 도구»만 넣어 둠(숨김 빼기, 관리자는 전부). at 을 먼 뒤로 둬서 도구가 홈 원본 목록을 다시 받아 덮지 않게 */
   function menuList(ad){
     var L=[]; document.querySelectorAll('#list a.btn').forEach(function(el){ var u=el.querySelector('.upd[id^="upd-"]'); if(!u) return; var k=u.id.slice(4); if(!ad&&hid(k)) return;
-      L.push({k:k, n:((el.querySelector('.name')||{}).textContent||'').trim(), i:((el.querySelector('.ico')||{}).textContent||'').trim(), u:el.getAttribute('href')}); });
+      var it={k:k, n:((el.querySelector('.name')||{}).textContent||'').trim(), i:((el.querySelector('.ico')||{}).textContent||'').trim(), u:el.getAttribute('href')};
+      /* 12-06 비활성: 도구 메뉴는 이 값을 그대로 <a href="u">i n</a> 로 그림 → 흐림·누를 수 없음·«비활성» 글자를 값에 넣어 보냄(도구 파일 안 고침) */
+      if(!ad&&OFF[k]){ it.u+='" aria-disabled="true" tabindex="-1" title="관리자가 비활성으로 정한 도구" style="opacity:.4;filter:grayscale(1);pointer-events:none;cursor:not-allowed';
+        it.n+=' <small style="margin-left:auto;font-size:11px;font-weight:700;color:#64748b;background:#e2e8f0;border-radius:999px;padding:1px 7px">비활성</small>'; }
+      L.push(it); });
     if(L.length<3) return;
     try{ var o=JSON.parse(localStorage.getItem('dbfMenuToolsV2')||'null'); if(o&&o.home&&JSON.stringify(o.list)===JSON.stringify(L)) return;
       localStorage.setItem('dbfMenuToolsV2', JSON.stringify({at:Date.now()+3650*864e5, home:1, list:L})); }catch(e){}
@@ -3789,7 +3795,7 @@ html.thL .hoTg:hover{filter:brightness(.96)}
   }, true);
   document.addEventListener('keydown', function(e){ var tg=e.target.closest&&e.target.closest('.hoTg'); if(tg&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); e.stopPropagation(); tg.click(); } }, true);
   /* 비활성·숨김 카드: 관리자 아니면 눌러도 안 열림(키보드 Enter 포함) */
-  document.addEventListener('click', function(e){ var a=e.target.closest&&e.target.closest('#list a.hoOff,#list a.hoHid,#drawerLinks a.hoHid'); if(a && !admin()){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('click', function(e){ var a=e.target.closest&&e.target.closest('#list a.hoOff,#list a.hoHid,#drawerLinks a.hoHid,#drawerLinks a.hoOff'); if(a && !admin()){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   window.addEventListener('message', function(e){ var d=e.data; if(d&&(d.smRp==='loaded'||d.smRp==='ready')) setTimeout(readSrv, 300); });
   var who=document.getElementById('who'); if(who) new MutationObserver(apply).observe(who,{attributes:true,attributeFilter:['data-role']});
   /* 배차·주문서 카드는 자료 올 때마다 다시 그려짐 → 다시 붙임 */
