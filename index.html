@@ -3744,6 +3744,16 @@ html.thL .hoTg:hover{filter:brightness(.96)}
       var href=b.el.getAttribute('href'); if(href && b.el.classList.contains('btn')) dl.forEach(function(l){ if(l.getAttribute('href')===href) l.classList.toggle('hoHid', h); });
     });
     setTimeout(function(){ busy=false; }, 0);
+    menuList(ad);
+  }
+  /* 12-06 각 도구 왼쪽 삼선 메뉴(dbf-menu)는 같은 주소라 localStorage 'dbfMenuToolsV2' 목록을 먼저 씀
+     → 홈이 «이 사람에게 보일 도구»만 넣어 둠(숨김 빼기, 관리자는 전부). at 을 먼 뒤로 둬서 도구가 홈 원본 목록을 다시 받아 덮지 않게 */
+  function menuList(ad){
+    var L=[]; document.querySelectorAll('#list a.btn').forEach(function(el){ var u=el.querySelector('.upd[id^="upd-"]'); if(!u) return; var k=u.id.slice(4); if(!ad&&hid(k)) return;
+      L.push({k:k, n:((el.querySelector('.name')||{}).textContent||'').trim(), i:((el.querySelector('.ico')||{}).textContent||'').trim(), u:el.getAttribute('href')}); });
+    if(L.length<3) return;
+    try{ var o=JSON.parse(localStorage.getItem('dbfMenuToolsV2')||'null'); if(o&&o.home&&JSON.stringify(o.list)===JSON.stringify(L)) return;
+      localStorage.setItem('dbfMenuToolsV2', JSON.stringify({at:Date.now()+3650*864e5, home:1, list:L})); }catch(e){}
   }
   function frame(){ return document.querySelector('#rpv iframe'); }
   function readSrv(){
