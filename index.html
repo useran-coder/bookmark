@@ -3901,10 +3901,14 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
 /* 2026-12-03 오늘 배차 카드 📅 → 월달력·기사별 방문 업체·배차 분석 */
 .dpCalBtn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;border-radius:7px;border:1px solid #3a3f47;background:#15171b;font-size:14px;line-height:1;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
 .dpCalBtn:hover{background:#1f2937;border-color:#facc15}
-#dpCal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 16px}
+#dpCal{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.72);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 16px}
 #dpCal.on{display:flex}
 #dpCal .dc-box{width:min(1480px,100%);background:#0b0c0e;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px #000c;padding:16px 18px 20px;color:var(--text)}
 #dpCal .dc-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#dpCal .dc-hd{position:sticky;top:-28px;z-index:30;background:#0b0c0e;margin:-16px -18px 12px;padding:12px 18px 10px;border-radius:14px 14px 0 0;border-bottom:1px solid var(--line)}
+html.thL #dpCal .dc-hd{background:#fff;border-bottom-color:#e5e7eb}
+#dpCal .dc-x{position:relative;z-index:31}
+body.dpOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #dpCal .dc-hd b.t{font-size:17px}
 #dpCal .dc-nav{display:inline-flex;align-items:center;gap:6px}
 #dpCal .dc-nav button,#dpCal .dc-x{background:#15171b;border:1px solid var(--line);color:var(--text);border-radius:8px;height:30px;min-width:30px;padding:0 10px;font:inherit;font-size:13px;cursor:pointer}
@@ -4095,9 +4099,10 @@ body.hoAdm .hoTg:hover{filter:brightness(1.25)}
       box.addEventListener('click', onClick); box.addEventListener('input', onInput);
       box.addEventListener('compositionend', function(e){ if(e.target&&e.target.id==='dcQ') qRun(e.target.value); });
       box.addEventListener('keydown', function(e){ if(e.target&&e.target.id==='dcQ'&&e.key==='Enter'&&!e.isComposing){ e.preventDefault(); qRun(e.target.value, true); } }); }
-    box.classList.add('on'); draw();
+    box.classList.add('on'); document.body.classList.add('dpOpen'); draw();
   }
-  function close(){ var b=$('dpCal'); if(b) b.classList.remove('on'); }
+  function close(){ var b=$('dpCal'); if(b) b.classList.remove('on'); document.body.classList.remove('dpOpen'); }
+  document.addEventListener('click', function(e){ var b=$('dpCal'); if(b&&b.classList.contains('on')&&e.target&&e.target.closest&&e.target.closest('#dpCal .dc-x')){ e.stopPropagation(); close(); } }, true);
   document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ var b=$('dpCal'); if(b&&b.classList.contains('on')){ close(); e.stopPropagation(); } } }, true);
   function onClick(e){
     var t=e.target;
