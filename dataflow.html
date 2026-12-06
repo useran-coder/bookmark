@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="flow-ver" content="v1">
+<script>var FLOW_VER='v1';</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>홈페이지 데이터 흐름도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  관제실 계기판 — 차분하고 정확하게, 움직이는 것은 자료뿐
+   IDEA   공장 배관·배선 계통도(P&ID): 자료가 관을 따라 흐르고 밸브(서버)를 지남
+   PICTURE 4열 계통도 — 원천 → 서버·자동화 → 도구 화면 → 홈, 입자가 실제 경로로 이동
+   COLOUR 강철 회색 판 + 흑백 글자, 자동화만 경보 빨강, 동기화 청록, 올리기 파랑, 홈 읽기 황토
+   TYPE   나눔고딕(글자) + 맑은 고딕(숫자·기호), 4단계 크기
+   LAYOUT 위 요약 한 줄 → 큰 계통도 + 오른쪽 설명판 → 시나리오 → 전체 경로표 */
+@font-face{font-family:DbfNum;src:local('Malgun Gothic'),local('맑은 고딕'),local('MalgunGothic');unicode-range:U+0030-0039,U+002C,U+002E,U+0025,U+002B,U+2212,U+003A,U+002F}
+:root{color-scheme:light dark;
+--bg:light-dark(#dfe4e8,#14171a);--panel:light-dark(#f6f8f9,#1c2024);--card:light-dark(#ffffff,#23282d);
+--ink:light-dark(#101418,#e8ecef);--mut:light-dark(#56616b,#9aa6b0);--line:light-dark(#c3cbd2,#3a4249);
+--up:light-dark(#2457d6,#6f9bff);--auto:light-dark(#e8251a,#ff5a4f);--sync:light-dark(#0d8a7d,#2fc6b4);
+--read:light-dark(#a86a00,#e8b04e);--dep:light-dark(#7b8590,#7f8a95);--hl:light-dark(#fff4c2,#3b3420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 DbfNum,'Nanum Gothic','Malgun Gothic',sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(3vw,14px)}
+.wrap{max-width:1500px;margin:0 auto}
+header.band{padding-left:max(3vw,64px)}
+h1{font-size:clamp(28px,3.4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance;letter-spacing:-.01em}
+.lead{margin:0;color:var(--mut);max-width:70ch}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:18px}
+.kpi div{background:var(--panel);padding:12px 14px}.kpi b{display:block;font-size:24px;line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
+.kpi .a b{color:var(--auto)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin-top:16px}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;position:relative}
+.board svg{display:block;width:100%;height:auto}
+.side{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start;position:sticky;top:12px}
+.side h3{margin:0 0 4px;font-size:19px}.side .k{font-size:13px;color:var(--mut);margin:0 0 10px}
+.side dl{margin:0;display:grid;grid-template-columns:4.6em 1fr;gap:6px 8px;font-size:14px}.side dt{color:var(--mut)}.side dd{margin:0}
+.side ul{margin:8px 0 0;padding-left:18px;font-size:14px}.side li{margin:3px 0}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-right:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:10px 4px 2px}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.scn{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.scn .row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cap{display:flex;gap:12px;align-items:flex-start;margin-top:12px;min-height:52px}
+.cap .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--auto);color:#fff;font-weight:800}
+.cap p{margin:4px 0 0;font-size:16px}
+.bar{height:4px;background:var(--line);border-radius:4px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--auto);transition:width .2s linear}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:700;background:var(--panel)}
+td .t{font-weight:700;white-space:nowrap}
+.tw{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+h2{font-size:22px;margin:26px 0 4px}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+/* SVG */
+.nd rect.b{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+.nd{cursor:pointer}.nd:hover rect.b{stroke:var(--ink)}
+.nd.sel rect.b{stroke:var(--ink);stroke-width:2.2}
+.nd text{fill:var(--ink)}.nd .s{fill:var(--mut);font-size:12px}.nd .t{font-size:14px;font-weight:700}
+.ico{color:var(--ink)}
+.colh{font-size:14px;font-weight:800;fill:var(--mut)}
+.grp{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:4 4}
+.e{fill:none;stroke-width:2.2;transition:opacity .35s}
+.e.up{stroke:var(--up)}.e.auto{stroke:var(--auto)}.e.sync{stroke:var(--sync)}.e.read{stroke:var(--read)}.e.dep{stroke:var(--dep);stroke-dasharray:5 5}
+.hit{fill:none;stroke:transparent;stroke-width:12;cursor:pointer}
+.dim .e:not(.f){opacity:.1}.dim .pt:not(.f){opacity:.06}.dim .nd:not(.f){opacity:.35}.dim .bd:not(.f){opacity:.15}
+.pt{transition:opacity .35s}
+.bd rect{fill:var(--card);stroke:var(--auto);stroke-width:1.2}.bd text{fill:var(--auto);font-size:12px;font-weight:700}
+.ring{fill:none;stroke:var(--auto);stroke-width:2;opacity:0}
+@keyframes ring{0%{r:4;opacity:.9}100%{r:22;opacity:0}}
+.live .ring{animation:ring 2.4s ease-out infinite}
+.row-t{font-size:13px;fill:var(--ink)}.row-m{font-size:12px;fill:var(--mut)}
+.rowbg{fill:var(--panel)}
+@media(prefers-reduced-motion:reduce){.live .ring{animation:none}}
+@media(max-width:1100px){.stage{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.board{overflow-x:auto}.board svg{width:1100px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>화면은 GitHub, 자료는 로그인 서버, 자동화는 4곳</h1>
+<p class="lead">업무분석도구 홈페이지로 모이는 자료의 위치와 흐름 · 선·점을 누르면 경로 설명 · 아래 시나리오로 실제 동작 재생</p>
+<div class="kpi">
+<div><b>13개 화면</b><span>홈 + 도구 12개 · GitHub 저장소 11개</span></div>
+<div><b>서버 1곳</b><span>앱스스크립트 로그인 서버 · 모듈 7개</span></div>
+<div class="a"><b>자동 4곳</b><span>시장자료 07:07 · 배차 매시 · 생산일지 1분 · 팩스 폴더</span></div>
+<div><b>PC 저장소</b><span>브라우저마다 따로 · 서버로 맞춤</span></div>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="stage">
+<div class="board" id="board">
+<svg id="sv" viewBox="0 0 1336 740" role="img" aria-label="원천 자료가 앱스스크립트 서버와 자동화 작업을 거쳐 도구 화면과 홈페이지로 흐르는 계통도">
+<defs>
+<symbol id="i-xls" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 2v5h5M9 12h8M9 16h8M12 10v9" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 9h16M4 15h16M10 3v18" stroke="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="i-drive" viewBox="0 0 24 24"><path d="M8 3h8l6 11-4 7H6l-4-7z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 3l6 11h8M2 14h12l-6 7" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v5l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-srv" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="11" width="18" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 6h.01M7 14h.01M12 17v4M8 21h8" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="19" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 7v10M18 11c0 4-6 3-11 6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-win" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 8h18" stroke="currentColor" stroke-width="1.6"/><path d="M7 13h6M7 16h9" stroke="currentColor" stroke-width="1.3"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-pc" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="9" rx="4" ry="1.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 9v3c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6V9" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+<symbol id="i-fax" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6" y="14" width="12" height="7" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<marker id="m-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--up)"/></marker>
+<marker id="m-auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--auto)"/></marker>
+<marker id="m-sync" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--sync)"/></marker>
+<marker id="m-read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--read)"/></marker>
+<marker id="m-dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--dep)"/></marker>
+</defs>
+<g id="gE"></g><g id="gN"></g><g id="gP"></g><g id="gB"></g>
+</svg>
+<div class="legend">
+<span><i style="border-color:var(--up)"></i>사람이 올림</span>
+<span><i style="border-color:var(--auto)"></i>자동 실행</span>
+<span><i style="border-color:var(--sync)"></i>서버 동기화(양방향)</span>
+<span><i style="border-color:var(--read)"></i>홈이 읽어 표시</span>
+<span><i style="border-color:var(--dep);border-top-style:dashed"></i>화면 배포·PC 저장</span>
+</div>
+</div>
+<aside class="side" id="side" aria-live="polite"></aside>
+</div>
+
+<section class="scn">
+<div class="row" id="scBtns"></div>
+<div class="cap"><div class="n" id="scN">▶</div><div><b id="scT">시나리오를 고르면 자료가 실제 순서대로 흐름</b><p id="scP">자동 재생은 6개 시나리오를 차례로 보여 줌 · 다시 누르면 멈춤</p></div></div>
+<div class="bar"><i id="scBar"></i></div>
+</section>
+
+<h2>연동 경로 전체</h2>
+<p class="lead" style="font-size:15px">줄을 누르면 위 계통도에서 그 경로만 강조</p>
+<div class="tw"><table class="stack" id="tbl"><thead><tr><th>구분</th><th>보내는 곳</th><th>받는 곳</th><th>내용</th><th>주기</th></tr></thead><tbody></tbody></table></div>
+<p class="note">2026-12-06 기준 프로젝트 기록·저장소 코드로 정리 · 비밀키·시트 ID·서버 주소는 넣지 않음 · 팩스 폴더 자동 등록은 서버 om-v2 설치 확인 전</p>
+</div></main>
+
+<script>
+{
+const S=document.getElementById('sv'),gE=document.getElementById('gE'),gN=document.getElementById('gN'),gP=document.getElementById('gP'),gB=document.getElementById('gB');
+const NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- 노드 ---------- */
+const C0=20,C1=330,C2=700,C3=1030;
+const N=[
+ {id:'erp',x:C0,y:86,w:210,h:54,ic:'xls',t:'주문·출고 엑셀',s:'ERP에서 받아 사람이 올림',where:'담당자 PC 파일',what:['주문현황·출고현황 엑셀','매출(출고) 원본 엑셀']},
+ {id:'arx',x:C0,y:152,w:210,h:54,ic:'xls',t:'수금·잔액 엑셀',s:'미수관리에 올림',where:'담당자 PC 파일',what:['수금내역','연말 미수 잔액']},
+ {id:'subs',x:C0,y:218,w:210,h:54,ic:'sheet',t:'수불현황 시트',s:'생산 1·2·3파트',where:'구글 시트 3개',what:['내부보강·레이저·부자재 일별 생산·재고','관리자가 «원본 가져오기»로 옮김']},
+ {id:'plog',x:C0,y:284,w:210,h:54,ic:'sheet',t:'2026 생산일지',s:'«원자재 사용현황» 탭',where:'구글 시트',what:['코일 투입·사용중량·재료비','시트 고치면 1분 안 반영']},
+ {id:'fax',x:C0,y:350,w:210,h:54,ic:'fax',t:'팩스·메일 주문서',s:'드라이브 «주문서 팩스» 폴더',where:'구글 드라이브 폴더',what:['팩스 PDF·이미지','등록 뒤 «등록됨» 폴더로 이동']},
+ {id:'web',x:C0,y:418,w:210,h:54,ic:'globe',t:'시세·건설 뉴스',s:'공개 웹 자료',where:'외부 웹사이트',what:['철강시세·원/달러·LME','건설동향·방화문 시장 기사']},
+ {id:'hub',x:C0,y:482,w:210,h:54,ic:'truck',t:'HUB 배차',s:'사내 배차 사이트',where:'사내 로그인 사이트',what:['기사별 방문 곳 수','운행일정 변경']},
+ {id:'gas',x:C1,y:86,w:250,h:320,ic:'srv',t:'앱스스크립트 로그인 서버',s:'구글 시트에 저장 · 로그인 필요',where:'구글 앱스스크립트 + 구글 시트',what:['모든 도구 로그인·권한','PC 사이 자료 맞춤(동기화)','모듈 7개가 한 서버에서 동작'],big:1},
+ {id:'bot1',x:C1,y:418,w:250,h:54,ic:'bot',t:'Claude 예약 작업',s:'매일 07:07 시장자료 갱신',where:'Claude 예약 작업(클라우드)',what:['웹에서 시세·뉴스 수집','market_feed.json 만들어 GitHub 커밋'],auto:1},
+ {id:'bot2',x:C1,y:482,w:250,h:54,ic:'bot',t:'배차 요약 루틴',s:'매시 HUB 읽어 서버로',where:'사용자 PC 루틴',what:['HUB 배차 요약','dispatch.gs 로 올림(dpPut)'],auto:1},
+ {id:'gh',x:C1,y:568,w:250,h:64,ic:'git',t:'GitHub 저장소 · Pages',s:'화면 파일 11개 · market_feed.json',where:'GitHub useran-coder (공개 Pages)',what:['각 도구 index.html','시장자료 market_feed.json · market.html','커밋 일자 = 홈 «마지막 업데이트»']},
+ {id:'codematch',x:C2,y:86,w:220,h:52,ic:'win',t:'출고현황 Code Match',s:'주문·출고 매칭 · 레포트'},
+ {id:'sales',x:C2,y:148,w:220,h:52,ic:'win',t:'매출 분석 도구',s:'+ 단가표·미수·고객관리'},
+ {id:'purchase',x:C2,y:210,w:220,h:52,ic:'win',t:'매입 분석 도구',s:'매입·원자재 단가'},
+ {id:'cost',x:C2,y:272,w:220,h:52,ic:'win',t:'가공비 견적기',s:'공정별 견적'},
+ {id:'coil',x:C2,y:334,w:220,h:52,ic:'win',t:'판재 배열 조합',s:'코일 슬리팅·발주'},
+ {id:'subul',x:C2,y:396,w:220,h:52,ic:'win',t:'수불관리',s:'생산 1·2·3파트'},
+ {id:'material',x:C2,y:458,w:220,h:52,ic:'win',t:'원자재 사용현황',s:'생산일지 투입 기록'},
+ {id:'order',x:C2,y:520,w:220,h:52,ic:'win',t:'주문서 매칭',s:'OCR → 단가표 매칭'},
+ {id:'salesteam',x:C2,y:582,w:220,h:52,ic:'win',t:'영업팀 업무분석',s:'업무분장·직무분석'},
+ {id:'home',x:C3,y:86,w:270,h:416,ic:'home',t:'홈 · 업무분석도구',s:'GitHub bookmark',where:'GitHub bookmark (홈페이지)',what:['자료를 직접 만들지 않음','각 서버·도구 자료를 읽어 카드로 표시'],big:1},
+ {id:'pc',x:C3,y:536,w:270,h:110,ic:'pc',t:'이 PC 브라우저 저장소',s:'같은 github.io 주소끼리 공유',where:'각 PC 크롬 IndexedDB·localStorage',what:['매출·미수 자료(IndexedDB)','로그인 정보 — 도구끼리 공유','레포트 요약·시세·생산일지 캐시','PC마다 따로 → 서버로 맞춤'],big:1}
+];
+const TI={codematch:['주문·출고 엑셀 올리기','개별번호 매칭·납기·간트','일일 수주·매출 레포트'],sales:['매출분석 본 파일 1개','단가표·미수관리·고객관리는 같은 파일을 전용 화면으로 엶','시장 동향은 market_feed.json'],purchase:['매입 엑셀 분석','원자재 자동단가','생산일지 사용제품'],cost:['공정별 가공비 견적','로그인 필수'],coil:['코일 슬리팅 조합·발주','45초마다 받기'],subul:['수주·출고는 Code Match 자료 자동 수신','여러 사람 동시 입력'],material:['생산일지 시트를 1분마다 받음'],order:['팩스 폴더 → 가져와 OCR','단가표·출고 품목 매칭','60초마다 동기화'],salesteam:['업무분장·직무분석','매출분석 로그인 공유']};
+const WH={codematch:'GitHub codematch',sales:'GitHub sales (index·price·ar·crm)',purchase:'GitHub purchase',cost:'GitHub cost',coil:'GitHub coil',subul:'GitHub subul',material:'GitHub material',order:'GitHub sales/order.html',salesteam:'GitHub salesteam'};
+N.forEach(n=>{if(TI[n.id]){n.what=TI[n.id];n.where=WH[n.id]+' · 자료는 서버·PC'}});
+const NB={};N.forEach(n=>NB[n.id]=n);
+const GR=[['shipmatch.gs','출고매칭·버튼 설정'],['Code.gs','로그인·공용 저장·매출'],['subul.gs','수불 기록'],['rawuse.gs','생산일지 읽기'],['ordermatch.gs','주문서 대기열'],['steam.gs','업무분장'],['dispatch.gs','배차 요약']];
+const HR=[['철강시세·원/달러','market_feed'],['도구 버튼·업데이트 일자','커밋 일자'],['일일 수주·매출 레포트','Code Match'],['오늘 배차·배차달력','dispatch.gs'],['오늘 주문서','ordermatch.gs'],['방화문 시장 동향','market.html'],['통합 검색·업체정보','서버+PC'],['버튼 사용·비활성','관리자 설정']];
+const GY=i=>132+19+38*i, HY=i=>140+22+44*i;
+/* ---------- 경로 ---------- */
+const E=[
+ {id:'u1',t:'up',f:'erp',to:'sales',p:[[230,107],[248,107],[248,48],[684,48],[684,162],[700,162]],d:'매출(출고) 엑셀 올리기 → 계산 후 서버 공유'},
+ {id:'u2',t:'up',f:'erp',to:'codematch',p:[[230,119],[256,119],[256,40],[790,40],[790,86]],d:'주문·출고 엑셀 올리기 · 마지막 파일 우선 자동 반영'},
+ {id:'u3',t:'up',f:'arx',to:'sales',p:[[230,179],[264,179],[264,56],[692,56],[692,172],[700,172]],d:'수금내역·연말 잔액 → 미수관리 화면'},
+ {id:'m1',t:'up',f:'subs',to:'gas',p:[[230,245],[290,245],[290,GY(2)],[330,GY(2)]],d:'원본 시트 가져오기(관리자) → subul.gs'},
+ {id:'a1',t:'auto',f:'plog',to:'gas',p:[[230,311],[300,311],[300,GY(3)],[330,GY(3)]],d:'시트 수정 감지 → rawuse.gs 가 읽음',c:'1분'},
+ {id:'a2',t:'auto',f:'fax',to:'gas',p:[[230,377],[310,377],[310,GY(4)],[330,GY(4)]],d:'«주문서 팩스» 폴더 새 파일 → 자동 등록 대기열(om-v2 설치 확인 전)',c:'60초'},
+ {id:'a3',t:'auto',f:'web',to:'bot1',p:[[230,445],[330,445]],d:'철강시세·환율·건설·방화문 기사 수집',c:'매일 07:07'},
+ {id:'a4',t:'auto',f:'hub',to:'bot2',p:[[230,509],[330,509]],d:'HUB 배차 요약 읽기',c:'매시'},
+ {id:'a5',t:'auto',f:'bot2',to:'gas',p:[[580,509],[594,509],[594,GY(6)],[580,GY(6)]],d:'배차 요약 올림(dpPut) → dispatch.gs'},
+ {id:'a6',t:'auto',f:'bot1',to:'gh',p:[[330,452],[318,452],[318,600],[330,600]],d:'market_feed.json 커밋 → GitHub sales'},
+ {id:'i1',t:'auto',f:'gas',to:'gas',p:[[341,GY(0)+6],[341,GY(2)-6]],d:'Code Match 수주·출고 → 수불관리 자동 전달(suPush)'},
+ {id:'s1',t:'sync',f:'gas',to:'codematch',p:[[580,GY(0)],[670,GY(0)],[670,118],[700,118]],d:'shipmatch.gs ↔ Code Match 주문·출고·매칭',bi:1},
+ {id:'s2',t:'sync',f:'gas',to:'sales',p:[[580,180],[700,180]],d:'Code.gs ↔ 매출분석 공유 매출자료·설정·미수',bi:1},
+ {id:'s3',t:'sync',f:'gas',to:'purchase',p:[[580,186],[654,186],[654,236],[700,236]],d:'Code.gs 공용 저장 ↔ 매입분석',bi:1},
+ {id:'s4',t:'sync',f:'gas',to:'cost',p:[[580,192],[646,192],[646,298],[700,298]],d:'Code.gs 공용 저장 ↔ 가공비 견적기',bi:1},
+ {id:'s5',t:'sync',f:'gas',to:'coil',p:[[580,198],[638,198],[638,360],[700,360]],d:'Code.gs 공용 저장 ↔ 판재 배열 조합',bi:1,c:'45초'},
+ {id:'s6',t:'sync',f:'gas',to:'subul',p:[[580,GY(2)],[630,GY(2)],[630,422],[700,422]],d:'subul.gs ↔ 수불관리 입력 기록(덧붙이기만)',bi:1},
+ {id:'s7',t:'sync',f:'gas',to:'material',p:[[580,GY(3)],[622,GY(3)],[622,484],[700,484]],d:'rawuse.gs → 원자재 사용현황',c:'1분'},
+ {id:'s8',t:'sync',f:'gas',to:'order',p:[[580,GY(4)],[614,GY(4)],[614,546],[700,546]],d:'ordermatch.gs ↔ 주문서 매칭(가져가 OCR·등록)',bi:1,c:'60초'},
+ {id:'s9',t:'sync',f:'gas',to:'salesteam',p:[[580,GY(5)],[606,GY(5)],[606,608],[700,608]],d:'steam.gs ↔ 영업팀 업무분석',bi:1},
+ {id:'h5',t:'read',f:'gas',to:'home',p:[[500,86],[500,62],[1012,62],[1012,HY(3)],[1030,HY(3)]],d:'dispatch.gs → 홈 «오늘 배차»',c:'20초',hr:3},
+ {id:'h4',t:'read',f:'gas',to:'home',p:[[515,86],[515,67],[1004,67],[1004,HY(4)],[1030,HY(4)]],d:'ordermatch.gs → 홈 «오늘 주문서» 장수·확인 필요',hr:4},
+ {id:'h2',t:'read',f:'gas',to:'home',p:[[530,86],[530,72],[996,72],[996,HY(6)-5],[1030,HY(6)-5]],d:'Code.gs 공유 매출자료 → 홈 통합 검색·업체정보',hr:6},
+ {id:'h3',t:'read',f:'gas',to:'home',p:[[545,86],[545,77],[988,77],[988,HY(6)+5],[1030,HY(6)+5]],d:'rawuse.gs → 홈 검색 원자재·실제 투입',hr:6},
+ {id:'h1',t:'read',f:'gas',to:'home',p:[[560,86],[560,82],[980,82],[980,HY(7)],[1030,HY(7)]],d:'shipmatch.gs 숨은 기록 → 홈 버튼 사용·비활성',c:'60초',hr:7},
+ {id:'r1',t:'read',f:'codematch',to:'home',p:[[920,112],[960,112],[960,HY(2)],[1030,HY(2)]],d:'홈 숨은 창이 Code Match 를 열어 레포트 금액 읽음',hr:2},
+ {id:'g1',t:'read',f:'gh',to:'home',p:[[580,616],[590,616],[590,700],[1318,700],[1318,HY(0)],[1300,HY(0)]],d:'market_feed.json → 홈 철강시세·원/달러',c:'3시간',hr:0},
+ {id:'g2',t:'read',f:'gh',to:'home',p:[[580,622],[584,622],[584,708],[1326,708],[1326,HY(1)],[1300,HY(1)]],d:'GitHub 커밋 일자·버전 → 홈 «마지막 업데이트»',hr:1},
+ {id:'g3',t:'read',f:'gh',to:'home',p:[[580,610],[596,610],[596,692],[1310,692],[1310,HY(5)],[1300,HY(5)]],d:'market.html·시장자료 → 홈 방화문 시장 동향',hr:5},
+ {id:'p1',t:'dep',f:'pc',to:'home',p:[[1165,536],[1165,502]],d:'이 PC 매출·미수 자료(IndexedDB) → 홈 검색',bi:1},
+ {id:'d1',t:'dep',f:'gh',to:'codematch',p:[[700,600],[688,600],[688,640],[810,640],[810,634]],d:'GitHub Pages 가 9개 도구 화면 파일 제공'},
+ {id:'d2',t:'dep',f:'codematch',to:'pc',p:[[920,560],[940,560],[940,590],[1030,590]],d:'도구가 고른 자료를 이 PC 저장소에 저장 · 같은 주소라 서로 읽음',bi:1}
+];
+const EB={};E.forEach(e=>EB[e.id]=e);
+const TN={up:'올림',auto:'자동',sync:'동기화',read:'홈 읽기',dep:'배포·PC'};
+/* 둥근 직각 경로 */
+function pathD(p){let d='M'+p[0][0]+' '+p[0][1];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],c=p[i+1];if(!c){d+=' L'+b[0]+' '+b[1];break}
+ const r=Math.min(10,Math.hypot(b[0]-a[0],b[1]-a[1])/2,Math.hypot(c[0]-b[0],c[1]-b[1])/2);
+ const ux=Math.sign(b[0]-a[0]),uy=Math.sign(b[1]-a[1]),vx=Math.sign(c[0]-b[0]),vy=Math.sign(c[1]-b[1]);
+ d+=' L'+(b[0]-ux*r)+' '+(b[1]-uy*r)+' Q'+b[0]+' '+b[1]+' '+(b[0]+vx*r)+' '+(b[1]+vy*r)}return d}
+/* 그리기: 경로 */
+gE.innerHTML=E.map(e=>`<path class="e ${e.t}" data-e="${e.id}" d="${pathD(e.p)}" marker-end="url(#m-${e.t})"${e.bi?` marker-start="url(#m-${e.t})"`:''}/><path class="hit" data-e="${e.id}" d="${pathD(e.p)}"><title>${esc(e.d)}</title></path>`).join('');
+/* 그리기: 노드 */
+const icon=(n,x,y,s)=>`<use href="#i-${n.ic}" x="${x}" y="${y}" width="${s}" height="${s}" class="ico" style="color:${n.auto?'var(--auto)':'var(--ink)'}"/>`;
+let h='';
+h+=`<text class="colh" x="${C0}" y="24">원천 자료</text><text class="colh" x="${C1}" y="24">서버 · 자동화</text><text class="colh" x="${C2}" y="24">도구 화면</text><text class="colh" x="${C3}" y="24">홈페이지</text>`;
+N.forEach(n=>{
+ h+=`<g class="nd" data-n="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect class="b" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9"${n.auto?' style="stroke:var(--auto)"':''}/>`;
+ if(n.auto)h+=`<circle class="ring" cx="${n.x+24}" cy="${n.y+n.h/2}" r="4"/>`;
+ if(n.big){h+=icon(n,n.x+12,n.y+11,22)+`<text class="t" x="${n.x+42}" y="${n.y+22}">${esc(n.t)}</text><text class="s" x="${n.x+42}" y="${n.y+38}">${esc(n.s)}</text>`}
+ else{h+=icon(n,n.x+12,n.y+n.h/2-11,22)+`<text class="t" x="${n.x+44}" y="${n.y+n.h/2-3}">${esc(n.t)}</text><text class="s" x="${n.x+44}" y="${n.y+n.h/2+14}">${esc(n.s)}</text>`}
+ h+='</g>'});
+GR.forEach((g,i)=>{const y=GY(i);h+=`<g class="nd" data-n="gas" style="pointer-events:none"><rect class="rowbg" x="${C1+22}" y="${y-15}" width="${206}" height="30" rx="6"/><text class="row-t" x="${C1+34}" y="${y+4}" font-weight="700">${g[0]}</text><text class="row-m" x="${C1+222}" y="${y+4}" text-anchor="end">${g[1]}</text></g>`});
+HR.forEach((r,i)=>{const y=HY(i);h+=`<g class="nd" data-n="home" style="pointer-events:none"><rect class="rowbg" x="${C3+14}" y="${y-17}" width="242" height="34" rx="6"/><text class="row-t" x="${C3+26}" y="${y+4}" font-weight="700">${r[0]}</text><text class="row-m" x="${C3+244}" y="${y+4}" text-anchor="end">${r[1]}</text></g>`});
+const PCR=['IndexedDB 매출·미수','로그인 정보 공유','레포트 요약·캐시'];
+PCR.forEach((r,i)=>{h+=`<g class="nd" data-n="pc" style="pointer-events:none"><text class="row-m" x="${C3+42}" y="${536+62+i*17}">· ${r}</text></g>`});
+h+=`<rect class="grp" x="${C2-8}" y="78" width="236" height="566" rx="12"/>`;
+gN.innerHTML=h;
+gE.querySelectorAll('[data-e="i1"]').forEach(x=>S.insertBefore(x,gP));
+/* 주기 배지 */
+gB.innerHTML=E.filter(e=>e.c).map(e=>{const pe=S.querySelector(`path.e[data-e="${e.id}"]`),L=pe.getTotalLength(),q=pe.getPointAtLength(e.id[0]==='h'||e.id[0]==='r'?L-34:e.id[0]==='g'?L*.42:L*.5);const w=e.c.length*8+22;
+ const col=e.t==='auto'?'var(--auto)':e.t==='sync'?'var(--sync)':'var(--read)';
+ return `<g class="bd" data-e="${e.id}" transform="translate(${(q.x-w/2).toFixed(1)},${(q.y-10).toFixed(1)})"><rect width="${w}" height="20" rx="10" style="stroke:${col}"/><use href="#i-bot" x="5" y="4" width="12" height="12" style="color:${col}"/><text x="19" y="14" style="fill:${col}">${esc(e.c)}</text></g>`}).join('');
+/* ---------- 입자 ---------- */
+const P=[];const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+E.forEach(e=>{const pe=S.querySelector(`path.e[data-e="${e.id}"]`);const L=pe.getTotalLength();const k=Math.max(1,Math.round(L/170));
+ const col=getComputedStyle(pe).stroke;
+ for(let i=0;i<k;i++){for(const dir of e.bi?[1,-1]:[1]){const c=document.createElementNS(NS,'circle');c.setAttribute('r',e.t==='auto'?4:3.2);c.classList.add('pt');c.dataset.e=e.id;c.style.fill=`var(--${e.t})`;gP.appendChild(c);
+  P.push({e,pe,L,c,o:(i/k+(dir<0?.5/k:0))%1,dir})}}});
+const spd={up:70,auto:95,sync:60,read:55,dep:40};
+let focus=null,boost=new Set(),t0=performance.now();
+function frame(now){const dt=(now-t0)/1000;
+ for(const p of P){const b=boost.has(p.e.id);const v=(spd[p.e.t]*(b?2.2:1))/p.L;let u=(p.o+dt*v)%1;if(p.dir<0)u=1-u;
+  const q=p.pe.getPointAtLength(u*p.L);p.c.setAttribute('cx',q.x.toFixed(1));p.c.setAttribute('cy',q.y.toFixed(1));
+  const fade=Math.min(1,u*8,(1-u)*8);p.c.setAttribute('opacity',(b?1:.75)*fade);p.c.setAttribute('r',b?(p.e.t==='auto'?5.5:4.6):(p.e.t==='auto'?4:3.2))}
+ if(!reduce)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);S.classList.add('live');
+/* ---------- 강조 ---------- */
+function setFocus(ids,nodes){const B=document.getElementById('board');
+ document.querySelectorAll('#sv .f').forEach(x=>x.classList.remove('f'));
+ if(!ids){S.classList.remove('dim');boost=new Set();return}
+ S.classList.add('dim');boost=new Set(ids);
+ ids.forEach(id=>{document.querySelectorAll(`#sv [data-e="${id}"]`).forEach(x=>x.classList.add('f'));const e=EB[id];nodes.add(e.f);nodes.add(e.to)});
+ nodes.forEach(n=>document.querySelectorAll(`#sv .nd[data-n="${n}"]`).forEach(x=>x.classList.add('f')))}
+const side=document.getElementById('side');
+const nm=id=>NB[id]?NB[id].t:id;
+function showNode(id){const n=NB[id];const es=E.filter(e=>e.f===id||e.to===id);
+ document.querySelectorAll('#sv .nd.sel').forEach(x=>x.classList.remove('sel'));document.querySelectorAll(`#sv .nd[data-n="${id}"]`).forEach(x=>x.classList.add('sel'));
+ setFocus(es.map(e=>e.id),new Set([id]));
+ side.innerHTML=`<h3>${esc(n.t)}</h3><p class="k">${esc(n.s)}</p><dl><dt>자료 위치</dt><dd>${esc(n.where||'')}</dd><dt>연결</dt><dd>${es.length}개 경로</dd></dl><ul>${(n.what||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+ <ul style="margin-top:12px;padding-left:0;list-style:none">${es.map(e=>`<li><span class="chip" style="color:var(--${e.t})">${TN[e.t]}</span>${esc(e.d)}${e.c?` · <b>${esc(e.c)}</b>`:''}</li>`).join('')}</ul>`}
+function showEdge(id){const e=EB[id];setFocus([id],new Set());
+ side.innerHTML=`<h3>${esc(nm(e.f))} → ${esc(nm(e.to))}</h3><p class="k"><span class="chip" style="color:var(--${e.t})">${TN[e.t]}</span>${e.bi?'양방향':'한 방향'}</p><dl><dt>내용</dt><dd>${esc(e.d)}</dd><dt>주기</dt><dd>${esc(e.c||(e.t==='up'?'올릴 때':'열 때·바뀔 때'))}</dd></dl>`}
+function intro(){side.innerHTML=`<h3>읽는 법</h3><p class="k">왼쪽에서 오른쪽으로 자료가 흐름</p><ul><li><b>원천 자료</b> — 엑셀·구글 시트·드라이브·사내 사이트·웹</li><li><b>서버·자동화</b> — 로그인 서버가 PC 사이 자료를 맞추고, 예약 작업이 정해진 시각에 실행</li><li><b>도구 화면</b> — GitHub Pages 가 화면만 제공, 자료는 서버·PC</li><li><b>홈</b> — 직접 만드는 자료 없이 각 곳을 읽어 카드로 표시</li></ul><p class="note">상자·선을 누르면 그 경로만 강조 · 빈 곳 누르면 전체</p>`}
+intro();
+S.addEventListener('click',ev=>{stopPlay();const g=ev.target.closest('[data-n]'),e=ev.target.closest('[data-e]');if(e)showEdge(e.dataset.e);else if(g)showNode(g.dataset.n);else{setFocus(null);intro();document.querySelectorAll('#sv .nd.sel').forEach(x=>x.classList.remove('sel'))}});
+S.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){const g=ev.target.closest('[data-n]');if(g){ev.preventDefault();stopPlay();showNode(g.dataset.n)}}});
+/* ---------- 시나리오 ---------- */
+const SC=[
+ {n:'아침 시장자료 자동 갱신',s:[[['a3'],'07:07 Claude 예약 작업이 시세·환율·건설·방화문 기사 수집'],[['a6'],'market_feed.json 을 GitHub sales 에 커밋'],[['g1','g3'],'홈이 3시간마다 받아 철강시세·시장 동향 카드 갱신']]},
+ {n:'출고 엑셀 → 홈 레포트',s:[[['u2'],'담당자가 Code Match 에 주문·출고 엑셀 올림'],[['s1'],'shipmatch.gs 에 저장 → 다른 PC도 같은 자료'],[['i1','s6'],'수주·출고가 수불관리로 자동 전달'],[['r1'],'홈 숨은 창이 읽어 일일 수주·매출 카드 표시']]},
+ {n:'팩스 주문서 자동 등록',s:[[['a2'],'팩스가 드라이브 «주문서 팩스» 폴더에 저장 → 서버 대기열'],[['s8'],'주문서 매칭 화면이 가져가 OCR·단가표 매칭 후 등록'],[['h4'],'홈 «오늘 주문서»에 장수·확인 필요 표시']]},
+ {n:'생산일지 1분 반영',s:[[['a1'],'생산일지 시트 수정 → rawuse.gs 가 읽음'],[['s7'],'원자재 사용현황이 1분마다 받아 갱신'],[['h3'],'홈 검색에 원자재·제품 실제 투입 표시']]},
+ {n:'HUB 배차 → 오늘 배차',s:[[['a4'],'매시 루틴이 사내 HUB 배차 요약을 읽음'],[['a5'],'dispatch.gs 로 올림'],[['h5'],'홈 «오늘 배차»·배차달력 20초마다 갱신']]},
+ {n:'매출·미수 자료 공유',s:[[['u1','u3'],'매출·수금 엑셀을 매출분석·미수관리에 올림'],[['s2'],'Code.gs 공용 저장 → 다른 PC 매출분석도 같은 결과'],[['d2','p1'],'이 PC 저장소(IndexedDB)에 보관'],[['h2'],'홈 검색 업체정보·미수 상세에 표시']]}
+];
+const bx=document.getElementById('scBtns'),scN=document.getElementById('scN'),scT=document.getElementById('scT'),scP=document.getElementById('scP'),bar=document.getElementById('scBar');
+bx.innerHTML=`<button id="bAll">▶ 자동 재생</button>`+SC.map((s,i)=>`<button data-s="${i}">${i+1}. ${esc(s.n)}</button>`).join('');
+let tm=null,cur=-1,step=0,loop=false,stT=0;const STEP=3200;
+function stopPlay(){clearTimeout(tm);tm=null;loop=false;cur=-1;bx.querySelectorAll('button').forEach(b=>b.classList.remove('on'));bar.style.width='0';scN.textContent='▶'}
+function runStep(){const sc=SC[cur];const st=sc.s[step];const acc=[];for(let i=0;i<=step;i++)acc.push(...sc.s[i][0]);
+ setFocus(acc,new Set());boost=new Set(st[0]);scN.textContent=step+1;scT.textContent=sc.n;scP.textContent=st[1];bar.style.width=((step+1)/sc.s.length*100)+'%';
+ showEdgeInfo(st[0]);
+ tm=setTimeout(()=>{step++;if(step<sc.s.length)runStep();else if(loop){cur=(cur+1)%SC.length;step=0;mark();runStep()}else{tm=null}},STEP)}
+function showEdgeInfo(ids){side.innerHTML=`<h3>${esc(SC[cur].n)}</h3><p class="k">${step+1} / ${SC[cur].s.length} 단계</p>`+ids.map(id=>{const e=EB[id];return `<p style="margin:8px 0"><span class="chip" style="color:var(--${e.t})">${TN[e.t]}</span><b>${esc(nm(e.f))} → ${esc(nm(e.to))}</b><br>${esc(e.d)}${e.c?` · <b>${esc(e.c)}</b>`:''}</p>`}).join('')}
+function mark(){bx.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.s==cur)||(loop&&b.id==='bAll')))}
+function play(i,lp){clearTimeout(tm);loop=lp;cur=i;step=0;mark();runStep()}
+bx.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.id==='bAll'){if(loop){stopPlay();setFocus(null);intro()}else play(0,true);return}
+ const i=+b.dataset.s;if(cur===i&&tm){stopPlay();setFocus(null);intro()}else play(i,false)});
+/* ---------- 표 ---------- */
+const tb=document.querySelector('#tbl tbody');
+tb.innerHTML=E.map(e=>`<tr data-e="${e.id}" style="cursor:pointer"><td><span class="chip" style="color:var(--${e.t})">${TN[e.t]}</span></td><td class="t">${esc(nm(e.f))}</td><td class="t">${esc(nm(e.to))}</td><td>${esc(e.d)}</td><td style="white-space:nowrap">${esc(e.c||(e.t==='up'?'올릴 때':'열 때'))}</td></tr>`).join('');
+tb.addEventListener('click',ev=>{const r=ev.target.closest('tr');if(!r)return;stopPlay();showEdge(r.dataset.e);document.getElementById('board').scrollIntoView({behavior:'smooth',block:'start'})});
+setTimeout(()=>{if(cur<0&&!S.classList.contains('dim'))play(0,true)},2500);
+}
+</script>
+<style id="dbf-menu-v1-style">
+.dbfm-btn{position:fixed;top:14px;left:14px;z-index:2147481999;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0;margin:0;
+  background:#fff;border:1px solid #e2e8f0;border-radius:9px;color:#334155;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:background .15s,border-color .15s}
+.dbfm-btn:hover{background:#f1f5f9;border-color:#cbd5e1}
+.dbfm-btn:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.dbfm-btn svg{width:20px;height:20px;display:block}
+.dbfm-scrim{position:fixed;inset:0;z-index:2147482000;background:rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+.dbfm-scrim.on{opacity:1;pointer-events:auto}
+.dbfm-dr{position:fixed;top:0;left:0;bottom:0;z-index:2147482001;width:270px;max-width:84vw;background:#fff;color:#0f172a;border-right:1px solid #e2e8f0;
+  box-shadow:8px 0 30px rgba(15,23,42,.12);transform:translateX(-102%);transition:transform .22s ease;display:flex;flex-direction:column;
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;text-align:left}
+.dbfm-dr.on{transform:none}
+.dbfm-hd{display:flex;align-items:center;padding:16px 16px 14px 20px;border-bottom:1px solid #eef2f6}
+.dbfm-hd b{font-size:15px;font-weight:700}
+.dbfm-x{margin-left:auto;background:none;border:none;color:#94a3b8;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:7px}
+.dbfm-x:hover{background:#f1f5f9;color:#475569}
+.dbfm-lb{font-size:12px;color:#94a3b8;padding:16px 20px 6px}
+.dbfm-dr a{display:flex;align-items:center;gap:12px;margin:1px 10px;padding:8px 12px;border-radius:9px;color:#1e293b;text-decoration:none;font-size:15px;font-weight:400}
+.dbfm-dr a:hover{background:#f1f5f9}
+.dbfm-dr a .i{font-size:18px;width:22px;text-align:center}
+.dbfm-dr a.cur{background:#eff6ff;color:#1d4ed8;font-weight:600}
+.dbfm-dr a.cur::after{content:"현재";margin-left:auto;font-size:11px;font-weight:600;color:#2563eb;background:#dbeafe;border-radius:999px;padding:2px 8px}
+.dbfm-sep{height:1px;background:#eef2f6;margin:8px 20px}
+@media print{.dbfm-btn,.dbfm-scrim,.dbfm-dr{display:none!important}}
+</style>
+<script id="dbf-menu-v1" data-cur="flow">
+/* 업무분석도구 공통 메뉴(왼쪽 위 삼선) — 홈페이지와 같은 바로가기, 흰 바탕용 */
+(function(){
+  var me=document.currentScript, CUR=(me&&me.getAttribute('data-cur'))||'', SEL=(me&&me.getAttribute('data-sel'))||'', PAD=(me&&me.getAttribute('data-pad'))||'';
+  var B='https://useran-coder.github.io/';
+  var LINKS=[
+    {k:'home',i:'🏠',n:'업무분석도구 홈',u:B+'bookmark/'},
+    {sep:1},
+    {k:'sales',i:'📈',n:'매출 분석 도구',u:B+'sales/'},
+    {k:'purchase',i:'📦',n:'매입 분석 도구',u:B+'purchase/'},
+    {k:'price',i:'💲',n:'단가표 만들기',u:B+'price/'},
+    {k:'material',i:'🧱',n:'원자재 사용현황',u:B+'material/'},
+    {k:'cost',i:'🧮',n:'가공비 견적기',u:B+'cost/'},
+    {k:'coil',i:'🌀',n:'코일 슬리팅 조합 · 발주기',u:B+'coil/'},
+    {k:'salesteam',i:'👥',n:'영업팀 업무분석',u:B+'salesteam/'},
+    {k:'codematch',i:'🔗',n:'출고현황 Code Match',u:B+'codematch/'},
+    {k:'subul',i:'🏭',n:'수불관리',u:B+'subul/'}
+  ];
+  /* dbf-menu-auto (2026-11-19): 바로가기 목록을 홈페이지(bookmark)의 도구 목록(TOOLS)에서 자동으로 받아 옴
+     → 홈에 도구를 추가하면 모든 도구의 왼쪽 메뉴에 저절로 나타남. 위 목록은 받기 전·실패 때 쓰는 기본값 */
+  var LKEY='dbfMenuToolsV2';
+  function dbfmList(L){ return [LINKS[0],{sep:1}].concat(L); }
+  try{ var lc0=JSON.parse(localStorage.getItem(LKEY)||'null'); if(lc0&&lc0.list&&lc0.list.length>2) LINKS=dbfmList(lc0.list); }catch(_e){}
+  function dbfmFetch(){
+    var lc=null; try{ lc=JSON.parse(localStorage.getItem(LKEY)||'null'); }catch(_e){}
+    if(lc && lc.at && Date.now()-lc.at<30*60000) return;
+    if(!window.fetch) return;
+    fetch(B+'bookmark/',{cache:'no-cache'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+      var a=t.indexOf('var TOOLS'), b=a<0?-1:t.indexOf('];',a); if(b<0) return;
+      var seg=t.slice(a,b), re=/key:\s*'([^']+)'\s*,\s*name:\s*'([^']+)'\s*,\s*icon:\s*'([^']+)'[\s\S]*?url:\s*'([^']+)'/g, m, L=[];
+      while((m=re.exec(seg))) L.push({k:m[1],n:m[2],i:m[3],u:m[4]});
+      if(L.length<3) return;
+      try{ localStorage.setItem(LKEY, JSON.stringify({at:Date.now(), list:L})); }catch(_e){}
+      var nl=dbfmList(L);
+      if(JSON.stringify(nl)!==JSON.stringify(LINKS)){ LINKS=nl; if(dr && !dr.classList.contains('on')){ try{ dr.remove(); scrim.remove(); }catch(_e){} dr=null; } }
+    }).catch(function(){});
+  }
+  setTimeout(dbfmFetch, 2500);
+  var scrim, dr, btn;
+  function build(){
+    if(dr) return;
+    scrim=document.createElement('div'); scrim.className='dbfm-scrim';
+    dr=document.createElement('nav'); dr.className='dbfm-dr'; dr.setAttribute('aria-label','메뉴'); dr.setAttribute('aria-hidden','true');
+    dr.innerHTML='<div class="dbfm-hd"><b>메뉴</b><button type="button" class="dbfm-x" aria-label="닫기">×</button></div><div class="dbfm-lb">바로가기</div>'+
+      LINKS.map(function(l){
+        if(l.sep) return '<div class="dbfm-sep"></div>';
+        var c=l.k===CUR;
+        return '<a href="'+l.u+'"'+(c?' class="cur" data-cur="1"':' target="_blank" rel="noopener"')+'><span class="i">'+l.i+'</span>'+l.n+'</a>';
+      }).join('');
+    document.body.appendChild(scrim); document.body.appendChild(dr);
+    scrim.addEventListener('click', close);
+    dr.querySelector('.dbfm-x').addEventListener('click', close);
+    dr.addEventListener('click', function(e){
+      var a=e.target.closest&&e.target.closest('a'); if(!a) return;
+      if(a.getAttribute('data-cur')){ e.preventDefault(); }
+      close();
+    });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && dr.classList.contains('on')) close(); });
+  }
+  function open(){ build(); scrim.classList.add('on'); dr.classList.add('on'); dr.setAttribute('aria-hidden','false'); var f=dr.querySelector('a'); if(f) try{ f.focus({preventScroll:true}); }catch(_e){} }
+  function close(){ if(!dr) return; scrim.classList.remove('on'); dr.classList.remove('on'); dr.setAttribute('aria-hidden','true'); if(btn) try{ btn.focus({preventScroll:true}); }catch(_e){} }
+  // 버튼은 브라우저 왼쪽 위에 고정(홈페이지와 같은 자리). 머리글 왼쪽 끝(CI)이 버튼과 겹치면 머리글 왼쪽 여백만 늘림
+  var host=null, roomFor=null, ROOM=14+40+14;
+  function findHost(){ var h=null, sels=SEL.split('|'); for(var i=0;i<sels.length && !h;i++){ try{ h=document.querySelector(sels[i]); }catch(_e){} } return h; }
+  function room(){
+    if(!host || !host.isConnected) host=findHost();
+    if(!host) return;
+    // data-pad 가 있으면(영업팀: 머리글이 카드 모양) 머리글 자체를 재고 그 상자(body)의 왼쪽 여백을 늘림
+    var tgt = PAD ? document.querySelector(PAD) : host; if(!tgt) return;
+    tgt.style.removeProperty('padding-left');
+    var fc=null;
+    if(PAD){ fc=host.getBoundingClientRect(); }
+    else { var k=host.children; for(var i=0;i<k.length;i++){ var r=k[i].getBoundingClientRect(); if(r.width>0 && r.height>0){ fc=r; break; } } }
+    if(!fc || fc.width===0 || fc.top > 90) return;   // 머리글이 화면 위쪽에 없으면 그대로
+    if(fc.left < ROOM){ var pl=parseFloat(getComputedStyle(tgt).paddingLeft)||0; tgt.style.setProperty('padding-left',(pl+ROOM-fc.left)+'px','important'); }
+  }
+  function place(){
+    if(!btn || !btn.isConnected){
+      btn=document.createElement('button'); btn.type='button'; btn.className='dbfm-btn'; btn.title='메뉴'; btn.setAttribute('aria-label','메뉴');
+      btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+      btn.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); open(); });
+      document.body.appendChild(btn);
+    }
+    if(!host || !host.isConnected || roomFor!==host){ room(); roomFor=host; }
+    return true;
+  }
+  function start(){
+    place();
+    // 로그인 뒤에 화면이 만들어지거나 머리글을 다시 그리는 도구도 있어, 버튼이 없어지면 다시 붙임
+    var q=0, mo=new MutationObserver(function(){ if(q) return; q=1; requestAnimationFrame(function(){ q=0; place(); }); });
+    mo.observe(document.body,{childList:true,subtree:true});
+    var rt=0; window.addEventListener('resize', function(){ clearTimeout(rt); rt=setTimeout(room, 120); });
+  }
+  window.dbfMenu={open:open,close:close};
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+</script>
+</body>
+</html>
