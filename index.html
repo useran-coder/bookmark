@@ -32,7 +32,7 @@ html.thL{color-scheme:light;background:#fff;
   --shd:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06)}
 html.thL body{background:var(--bg);color:var(--text)}
 /* 머리줄·버튼 */
-html.thL .topbar{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(8px);border-bottom-color:#e5e7eb;box-shadow:0 1px 0 rgba(16,24,40,.03)}
+html.thL .topbar{background:#fff;border-bottom-color:#e5e7eb;box-shadow:0 1px 0 rgba(16,24,40,.03)}
 html.thL .hb,html.thL .who,html.thL .thb{background:#fff;border-color:#d9dde3;color:#4b5563;box-shadow:var(--shd)}
 html.thL .hb:hover,html.thL .who:hover,html.thL .thb:hover{background:#f3f4f6;color:#111827}
 html.thL .who.in::before{background:#16a34a}
@@ -1313,9 +1313,12 @@ button,input,select,textarea{font-family:inherit}
   function applyUpd(){
     if(selfNew){ location.reload(); return; }
     var c = readCache() || {}; c.data = c.data || {};
-    TOOLS.forEach(function(t){ var u = pendUpd[t.key]; if(u){ show(t, u.info); c.data[t.key] = u.info; } });
-    if(c.at) writeCache(c);
-    pendUpd = {}; $('checked').textContent = fmtTime(new Date()) + ' 확인'; paintNote();
+    var n = $('updNote'); if(n) n.style.display = 'none';   /* 먼저 닫음 — 아래 반영이 늦거나 실패해도 카드가 남지 않게 */
+    var pu = pendUpd; pendUpd = {};
+    TOOLS.forEach(function(t){ var u = pu[t.key]; if(u){ try{ show(t, u.info); }catch(e){} c.data[t.key] = u.info; } });
+    try{ if(c.at) writeCache(c); }catch(e){}
+    try{ $('checked').textContent = fmtTime(new Date()) + ' 확인'; }catch(e){}
+    paintNote();
   }
   function check(){
     if(chkBusy || !ON_PAGES) return;
