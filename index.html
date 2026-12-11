@@ -3668,6 +3668,236 @@ P.init=function(opt){
   var r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');sp.className='cm-rpl';
   sp.style.width=sp.style.height=d+'px';sp.style.left=(e.clientX-r.left-d/2)+'px';sp.style.top=(e.clientY-r.top-d/2)+'px';el.appendChild(sp);setTimeout(function(){sp.remove()},650)},true)})();
 </script>
+<style id="home-phone-css">
+/* 12-11 사용자 요청: 삼선 버튼 오른쪽 전화번호 버튼 → 사내 연락처 화면(HUB 주소록 붙여넣기 · 검색) */
+.pbb{position:fixed;top:14px;left:64px;z-index:30;height:42px;padding:0 13px;border-radius:10px;background:#0d0e10;border:1px solid var(--line);color:var(--text);cursor:pointer;display:flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:700}
+.pbb:hover{background:var(--card-h)}
+.pbb svg{width:17px;height:17px}
+html.thL .pbb{background:#fff;border-color:#d9dde3;color:#374151;box-shadow:var(--shd)}
+html.thL .pbb:hover{background:#f3f4f6;color:#111827}
+@media (max-width:600px){.pbb .t{display:none}.pbb{padding:0 11px}}
+#pb{position:fixed;inset:0;z-index:2147480000;background:var(--bg);color:var(--text);display:none;flex-direction:column}
+#pb.on{display:flex}
+#pb .ph{flex:0 0 auto;border-bottom:1px solid var(--line);background:var(--bg)}
+#pb .pw{width:min(1080px,100%);margin:0 auto;padding:0 20px}
+#pb .pt{display:flex;align-items:center;gap:10px;padding:18px 0 12px}
+#pb .pt h2{margin:0;font-size:19px;font-weight:800}
+#pb .pt .n{font-size:13px;color:var(--sub)}
+#pb .pt .sp{flex:1}
+#pb .pt button{height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:13px;padding:0 12px;cursor:pointer}
+#pb .pt button:hover{color:var(--text);border-color:#4b5563}
+#pb .pt .x{width:34px;padding:0;font-size:18px}
+#pb .sq{position:relative}
+#pb .sq input{width:100%;box-sizing:border-box;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;padding:0 44px 0 44px;outline:none}
+#pb .sq input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.22)}
+#pb .sq svg{position:absolute;left:15px;top:15px;width:18px;height:18px;color:var(--sub)}
+#pb .sq .c{position:absolute;right:10px;top:10px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--sub);font-size:16px;cursor:pointer;display:none}
+#pb .sq.has .c{display:block}
+#pb .chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 14px;scrollbar-width:none}
+#pb .chips button{flex:0 0 auto;height:30px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:12.5px;padding:0 12px;cursor:pointer;white-space:nowrap}
+#pb .chips button i{font-style:normal;opacity:.65;margin-left:4px}
+#pb .chips button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+#pb .pbd{flex:1;overflow:auto}
+#pb .grp{margin:18px 0 6px;font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:.02em;display:flex;gap:6px}
+#pb .grp i{font-style:normal;font-weight:400}
+#pb .row{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(130px,1.3fr) 60px 140px minmax(170px,1.6fr);align-items:center;gap:12px;padding:11px 12px;border-radius:10px;border-bottom:1px solid var(--line)}
+#pb .row:hover{background:var(--card)}
+#pb .nm{font-size:15px;font-weight:800;min-width:0}
+#pb .nm small{display:block;font-size:12px;font-weight:400;color:var(--sub);margin-top:2px}
+#pb .rk{font-size:13px;color:var(--sub);min-width:0}
+#pb .rk b{color:var(--text);font-weight:600}
+#pb .ex{font-size:14px;font-variant-numeric:tabular-nums;color:var(--sub)}
+#pb .ex b{color:var(--text);font-weight:700}
+#pb .ph1,#pb .em{background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:6px;font:inherit;text-align:left;cursor:pointer;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pb .ph1{font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums}
+#pb .em{font-size:13px;color:var(--sub)}
+#pb .ph1:hover,#pb .em:hover{background:rgba(59,130,246,.14);color:#60a5fa}
+#pb mark{background:rgba(250,204,21,.35);color:inherit;border-radius:3px;padding:0 1px}
+#pb .emp{padding:60px 0;text-align:center;color:var(--sub);font-size:14px;line-height:1.8}
+#pb .emp button{margin-top:10px;height:38px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
+#pb .ft{padding:22px 0 40px;font-size:12px;color:var(--sub)}
+#pb .imp{display:none;margin:0 0 14px;padding:14px;border:1px dashed #3b82f6;border-radius:12px;background:rgba(59,130,246,.06);font-size:13px;line-height:1.7}
+#pb .imp.on{display:block}
+#pb .imp .pz{margin-top:8px;min-height:70px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px;color:var(--sub);outline:none;overflow:auto;max-height:120px}
+#pb .imp .pz:focus{border-color:#3b82f6}
+#pb .imp .r{display:flex;gap:8px;align-items:center;margin-top:8px}
+#pb .imp .r button{height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:13px;padding:0 12px;cursor:pointer}
+#pb .imp .r button.go{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700}
+#pb .imp .r button:disabled{opacity:.45;cursor:default}
+#pb .imp a{color:#60a5fa}
+#pb .tst{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111827;color:#f9fafb;border-radius:10px;padding:9px 16px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transition:opacity .15s;pointer-events:none}
+#pb .tst.on{opacity:1}
+html.thL #pb .chips button.on{color:#fff}
+html.thL #pb .ph1:hover,html.thL #pb .em:hover{color:#1d4ed8;background:#eff6ff}
+html.thL #pb mark{background:#fef08a}
+html.thL #pb .imp a{color:#1d4ed8}
+html.thL #pb .pt button:hover{border-color:#9ca3af}
+@media (max-width:760px){
+  #pb .pw{padding:0 14px}
+  #pb .row{grid-template-columns:1fr auto;gap:2px 10px;padding:12px 6px}
+  #pb .rk{grid-column:1/2}
+  #pb .ex{grid-column:2/3;grid-row:1/2;text-align:right}
+  #pb .ph1{grid-column:1/3}
+  #pb .em{grid-column:1/3}
+}
+</style>
+<script id="home-phone-js">
+/* 12-11 사용자 요청: 사내 연락처(HUB 주소록 https://hub.dbang.co.kr/directory 의 이름·직급·직책·소속·내선·전화·이메일)
+   · HUB 는 사내 로그인 사이트라 홈이 직접 못 읽음 → HUB 주소록 화면 Ctrl+A·Ctrl+C → «HUB에서 가져오기» 칸에 Ctrl+V
+   · 개인 연락처라 공개 저장소(GitHub)에는 안 넣음 → 로그인 서버(출고매칭 숨은 기록 kind 'phonebook')에 올려 모든 PC 공유, 로그인한 사람만 보임
+   · 이 PC 사본 LS 'dbfPhoneV1' */
+(function(){
+  var LK='dbfPhoneV1', HUBDIR='https://hub.dbang.co.kr/directory';
+  var D=null; try{ D=JSON.parse(localStorage.getItem(LK)||'null'); }catch(e){}
+  var ST={q:'', d:''}, PARSED=null;
+  function $(i){ return document.getElementById(i); }
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function cur(){ try{ return window.__home&&window.__home.getCur(); }catch(e){ return null; } }
+  function keep(){ try{ localStorage.setItem(LK, JSON.stringify(D)); }catch(e){} }
+  /* 초성 검색: «ㅇㅈㅎ» → 안재학 */
+  var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function cho(s){ var o=''; for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i)-0xAC00; o+= (c>=0&&c<11172)?CHO[Math.floor(c/588)]:s[i]; } return o; }
+  function isCho(q){ return /^[ㄱ-ㅎ]+$/.test(q); }
+  function dig(s){ return String(s||'').replace(/\D/g,''); }
+  /* ── 붙여넣은 글 읽기: «부서» 다음 줄 «N명» = 부서 이름, 탭으로 나뉜 7칸 줄 = 한 사람 ── */
+  function parse(txt){
+    var L=String(txt||'').replace(/\r/g,'').split('\n'), out=[], dept='', i, seen={};
+    for(i=0;i<L.length;i++){
+      var t=L[i].trim(); if(!t) continue;
+      var j=i+1; while(j<L.length&&!L[j].trim()) j++;
+      if(j<L.length && /^\d+\s*명$/.test(L[j].trim()) && t.indexOf('\t')<0){ dept=t; i=j; continue; }
+      if(L[i].indexOf('\t')<0) continue;
+      var c=L[i].split('\t').map(function(x){ return x.trim(); });
+      if(c[0]==='이름' || /^이름\s*[⇅↕◆▲▼]?$/.test(c[0])) continue;
+      var k=i; while(c.length<7 && k+1<L.length && L[k+1].indexOf('\t')>=0){ k++; var n=L[k].split('\t').map(function(x){ return x.trim(); }); c[c.length-1]=(c[c.length-1]+' '+n[0]).trim(); c=c.concat(n.slice(1)); }
+      if(c.length<6) continue; i=k;
+      var p=c.slice(0,7); while(p.length<7) p.push('');
+      var f=function(x){ x=String(x||'').trim(); return x==='-'?'':x; };
+      var r={d:dept, n:f(p[0]), g:f(p[1]), t:f(p[2]), s:f(p[3]), x:f(p[4]), p:f(p[5]), e:f(p[6])};
+      if(!r.n || /[\t]/.test(r.n) || r.n.length>20) continue;
+      if(!r.p && !r.e && !r.x) continue;
+      var key=r.d+'|'+r.n+'|'+r.p; if(seen[key]) continue; seen[key]=1; out.push(r);
+    }
+    return out;
+  }
+  /* 웹 화면 복사는 HTML 로 오므로, 표 칸 안 줄바꿈을 없애고 글로 바꿔 읽음 */
+  function htmlText(h){
+    var doc=new DOMParser().parseFromString(h,'text/html');
+    doc.querySelectorAll('script,style,link,img,iframe,svg,button,input,select').forEach(function(x){ x.remove(); });
+    doc.querySelectorAll('td br,th br').forEach(function(x){ x.replaceWith(' '); });
+    doc.querySelectorAll('td,th').forEach(function(x){ x.textContent=x.textContent.replace(/\s+/g,' ').trim(); });
+    var box=document.createElement('div'); box.style.cssText='position:fixed;left:-99999px;top:0;width:1200px;white-space:normal';
+    box.innerHTML=doc.body.innerHTML; document.body.appendChild(box); var t=box.innerText; box.remove(); return t;
+  }
+  /* ── 서버 공유 (출고매칭 숨은 기록) ── */
+  function cmf(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db&&state.db.upload instanceof Map'))?w:null; }catch(e){ return null; } }
+  function pull(){
+    var w=cmf(); if(!w) return;
+    try{ var last=null; w.eval('state').db.upload.forEach(function(u){ if(u&&u.kind==='phonebook'&&u.list&&(!last||(+u.t||0)>(+last.t||0))) last=u; });
+      if(last && (!D || (+last.t||0)>(+D.at||0))){ D={at:+last.t, by:last.who||'', list:last.list}; keep(); if($('pb')&&$('pb').classList.contains('on')) draw(); }
+    }catch(e){}
+  }
+  function push(list){
+    var w=cmf(), c=cur(), t=Date.now();
+    D={at:t, by:c?(c.name||c.id):'', list:list}; keep();
+    if(!w) return Promise.resolve(false);
+    var u={id:w.eval('uid()'), kind:'phonebook', name:'사내 연락처', rows:list.length, maxS:0, hidden:true, t:t, who:D.by, list:list};
+    return Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ try{ w.eval('state').db.upload.set(u.id,u); }catch(e){} return true; }, function(){ return false; });
+  }
+  /* ── 화면 ── */
+  var IC_PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+  function build(){
+    var b=document.createElement('button'); b.className='pbb'; b.id='pbBtn'; b.type='button'; b.title='사내 연락처 (이름·부서·전화 검색)'; b.innerHTML=IC_PH+'<span class="t">연락처</span>';
+    var hb=$('hb'); hb.parentNode.insertBefore(b, hb.nextSibling);
+    var w=document.createElement('div'); w.id='pb'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
+    w.innerHTML='<div class="ph"><div class="pw"><div class="pt"><h2>사내 연락처</h2><span class="n" id="pbN"></span><span class="sp"></span>'+
+      '<button type="button" id="pbImp" title="HUB 주소록에서 새로 가져오기">HUB에서 가져오기</button><button type="button" class="x" id="pbX" title="닫기 (Esc)">✕</button></div>'+
+      '<div class="imp" id="pbImpBox">① <a href="'+HUBDIR+'" target="_blank" rel="noopener">HUB 주소록 열기 ↗</a> → ② 그 화면에서 <b>Ctrl+A</b>, <b>Ctrl+C</b> → ③ 아래 칸 누르고 <b>Ctrl+V</b>'+
+        '<div class="pz" id="pbPz" contenteditable="true" spellcheck="false">여기에 붙여넣기</div>'+
+        '<div class="r"><span id="pbPm" style="flex:1"></span><button type="button" id="pbCancel">취소</button><button type="button" class="go" id="pbSave" disabled>저장 · 모든 PC 공유</button></div></div>'+
+      '<div class="sq" id="pbSq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+
+        '<input id="pbQ" type="search" placeholder="이름 · 부서 · 직급 · 내선 · 전화 · 이메일 (초성 ㅇㅈㅎ 도 됨)" autocomplete="off" spellcheck="false"><button type="button" class="c" id="pbQc" title="지우기">✕</button></div>'+
+      '<div class="chips" id="pbCh"></div></div></div>'+
+      '<div class="pbd" id="pbBody"><div class="pw" id="pbList"></div></div><div class="tst" id="pbT"></div>';
+    document.body.appendChild(w);
+    b.onclick=open; $('pbX').onclick=close;
+    $('pbQ').addEventListener('input', function(){ ST.q=this.value; $('pbSq').classList.toggle('has', !!this.value); draw(); });
+    $('pbQc').onclick=function(){ $('pbQ').value=''; ST.q=''; $('pbSq').classList.remove('has'); draw(); $('pbQ').focus(); };
+    $('pbCh').addEventListener('click', function(e){ var x=e.target.closest('button[data-d]'); if(!x) return; ST.d=x.getAttribute('data-d'); draw(); });
+    $('pbList').addEventListener('click', function(e){
+      var p=e.target.closest('[data-cp]'); if(p){ copy(p.getAttribute('data-cp'), p.getAttribute('data-lb')); return; }
+      var x=e.target.closest('button[data-imp]'); if(x) impOpen();
+    });
+    $('pbImp').onclick=function(){ $('pbImpBox').classList.contains('on')?impClose():impOpen(); };
+    $('pbCancel').onclick=impClose;
+    var pz=$('pbPz');
+    pz.addEventListener('focus', function(){ if(!PARSED) pz.textContent=''; });
+    pz.addEventListener('paste', function(e){
+      e.preventDefault(); var cd=e.clipboardData||window.clipboardData, h=cd.getData('text/html'), t=cd.getData('text/plain');
+      var a=h?parse(htmlText(h)):[], b2=parse(t); PARSED=a.length>=b2.length?a:b2;
+      var dn={}; PARSED.forEach(function(r){ dn[r.d||'부서 없음']=1; });
+      pz.textContent=PARSED.length?('읽은 사람 '+PARSED.length+'명 · 부서 '+Object.keys(dn).length+'개'):'읽은 사람 없음';
+      $('pbPm').textContent=PARSED.length?PARSED.slice(0,3).map(function(r){ return r.n; }).join(', ')+(PARSED.length>3?' 외 '+(PARSED.length-3)+'명':''):'HUB 주소록 화면 전체(Ctrl+A)를 복사했는지 확인';
+      $('pbSave').disabled=!PARSED.length;
+    });
+    $('pbSave').onclick=function(){ if(!PARSED||!PARSED.length) return; var n=PARSED.length; this.disabled=true;
+      push(PARSED).then(function(ok){ impClose(); draw(); toast(n+'명 저장'+(ok?' · 모든 PC 공유':' · 이 PC만 (출고매칭 로그인 확인)')); }); };
+    document.addEventListener('keydown', function(e){
+      if(!w.classList.contains('on')) return;
+      if(e.key==='Escape'){ e.stopPropagation(); if(document.activeElement===$('pbQ')&&$('pbQ').value){ $('pbQc').click(); } else close(); }
+      else if(e.key==='/' && document.activeElement!==$('pbQ') && !document.activeElement.isContentEditable){ e.preventDefault(); $('pbQ').focus(); }
+    }, true);
+  }
+  function impOpen(){ PARSED=null; $('pbPz').textContent='여기에 붙여넣기'; $('pbPm').textContent=''; $('pbSave').disabled=true; $('pbImpBox').classList.add('on'); setTimeout(function(){ $('pbPz').focus(); },30); }
+  function impClose(){ $('pbImpBox').classList.remove('on'); PARSED=null; }
+  function toast(m){ var t=$('pbT'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove('on'); },1800); }
+  function copy(v,lb){ var ok=function(){ toast((lb||'')+' 복사됨  '+v); };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, function(){ fb(); }); else fb();
+    function fb(){ var a=document.createElement('textarea'); a.value=v; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); ok(); }catch(e){} a.remove(); } }
+  function open(){ $('pb').classList.add('on'); document.body.style.overflow='hidden'; pull(); draw(); setTimeout(function(){ $('pbQ').focus(); },30); }
+  function close(){ $('pb').classList.remove('on'); document.body.style.overflow=''; impClose(); }
+  function hl(s, q){ s=String(s||''); if(!q||isCho(q)) return esc(s); var i=s.toLowerCase().indexOf(q.toLowerCase()); if(i<0) return esc(s); return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length)); }
+  function hit(r, terms){
+    return terms.every(function(q){
+      if(isCho(q)) return cho(r.n).indexOf(q)>=0;
+      var ql=q.toLowerCase(), all=[r.n,r.g,r.t,r.s,r.d,r.x,r.p,r.e].join(' ').toLowerCase();
+      if(all.indexOf(ql)>=0) return true;
+      var dq=dig(q); return dq.length>=3 && (dig(r.p).indexOf(dq)>=0 || dig(r.x)===dq);
+    });
+  }
+  function draw(){
+    var c=cur(), L=$('pbList');
+    if(!c){ $('pbN').textContent=''; $('pbCh').innerHTML=''; L.innerHTML='<div class="emp">로그인 후 볼 수 있음<br><small>사내 연락처는 로그인한 사람만 보임</small></div>'; return; }
+    if(!D||!D.list||!D.list.length){ $('pbN').textContent=''; $('pbCh').innerHTML=''; L.innerHTML='<div class="emp">아직 연락처 자료 없음<br>HUB 주소록 화면을 복사해 한 번 붙여 넣으면 모든 PC에서 보임<br><button type="button" data-imp="1">HUB에서 가져오기</button></div>'; return; }
+    var all=D.list, terms=ST.q.trim().split(/\s+/).filter(Boolean), byD={}, order=[];
+    all.forEach(function(r){ var k=r.d||'기타'; if(!byD[k]){ byD[k]=0; order.push(k); } byD[k]++; });
+    if(ST.d && !byD[ST.d]) ST.d='';
+    var rows=all.filter(function(r){ return (!ST.d||(r.d||'기타')===ST.d) && (!terms.length||hit(r,terms)); });
+    $('pbN').textContent=terms.length||ST.d ? rows.length+' / '+all.length+'명' : all.length+'명';
+    $('pbCh').innerHTML='<button type="button" data-d=""'+(ST.d?'':' class="on"')+'>전체<i>'+all.length+'</i></button>'+order.map(function(k){ return '<button type="button" data-d="'+esc(k)+'"'+(ST.d===k?' class="on"':'')+'>'+esc(k)+'<i>'+byD[k]+'</i></button>'; }).join('');
+    var q1=terms.length===1?terms[0]:'';
+    var h='', gd=null;
+    if(!rows.length) h='<div class="emp">«'+esc(ST.q)+'» 찾는 사람 없음</div>';
+    rows.forEach(function(r){
+      var k=r.d||'기타';
+      if(k!==gd){ gd=k; h+='<div class="grp">'+esc(k)+' <i>'+rows.filter(function(x){ return (x.d||'기타')===k; }).length+'명</i></div>'; }
+      var rk=[r.g?'<b>'+hl(r.g,q1)+'</b>':'', r.t?hl(r.t,q1):''].filter(Boolean).join(' · ');
+      h+='<div class="row"><div class="nm">'+hl(r.n,q1)+(r.s?'<small>'+hl(r.s,q1)+'</small>':'')+'</div>'+
+        '<div class="rk">'+(rk||'&nbsp;')+'</div>'+
+        '<div class="ex" title="내선">'+(r.x?'☎ <b>'+hl(r.x,q1)+'</b>':'')+'</div>'+
+        (r.p?'<button type="button" class="ph1" data-cp="'+esc(r.p)+'" data-lb="'+esc(r.n)+' 전화" title="누르면 복사">'+hl(r.p,q1)+'</button>':'<span></span>')+
+        (r.e?'<button type="button" class="em" data-cp="'+esc(r.e)+'" data-lb="'+esc(r.n)+' 이메일" title="누르면 복사">'+hl(r.e,q1)+'</button>':'<span></span>')+'</div>';
+    });
+    var d=new Date(+D.at||0);
+    h+='<div class="ft">HUB 주소록 기준 · '+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' 가져옴'+(D.by?' ('+esc(D.by)+')':'')+' · 전화·이메일 누르면 복사 · 검색칸 바로가기 «/»</div>';
+    L.innerHTML=h;
+  }
+  build();
+  window.addEventListener('message', function(e){ var d=e.data; if(d&&(d.smRp==='loaded'||d.smRp==='ready')) setTimeout(pull, 400); });
+  setTimeout(pull, 9000); setInterval(pull, 120000);
+  window.__homePhone={open:open, parse:parse, htmlText:htmlText};
+})();
+</script>
 <style id="home-login-gate-css">
 /* 12-07 사용자: 로그인 전에는 화면 가운데 심플한 로그인 창 */
 #hLg{position:fixed;inset:0;z-index:2147481000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.62);padding:16px}
