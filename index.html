@@ -4242,12 +4242,16 @@ html.thL .hoTg:hover{filter:brightness(.96)}
       out.push({d:d,c:m.cust||'',n:n,cf:cf,st:!m.cust?'nc':(n&&cf===n?'ok':'warn')});});
     /* 오늘 받은 팩스 목록: U+웹팩스 확인 기록(~w_오늘) 있으면 그 목록, 없으면 올린 팩스 파일 */
     var gone={};Object.keys(P).forEach(function(u){if(u.indexOf('~d_')!==0)return;var m=P[u].m||{};if(m.ghost&&m.day===td){var k=String(m.key||'').slice(0,9)||u;(gone[k]=gone[k]||{})[m.k||1]=1;}});
-    var w=P['~w_'+td],wm=w&&w.m&&w.m.wf?w.m:null,fl=[];
-    if(wm)(wm.list||[]).forEach(function(f){var k9=String(f.key||'').slice(0,9),L=live[k9];fl.push({t:String(f.t||'').slice(0,5),from:(L&&L.c)||(f.from&&f.from!=='-'?f.from:(f.num||'보낸 곳 미상')),pg:+f.pg||0,up:(L?L.n:0)+Object.keys(gone[k9]||{}).length});});
+    /* 12-12 사용자: 아웃룩 Fax 받은편지함(HUB bot 팩스 판독 메일) = ~o_날짜 기록(Aside 루틴이 올림) 있으면 그 목록 먼저
+       (웹팩스 기록 키는 ~w_YYYYMMDD 인데 전에는 ~w_YYYY-MM-DD 로 찾아 못 읽었음 → 둘 다 봄) */
+    var tk=td.replace(/-/g,''),o=P['~o_'+tk],om=o&&o.m&&o.m.ol?o.m:null;
+    var w=P['~w_'+tk]||P['~w_'+td],wm=!om&&w&&w.m&&w.m.wf?w.m:null,fl=[];
+    if(om)(om.list||[]).forEach(function(f){fl.push({t:String(f.t||'').slice(0,5),from:f.from||'보낸 곳 미상',pg:+f.pg||0,up:+f.pg||0,so:+f.so||0,hub:f.hub||''});});
+    else if(wm)(wm.list||[]).forEach(function(f){var k9=String(f.key||'').slice(0,9),L=live[k9];fl.push({t:String(f.t||'').slice(0,5),from:(L&&L.c)||(f.from&&f.from!=='-'?f.from:(f.num||'보낸 곳 미상')),pg:+f.pg||0,up:(L?L.n:0)+Object.keys(gone[k9]||{}).length});});
     else Object.keys(live).forEach(function(k){var L=live[k],h=/^\d{4}_(\d\d)(\d\d)/.exec(k);fl.push({t:h?h[1]+':'+h[2]:'',from:L.c||'업체 미확인',pg:L.n,up:L.n});});
     fl.sort(function(a,b){return a.t<b.t?1:a.t>b.t?-1:0;});
-    return {at:Date.now(),v:3,pg:out,fx:{day:td,wf:!!wm,chk:wm?(+wm.chk||+wm.at||0):0,n:wm?(wm.list||[]).length:fl.length,pgs:wm?(+wm.pg||0):fl.reduce(function(a,b){return a+b.pg;},0),list:fl}};}
-  function render(){var v=rd();if(v&&v.v!==3)v=null;var row=document.getElementById('odRow'),list=document.getElementById('list');if(!list)return;
+    return {at:Date.now(),v:4,pg:out,fx:{day:td,wf:!!wm,ol:!!om,chk:om?(+om.chk||0):wm?(+wm.chk||+wm.at||0):0,n:om||wm?((om||wm).list||[]).length:fl.length,pgs:om||wm?(+(om||wm).pg||0):fl.reduce(function(a,b){return a+b.pg;},0),list:fl}};}
+  function render(){var v=rd();if(v&&v.v!==4)v=null;var row=document.getElementById('odRow'),list=document.getElementById('list');if(!list)return;
     if(!row){row=document.createElement('div');row.className='row';row.id='odRow';list.appendChild(row);}
     var dr=document.getElementById('dspRow');if(dr&&dr.nextSibling!==row)list.insertBefore(row,dr.nextSibling);
     var td=ymd(),pg=v&&v.pg||[],t=pg.filter(function(x){return x.d===td;});
@@ -4259,10 +4263,10 @@ html.thL .hoTg:hover{filter:brightness(.96)}
     var badge=wn+nc?'<i class="rp" style="color:#fb923c;border-color:rgba(251,146,60,.6)">확인 '+(wn+nc)+'</i>':(t.length?'<i class="rp" style="color:#4ade80;border-color:rgba(74,222,128,.6)">모두 확정</i>':'');
     var fx=v&&v.fx&&v.fx.day===td?v.fx:null,fh='';
     if(!v)fh='<span class="rs">자료 받는 중</span>';
-    else if(!fx||!fx.list.length)fh='<span class="dsp-cx">'+(fx&&fx.wf?'받은 팩스 없음':'올린 팩스 없음')+'</span>'+(fx&&fx.chk?'<span class="rs">웹팩스 확인 '+hm(fx.chk)+'</span>':'');
+    else if(!fx||!fx.list.length)fh='<span class="dsp-cx">'+(fx&&(fx.wf||fx.ol)?'받은 팩스 없음':'올린 팩스 없음')+'</span>'+(fx&&fx.chk?'<span class="rs">'+(fx.ol?'아웃룩 Fax':'웹팩스')+' 확인 '+hm(fx.chk)+'</span>':'');
     else{fh='<span class="od-fl">'+fx.list.slice(0,3).map(function(f){var miss=fx.wf&&f.up<f.pg;return '<span><em>'+esc(f.t||'--:--')+'</em><b>'+esc(short(f.from))+'</b><i'+(miss?' class="no"':'')+'>'+f.pg+'장'+(miss?' · '+(f.pg-f.up)+' 안 올림':'')+'</i></span>';}).join('')+(fx.list.length>3?'<span><em>외 '+(fx.list.length-3)+'건</em></span>':'')+'</span>';}
     var ftit='오늘 받은 팩스'+(fx&&fx.list.length?' <i class="rp" style="color:#38bdf8;border-color:rgba(56,189,248,.6)">'+fx.n+'건 '+fx.pgs+'장</i>':'');
-    var ftip=fx&&fx.list.length?fx.list.map(function(f){return (f.t||'--:--')+'  '+f.from+'  '+f.pg+'장'+(fx.wf&&f.up<f.pg?' (안 올림)':'');}).join('\n'):'';
+    var ftip=fx&&fx.list.length?(fx.ol&&fx.chk?'(아웃룩 Fax 받은편지함 · 확인 '+hm(fx.chk)+')\n':'')+fx.list.map(function(f){return (f.t||'--:--')+'  '+f.from+'  '+f.pg+'장'+(f.so?' · 수주 '+f.so+'건':'')+(fx.wf&&f.up<f.pg?' (안 올림)':'');}).join('\n'):'';
     row.innerHTML='<div class="rpt"><div class="rbs" style="grid-template-columns:1fr">'+
       '<a class="rb dsp1" href="'+OD+'" target="_blank" rel="noopener" title="'+esc((tc.map(function(x){return x[0]+'  '+x[1]+'장';}).join('\n')||'오늘 주문서 없음')+(ftip?'\n\n오늘 받은 팩스\n'+ftip:''))+'">'+
       '<span class="dsp-b"><span class="dsp-l">'+
@@ -4286,6 +4290,7 @@ html.thL .hoTg:hover{filter:brightness(.96)}
       return fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'omGet',since:0,key:c.key,token:t})}).then(function(r){return r.json();}).then(function(d){if(!d||!d.ok||!d.st)return;try{localStorage.setItem(KEY,JSON.stringify(sumOf(d.st)));}catch(e){}render();});});
     }).catch(function(){}).then(function(){busy=false;});}
   function start(){render();setTimeout(pull,2500);setInterval(pull,300000);}
+  window.odHomePull=function(){last=0;pull();}; /* 12-12 아웃룩 팩스 루틴이 올린 뒤 바로 다시 받기 */
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
   window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
   window.addEventListener('focus',function(){render();pull();});
