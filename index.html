@@ -3898,6 +3898,18 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
   window.__homePhone={open:open, parse:parse, htmlText:htmlText};
 })();
 </script>
+<style id="home-dsp-h-css">
+/* 12-12 사용자: 오늘 배차 카드 높이 = 도구 카드(판재 배열 조합) 높이 */
+#list #dspRow,#list #odRow{min-height:var(--tcH,0px);display:flex;flex-direction:column}
+#list #dspRow>.rpt,#list #odRow>.rpt{flex:1}
+</style>
+<script id="home-dsp-h-js">
+(function(){
+  function fit(){ var b=document.querySelector('#list a.btn'); if(!b) return; var h=b.getBoundingClientRect().height; if(h>40) document.documentElement.style.setProperty('--tcH', Math.round(h)+'px'); }
+  window.addEventListener('resize', fit); window.addEventListener('load', fit); setTimeout(fit, 300); setTimeout(fit, 2000);
+  if(window.ResizeObserver){ var t=setInterval(function(){ var b=document.querySelector('#list a.btn'); if(b){ clearInterval(t); new ResizeObserver(fit).observe(b); } },300); }
+})();
+</script>
 <style id="home-login-gate-css">
 /* 12-07 사용자: 로그인 전에는 화면 가운데 심플한 로그인 창 */
 #hLg{position:fixed;inset:0;z-index:2147481000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.62);padding:16px}
