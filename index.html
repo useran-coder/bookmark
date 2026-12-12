@@ -3902,6 +3902,11 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
 /* 12-12 사용자: 오늘 배차 카드 높이 = 도구 카드(판재 배열 조합) 높이 */
 #list #dspRow,#list #odRow{min-height:var(--tcH,0px);display:flex;flex-direction:column}
 #list #dspRow>.rpt,#list #odRow>.rpt{flex:1}
+/* 12-12 사용자: 오늘 배차·오늘 주문서 카드 안쪽 상자 없앰 → 바깥 카드 하나만 */
+#list :is(#dspRow,#odRow) .rpt{padding:0!important}
+#list :is(#dspRow,#odRow) .rpt a.rb{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px;padding:10px 16px!important;transform:none!important}
+#list :is(#dspRow,#odRow) .rpt:has(a.rb:hover){background:var(--card-h);border-color:#4b5563}
+html.thL #list :is(#dspRow,#odRow) .rpt:has(a.rb:hover){background:#f8fafc;border-color:#cbd5e1}
 </style>
 <script id="home-dsp-h-js">
 (function(){
