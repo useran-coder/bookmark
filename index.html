@@ -529,6 +529,7 @@ html.thL #list #odRow .od-fl i.no{color:#c2410c}
   .ax-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
   .ax-tw{overflow-x:auto}
   /* 12-15 사용자: 홈 미수 월별표 칸 누르기 = 미수관리 표와 같게 (숨은 미수관리 화면 표를 대신 눌러 결과를 옮겨 그림) */
+  #axSvg [data-s]{cursor:pointer} #axSvg [data-s]:hover text{text-decoration:underline}
   .ax-tbl td.axk{cursor:pointer} .ax-tbl td.axk:hover{text-decoration:underline;background:#2a2410!important}
   .ax-tbl td.hl-v1226{background:#713f12!important;color:#fef9c3;box-shadow:inset 0 0 0 2px #eab308}
   .ax-tbl td.hl-part-v1226{background:#4a3410!important;color:#fef3c7;box-shadow:inset 0 0 0 2px #ca8a04}
@@ -2490,6 +2491,16 @@ button,input,select,textarea{font-family:inherit}
     var ri=td.parentNode.sectionRowIndex, ci=td.cellIndex, r=src.tBodies[0]&&src.tBodies[0].rows[ri], c=r&&r.cells[ci]; if(!c) return;
     try{ c.click(); }catch(_e){}
     setTimeout(axSync,30);
+  });
+  /* 12-15 사용자 «미수관리처럼 각 범례 선택하면 표시»: 홈 그래프 범례 → 숨은 미수관리 그래프 같은 범례를 눌러 부각 상태를 만든 뒤 다시 복제 */
+  function axSv(){ try{ var d=ARX.f&&ARX.f.contentDocument, R=d&&d.getElementById('result'); return R&&R.querySelector('.ar-search-top-v1199 svg.ar-svg, .ar-dashboard-chart svg.ar-svg'); }catch(_e){ return null; } }
+  document.addEventListener('click',function(e){
+    var g=e.target.closest&&e.target.closest('#axSvg [data-s]'); if(!g) return;
+    var hs=document.getElementById('axSvg'), cs=hs&&hs.querySelector('svg'), sv=axSv(); if(!cs||!sv) return;
+    var i=[].indexOf.call(cs.querySelectorAll('*'),g), sg=sv.querySelectorAll('*')[i]; if(!sg||sg.getAttribute('data-s')!==g.getAttribute('data-s')) return;
+    var d=sv.ownerDocument; if(!d.getElementById('axNoTr')){ var st=d.createElement('style'); st.id='axNoTr'; st.textContent='svg.ar-svg *{transition:none!important}'; d.head.appendChild(st); }
+    try{ sg.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); }catch(_e){}
+    setTimeout(function(){ var s2=axSv(); if(!s2) return; hs.innerHTML=''; hs.appendChild(arSvgClone(s2)); },60);
   });
   function arBuild(){
     var box=$('arX'); if(!box || !ARX.f) return;
