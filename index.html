@@ -3686,6 +3686,19 @@ html.thL .pbb:hover{background:#f3f4f6;color:#111827}
 #pb .pt h2{margin:0;font-size:19px;font-weight:800}
 #pb .pt .n{font-size:13px;color:var(--sub)}
 #pb .pt .sp{flex:1}
+#pb .tabs{display:inline-flex;gap:2px;margin-left:10px;padding:3px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+#pb .tabs button{height:30px;border:0;border-radius:8px;background:transparent;color:var(--sub);font:inherit;font-size:13.5px;font-weight:700;padding:0 12px;cursor:pointer}
+#pb .tabs button i{font-style:normal;font-weight:400;opacity:.7;margin-left:2px}
+#pb .tabs button.on{background:#2563eb;color:#fff}
+#pb .rl{display:inline-block;vertical-align:2px;margin-left:4px;font-size:10.5px;font-weight:700;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:0 6px}
+#pb .rl.km{color:#fbbf24;border-color:rgba(251,191,36,.5)}
+html.thL #pb .rl.km{color:#b45309;border-color:#fcd34d;background:#fffbeb}
+#pb .grp .tl{background:none;border:0;padding:0 4px;font:inherit;font-weight:400;color:var(--sub);cursor:pointer;font-variant-numeric:tabular-nums}
+#pb .grp .tl:hover{color:#60a5fa}
+#pb .oth{margin:18px 0 0;text-align:center}
+#pb .oth button{height:36px;border-radius:10px;border:1px dashed #3b82f6;background:transparent;color:#60a5fa;font:inherit;font-size:13px;font-weight:700;padding:0 16px;cursor:pointer}
+html.thL #pb .oth button{color:#1d4ed8}
+@media (max-width:600px){#pb .pt{flex-wrap:wrap}#pb .tabs{order:5;margin:6px 0 0;width:100%}#pb .tabs button{flex:1}}
 #pb .pt button{height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:13px;padding:0 12px;cursor:pointer}
 #pb .pt button:hover{color:var(--text);border-color:#4b5563}
 #pb .pt .x{width:34px;padding:0;font-size:18px}
@@ -3695,6 +3708,7 @@ html.thL .pbb:hover{background:#f3f4f6;color:#111827}
 #pb .sq svg{position:absolute;left:15px;top:15px;width:18px;height:18px;color:var(--sub)}
 #pb .sq .c{position:absolute;right:10px;top:10px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--sub);font-size:16px;cursor:pointer;display:none}
 #pb .sq.has .c{display:block}
+#pb .sq input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 #pb .chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 14px;scrollbar-width:none}
 #pb .chips button{flex:0 0 auto;height:30px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:12.5px;padding:0 12px;cursor:pointer;white-space:nowrap}
 #pb .chips button i{font-style:normal;opacity:.65;margin-left:4px}
@@ -3751,7 +3765,7 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
 (function(){
   var LK='dbfPhoneV1', HUBDIR='https://hub.dbang.co.kr/directory';
   var D=null; try{ D=JSON.parse(localStorage.getItem(LK)||'null'); }catch(e){}
-  var ST={q:'', d:''}, PARSED=null;
+  var ST={q:'', d:'', tab:'in', ck:''}, PARSED=null, CU=null;
   function $(i){ return document.getElementById(i); }
   function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function cur(){ try{ return window.__home&&window.__home.getCur(); }catch(e){ return null; } }
@@ -3812,20 +3826,22 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
     var b=document.createElement('button'); b.className='pbb'; b.id='pbBtn'; b.type='button'; b.title='사내 연락처 (이름·부서·전화 검색)'; b.innerHTML=IC_PH; b.setAttribute('aria-label','사내 연락처');
     var hb=$('hb'); hb.parentNode.insertBefore(b, hb.nextSibling);
     var w=document.createElement('div'); w.id='pb'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
-    w.innerHTML='<div class="ph"><div class="pw"><div class="pt"><h2>사내 연락처</h2><span class="n" id="pbN"></span><span class="sp"></span>'+
+    w.innerHTML='<div class="ph"><div class="pw"><div class="pt"><h2>연락처</h2><div class="tabs" id="pbTab"><button type="button" data-tab="in" class="on">사내 연락처 <i id="pbTi"></i></button><button type="button" data-tab="cu">거래처 연락처 <i id="pbTc"></i></button></div><span class="n" id="pbN"></span><span class="sp"></span>'+
       '<button type="button" id="pbImp" title="HUB 주소록에서 새로 가져오기">HUB에서 가져오기</button><button type="button" class="x" id="pbX" title="닫기 (Esc)">✕</button></div>'+
       '<div class="imp" id="pbImpBox">① <a href="'+HUBDIR+'" target="_blank" rel="noopener">HUB 주소록 열기 ↗</a> → ② 그 화면에서 <b>Ctrl+A</b>, <b>Ctrl+C</b> → ③ 아래 칸 누르고 <b>Ctrl+V</b>'+
         '<div class="pz" id="pbPz" contenteditable="true" spellcheck="false">여기에 붙여넣기</div>'+
         '<div class="r"><span id="pbPm" style="flex:1"></span><button type="button" id="pbCancel">취소</button><button type="button" class="go" id="pbSave" disabled>저장 · 모든 PC 공유</button></div></div>'+
       '<div class="sq" id="pbSq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+
-        '<input id="pbQ" type="search" placeholder="이름 · 부서 · 직급 · 내선 · 전화 · 이메일 (초성 ㅇㅈㅎ 도 됨)" autocomplete="off" spellcheck="false"><button type="button" class="c" id="pbQc" title="지우기">✕</button></div>'+
+        '<input id="pbQ" type="search" placeholder="이름 · 거래처 · 부서 · 직책 · 전화 · 이메일 — 사내·거래처 모두 검색 (초성 ㅇㅈㅎ 도 됨)" autocomplete="off" spellcheck="false"><button type="button" class="c" id="pbQc" title="지우기">✕</button></div>'+
       '<div class="chips" id="pbCh"></div></div></div>'+
       '<div class="pbd" id="pbBody"><div class="pw" id="pbList"></div></div><div class="tst" id="pbT"></div>';
     document.body.appendChild(w);
     b.onclick=open; $('pbX').onclick=close;
     $('pbQ').addEventListener('input', function(){ ST.q=this.value; $('pbSq').classList.toggle('has', !!this.value); draw(); });
     $('pbQc').onclick=function(){ $('pbQ').value=''; ST.q=''; $('pbSq').classList.remove('has'); draw(); $('pbQ').focus(); };
-    $('pbCh').addEventListener('click', function(e){ var x=e.target.closest('button[data-d]'); if(!x) return; ST.d=x.getAttribute('data-d'); draw(); });
+    $('pbCh').addEventListener('click', function(e){ var x=e.target.closest('button[data-d]'); if(x){ ST.d=x.getAttribute('data-d'); draw(); return; } x=e.target.closest('button[data-ck]'); if(x){ ST.ck=x.getAttribute('data-ck'); draw(); } });
+    $('pbTab').addEventListener('click', function(e){ var x=e.target.closest('button[data-tab]'); if(!x) return; ST.tab=x.getAttribute('data-tab'); draw(); $('pbBody').scrollTop=0; });
+    $('pbList').addEventListener('click', function(e){ var x=e.target.closest('[data-gotab]'); if(x){ ST.tab=x.getAttribute('data-gotab'); draw(); $('pbBody').scrollTop=0; } });
     $('pbList').addEventListener('click', function(e){
       var p=e.target.closest('[data-cp]'); if(p){ copy(p.getAttribute('data-cp'), p.getAttribute('data-lb')); return; }
       var x=e.target.closest('button[data-imp]'); if(x) impOpen();
@@ -3856,7 +3872,7 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
   function copy(v,lb){ var ok=function(){ toast((lb||'')+' 복사됨  '+v); };
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, function(){ fb(); }); else fb();
     function fb(){ var a=document.createElement('textarea'); a.value=v; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); ok(); }catch(e){} a.remove(); } }
-  function open(){ $('pb').classList.add('on'); document.body.style.overflow='hidden'; pull(); draw(); setTimeout(function(){ $('pbQ').focus(); },30); }
+  function open(){ $('pb').classList.add('on'); document.body.style.overflow='hidden'; pull(); draw(); loadCu().then(draw); setTimeout(function(){ $('pbQ').focus(); },30); }
   function close(){ $('pb').classList.remove('on'); document.body.style.overflow=''; impClose(); }
   function hl(s, q){ s=String(s||''); if(!q||isCho(q)) return esc(s); var i=s.toLowerCase().indexOf(q.toLowerCase()); if(i<0) return esc(s); return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length)); }
   function hit(r, terms){
@@ -3867,32 +3883,78 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
       var dq=dig(q); return dq.length>=3 && (dig(r.p).indexOf(dq)>=0 || dig(r.x)===dq);
     });
   }
-  function draw(){
-    var c=cur(), L=$('pbList');
-    if(!c){ $('pbN').textContent=''; $('pbCh').innerHTML=''; L.innerHTML='<div class="emp">로그인 후 볼 수 있음<br><small>사내 연락처는 로그인한 사람만 보임</small></div>'; return; }
-    if(!D||!D.list||!D.list.length){ $('pbN').textContent=''; $('pbCh').innerHTML=''; L.innerHTML='<div class="emp">아직 연락처 자료 없음<br>HUB 주소록 화면을 복사해 한 번 붙여 넣으면 모든 PC에서 보임<br><button type="button" data-imp="1">HUB에서 가져오기</button></div>'; return; }
-    var all=D.list, terms=ST.q.trim().split(/\s+/).filter(Boolean), byD={}, order=[];
-    all.forEach(function(r){ var k=r.d||'기타'; if(!byD[k]){ byD[k]=0; order.push(k); } byD[k]++; });
-    if(ST.d && !byD[ST.d]) ST.d='';
-    var rows=all.filter(function(r){ return (!ST.d||(r.d||'기타')===ST.d) && (!terms.length||hit(r,terms)); });
-    $('pbN').textContent=terms.length||ST.d ? rows.length+' / '+all.length+'명' : all.length+'명';
-    $('pbCh').innerHTML='<button type="button" data-d=""'+(ST.d?'':' class="on"')+'>전체<i>'+all.length+'</i></button>'+order.map(function(k){ return '<button type="button" data-d="'+esc(k)+'"'+(ST.d===k?' class="on"':'')+'>'+esc(k)+'<i>'+byD[k]+'</i></button>'; }).join('');
-    var q1=terms.length===1?terms[0]:'';
-    var h='', gd=null;
-    if(!rows.length) h='<div class="emp">«'+esc(ST.q)+'» 찾는 사람 없음</div>';
-    rows.forEach(function(r){
-      var k=r.d||'기타';
-      if(k!==gd){ gd=k; h+='<div class="grp">'+esc(k)+' <i>'+rows.filter(function(x){ return (x.d||'기타')===k; }).length+'명</i></div>'; }
-      var rk=[r.g?'<b>'+hl(r.g,q1)+'</b>':'', r.t?hl(r.t,q1):''].filter(Boolean).join(' · ');
-      h+='<div class="row"><div class="nm">'+hl(r.n,q1)+(r.s?'<small>'+hl(r.s,q1)+'</small>':'')+'</div>'+
-        '<div class="rk">'+(rk||'&nbsp;')+'</div>'+
-        '<div class="ex" title="내선">'+(r.x?'☎ <b>'+hl(r.x,q1)+'</b>':'')+'</div>'+
-        (r.p?'<button type="button" class="ph1" data-cp="'+esc(r.p)+'" data-lb="'+esc(r.n)+' 전화" title="누르면 복사">'+hl(r.p,q1)+'</button>':'<span></span>')+
-        (r.e?'<button type="button" class="em" data-cp="'+esc(r.e)+'" data-lb="'+esc(r.n)+' 이메일" title="누르면 복사">'+hl(r.e,q1)+'</button>':'<span></span>')+'</div>';
+  /* ── 거래처 연락처 = 고객관리(crm.html) «고객 담당자» 와 같은 자료: 매출분석 IDB settings.custInfo[거래처].keyman/contacts + 회사전화 ── */
+  function readKv(keys){ return new Promise(function(res){ try{ var rq=indexedDB.open('dbpastec_sales'); rq.onupgradeneeded=function(){ try{ rq.transaction.abort(); }catch(e){} };
+    rq.onerror=function(){ res({}); }; rq.onsuccess=function(){ var db=rq.result; if(!db.objectStoreNames.contains('kv')){ db.close(); return res({}); }
+      try{ var st=db.transaction('kv','readonly').objectStore('kv'), o={}, n=keys.length; keys.forEach(function(k){ var g=st.get(k); g.onsuccess=function(){ o[k]=g.result; if(!--n){ db.close(); res(o); } }; g.onerror=function(){ if(!--n){ db.close(); res(o); } }; }); }catch(e){ db.close(); res({}); } }; }catch(e){ res({}); } }); }
+  function loadCu(){ return readKv(['settings','ar_summary_v1']).then(function(o){
+    var st=o.settings||{}, CI=st.custInfo||{}, AD=st.custAddr||{}, sales={}, out=[];
+    try{ ((o.ar_summary_v1||{}).customers||[]).forEach(function(c){ if(c&&c.cust) sales[c.cust]=+c.sales||0; }); }catch(e){}
+    Object.keys(CI).forEach(function(c){ var ci=CI[c]||{}, tel=ci.tel||(AD[c]&&AD[c].tel)||'', km=ci.keyman||{};
+      var add=function(x,role){ if(!x||!(x.n||x.p||x.email)) return; out.push({c:c, role:role, n:x.n||'', t:x.pos||'', s:x.dept||'', p:x.p||'', e:x.email||'', m:x.m||'', tel:tel, amt:sales[c]||0}); };
+      add(km,'키맨'); (ci.contacts||[]).forEach(function(x){ add(x, x&&x.km?'키맨2':'담당'); }); });
+    out.sort(function(a,b){ return (b.amt-a.amt)||a.c.localeCompare(b.c,'ko')||(a.role==='키맨'?-1:b.role==='키맨'?1:0); });
+    CU=out; return out; }); }
+  function hitC(r, terms){
+    return terms.every(function(q){
+      if(isCho(q)) return cho(r.n).indexOf(q)>=0 || cho(r.c).indexOf(q)>=0;
+      var ql=q.toLowerCase(), all=[r.c,r.n,r.t,r.s,r.p,r.e,r.m,r.role,r.tel].join(' ').toLowerCase();
+      if(all.indexOf(ql)>=0) return true;
+      var dq=dig(q); return dq.length>=3 && (dig(r.p).indexOf(dq)>=0 || dig(r.tel).indexOf(dq)>=0);
     });
-    var d=new Date(+D.at||0);
-    h+='<div class="ft">HUB 주소록 기준 · '+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' 가져옴'+(D.by?' ('+esc(D.by)+')':'')+' · 전화·이메일 누르면 복사 · 검색칸 바로가기 «/»</div>';
+  }
+  function rowIn(r,q1){
+    var rk=[r.g?'<b>'+hl(r.g,q1)+'</b>':'', r.t?hl(r.t,q1):''].filter(Boolean).join(' · ');
+    return '<div class="row"><div class="nm">'+hl(r.n,q1)+(r.s?'<small>'+hl(r.s,q1)+'</small>':'')+'</div>'+
+      '<div class="rk">'+(rk||'&nbsp;')+'</div>'+
+      '<div class="ex" title="내선">'+(r.x?'☎ <b>'+hl(r.x,q1)+'</b>':'')+'</div>'+
+      (r.p?'<button type="button" class="ph1" data-cp="'+esc(r.p)+'" data-lb="'+esc(r.n)+' 전화" title="누르면 복사">'+hl(r.p,q1)+'</button>':'<span></span>')+
+      (r.e?'<button type="button" class="em" data-cp="'+esc(r.e)+'" data-lb="'+esc(r.n)+' 이메일" title="누르면 복사">'+hl(r.e,q1)+'</button>':'<span></span>')+'</div>';
+  }
+  function rowCu(r,q1){
+    var rk=[r.t?'<b>'+hl(r.t,q1)+'</b>':'', r.s?hl(r.s,q1):''].filter(Boolean).join(' · ');
+    return '<div class="row"><div class="nm">'+hl(r.n||'(이름 없음)',q1)+' <span class="rl'+(r.role!=='담당'?' km':'')+'">'+(r.role!=='담당'?'🔑 ':'')+r.role+'</span>'+(r.m?'<small>'+hl(r.m,q1)+'</small>':'')+'</div>'+
+      '<div class="rk">'+(rk||'&nbsp;')+'</div><div class="ex"></div>'+
+      (r.p?'<button type="button" class="ph1" data-cp="'+esc(r.p)+'" data-lb="'+esc(r.n)+' 전화" title="누르면 복사">'+hl(r.p,q1)+'</button>':'<span></span>')+
+      (r.e?'<button type="button" class="em" data-cp="'+esc(r.e)+'" data-lb="'+esc(r.n)+' 이메일" title="누르면 복사">'+hl(r.e,q1)+'</button>':'<span></span>')+'</div>';
+  }
+  function draw(){
+    var c=cur(), L=$('pbList'), terms=ST.q.trim().split(/\s+/).filter(Boolean), q1=terms.length===1?terms[0]:'';
+    document.querySelectorAll('#pbTab button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab')===ST.tab); });
+    if(!c){ $('pbN').textContent=''; $('pbCh').innerHTML=''; $('pbTi').textContent=''; $('pbTc').textContent=''; L.innerHTML='<div class="emp">로그인 후 볼 수 있음<br><small>연락처는 로그인한 사람만 보임</small></div>'; return; }
+    var all=(D&&D.list)||[], cu=CU||[];
+    var hi=all.filter(function(r){ return !terms.length||hit(r,terms); }), hc=cu.filter(function(r){ return !terms.length||hitC(r,terms); });
+    $('pbTi').textContent=terms.length?hi.length:all.length; $('pbTc').textContent=CU?(terms.length?hc.length:cu.length):'…';
+    $('pbImp').style.display=ST.tab==='in'?'':'none';
+    var h='';
+    if(ST.tab==='in'){
+      if(!all.length){ $('pbN').textContent=''; $('pbCh').innerHTML=''; L.innerHTML='<div class="emp">아직 사내 연락처 자료 없음<br>HUB 주소록 화면을 복사해 한 번 붙여 넣으면 모든 PC에서 보임<br><button type="button" data-imp="1">HUB에서 가져오기</button></div>'+other(); return; }
+      var byD={}, order=[]; all.forEach(function(r){ var k=r.d||'기타'; if(!byD[k]){ byD[k]=0; order.push(k); } byD[k]++; });
+      if(ST.d && !byD[ST.d]) ST.d='';
+      var rows=hi.filter(function(r){ return !ST.d||(r.d||'기타')===ST.d; });
+      $('pbN').textContent=terms.length||ST.d ? rows.length+' / '+all.length+'명' : '';
+      $('pbCh').innerHTML='<button type="button" data-d=""'+(ST.d?'':' class="on"')+'>전체<i>'+all.length+'</i></button>'+order.map(function(k){ return '<button type="button" data-d="'+esc(k)+'"'+(ST.d===k?' class="on"':'')+'>'+esc(k)+'<i>'+byD[k]+'</i></button>'; }).join('');
+      if(!rows.length) h='<div class="emp">사내 연락처에 «'+esc(ST.q)+'» 없음</div>';
+      var gd=null; rows.forEach(function(r){ var k=r.d||'기타'; if(k!==gd){ gd=k; h+='<div class="grp">'+esc(k)+' <i>'+rows.filter(function(x){ return (x.d||'기타')===k; }).length+'명</i></div>'; } h+=rowIn(r,q1); });
+      var d=new Date(+D.at||0);
+      h+=other()+'<div class="ft">HUB 주소록 기준 · '+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' 가져옴'+(D.by?' ('+esc(D.by)+')':'')+' · 전화·이메일 누르면 복사 · 검색칸 바로가기 «/»</div>';
+    } else {
+      if(!CU){ $('pbCh').innerHTML=''; L.innerHTML='<div class="emp">불러오는 중…</div>'; return; }
+      if(!cu.length){ $('pbN').textContent=''; $('pbCh').innerHTML=''; L.innerHTML='<div class="emp">이 PC에 거래처 담당자 자료 없음<br>고객관리(매출분석도구)를 이 PC에서 한 번 열면 보임<br><a href="https://useran-coder.github.io/sales/crm.html" target="_blank" rel="noopener" style="color:#60a5fa">고객관리 열기 ↗</a></div>'+other(); return; }
+      var nk=cu.filter(function(r){ return r.role!=='담당'; }).length;
+      var rows2=hc.filter(function(r){ return !ST.ck||(ST.ck==='km'?r.role!=='담당':r.role==='담당'); });
+      var nc={}; rows2.forEach(function(r){ nc[r.c]=1; });
+      $('pbN').textContent=rows2.length+'명 · 거래처 '+Object.keys(nc).length+'곳';
+      $('pbCh').innerHTML=[['','전체',cu.length],['km','🔑 키맨',nk],['c','실무 담당',cu.length-nk]].map(function(x){ return '<button type="button" data-ck="'+x[0]+'"'+(ST.ck===x[0]?' class="on"':'')+'>'+x[1]+'<i>'+x[2]+'</i></button>'; }).join('');
+      if(!rows2.length) h='<div class="emp">거래처 연락처에 «'+esc(ST.q)+'» 없음</div>';
+      var gc=null, shown=0; rows2.forEach(function(r){ if(shown>=600) return; if(r.c!==gc){ gc=r.c; h+='<div class="grp">'+hl(r.c,q1)+(r.tel?' <button type="button" class="tl" data-cp="'+esc(r.tel)+'" data-lb="'+esc(r.c)+' 회사전화" title="회사전화 · 누르면 복사">☎ '+hl(r.tel,q1)+'</button>':'')+'</div>'; } h+=rowCu(r,q1); shown++; });
+      if(rows2.length>600) h+='<div class="emp">'+(rows2.length-600)+'명 더 있음 · 검색으로 좁히기</div>';
+      h+=other()+'<div class="ft">고객관리 «고객 담당자» 자료(이 PC 매출분석도구 저장본) · 매출 큰 거래처 순 · 고치기는 고객관리에서 · 전화·이메일 누르면 복사</div>';
+    }
     L.innerHTML=h;
+    /* 검색 중이면 다른 탭에서 찾은 사람 수 안내 */
+    function other(){ if(!terms.length) return ''; var n=ST.tab==='in'?hc.length:hi.length; if(!n) return '';
+      return '<div class="oth"><button type="button" data-gotab="'+(ST.tab==='in'?'cu':'in')+'">'+(ST.tab==='in'?'거래처 연락처':'사내 연락처')+'에서도 '+n+'명 찾음 →</button></div>'; }
   }
   build();
   window.addEventListener('message', function(e){ var d=e.data; if(d&&(d.smRp==='loaded'||d.smRp==='ready')) setTimeout(pull, 400); });
