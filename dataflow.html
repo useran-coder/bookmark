@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="flow-ver" content="v2">
-<script>var FLOW_VER='v2';</script>
+<meta name="flow-ver" content="v3">
+<script>var FLOW_VER='v3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>홈페이지 데이터 흐름도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,6 +77,16 @@ h2{font-size:22px;margin:26px 0 4px}
 .row-t{font-size:13px;fill:var(--ink)}.row-m{font-size:12px;fill:var(--mut)}
 .rowbg{fill:var(--panel)}
 .side dl,.side ul,.side p:not(.k),.side li{font-size:12px}.side .k{font-size:12px}.side dl{grid-template-columns:5em 1fr}
+.ghw{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+.ghtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}.ghtop b{font-size:28px;line-height:1}.ghtop span{color:var(--mut);font-size:14px}
+.ghbar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 4px}.ghbar i{display:block;height:100%;background:var(--sync);border-radius:6px}
+.ghg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;margin-top:10px}
+.ghr{display:grid;grid-template-columns:7.2em minmax(0,1fr) 5.4em;gap:4px 10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.ghr:hover{background:var(--hl)}.ghr .nm{font-weight:800;font-size:14px}.ghr .u{color:var(--mut);font-size:12px;grid-column:2}.ghr .v{text-align:right;white-space:nowrap;font-weight:700}
+.ghr .b{height:6px;background:var(--line);border-radius:4px;overflow:hidden}.ghr .b i{display:block;height:100%;background:var(--up)}
+.ghr .tg{font-size:11px;padding:0 6px;border-radius:99px;border:1px solid var(--mut);color:var(--mut);margin-left:4px;font-weight:400}
+.ghr .pc{color:var(--mut);font-size:12px;text-align:right}
+@media(max-width:800px){.ghg{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.live .ring{animation:none}}
 @media(max-width:1100px){.stage{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 @media(max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.board{overflow-x:auto}.board svg{width:1100px}
@@ -89,7 +99,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <h1>화면은 GitHub, 자료는 로그인 서버, 자동화는 4곳</h1>
 <p class="lead">업무분석도구 홈페이지로 모이는 자료의 위치와 흐름 · 선·점을 누르면 경로 설명 · 아래 시나리오로 실제 동작 재생</p>
 <div class="kpi">
-<div><b>13개 화면</b><span>홈 + 도구 12개 · GitHub 저장소 11개</span></div>
+<div><b id="kGh">GitHub 14곳</b><span id="kGhS">저장 용량 190.1 MB / 1 GB · 19%</span></div>
 <div><b>서버 1곳</b><span>앱스스크립트 로그인 서버 · 모듈 7개</span></div>
 <div class="a"><b>자동 4곳</b><span>시장자료 07:07 · 배차 매시 · 생산일지 1분 · 팩스 폴더</span></div>
 <div><b>PC 저장소</b><span>브라우저마다 따로 · 서버로 맞춤</span></div>
@@ -138,6 +148,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="bar"><i id="scBar"></i></div>
 </section>
 
+<h2>GitHub 저장소 · 용량</h2>
+<p class="lead" style="font-size:15px">화면 파일이 들어 있는 저장소 14곳 · 어느 화면에 속하는지와 현재 용량 · 줄을 누르면 계통도에서 그 화면 강조</p>
+<div class="ghw"><div class="ghtop"><b id="ghPct">19%</b><span id="ghTot">190.1 MB / 1 GB</span><span id="ghAt">12/14 13:51 기준</span><button id="ghRe" style="margin-left:auto">새로 확인</button></div>
+<div class="ghbar"><i id="ghFill" style="width:19%"></i></div>
+<p class="note" style="margin:0">1 GB = GitHub 권장 저장소 크기·Pages 사이트 최대 크기 · 용량은 저장소 전체(이전 기록 포함)</p>
+<div class="ghg" id="ghList"></div></div>
 <h2>연동 경로 전체</h2>
 <p class="lead" style="font-size:15px">줄을 누르면 위 계통도에서 그 경로만 강조</p>
 <div class="tw"><table class="stack" id="tbl"><thead><tr><th>구분</th><th>보내는 곳</th><th>받는 곳</th><th>내용</th><th>주기</th></tr></thead><tbody></tbody></table></div>
@@ -162,7 +178,7 @@ const N=[
  {id:'gas',x:C1,y:86,w:250,h:320,ic:'srv',t:'앱스스크립트 로그인 서버',s:'구글 시트에 저장 · 로그인 필요',where:'구글 앱스스크립트 + 구글 시트',what:['모든 도구 로그인·권한','PC 사이 자료 맞춤(동기화)','모듈 7개가 한 서버에서 동작'],big:1},
  {id:'bot1',x:C1,y:418,w:250,h:54,ic:'bot',t:'Claude 예약 작업',s:'매일 07:07 시장자료 갱신',where:'Claude 예약 작업(클라우드)',what:['웹에서 시세·뉴스 수집','market_feed.json 만들어 GitHub 커밋'],auto:1},
  {id:'bot2',x:C1,y:482,w:250,h:54,ic:'bot',t:'배차 요약 루틴',s:'매시 HUB 읽어 서버로',where:'사용자 PC 루틴',what:['HUB 배차 요약','dispatch.gs 로 올림(dpPut)'],auto:1},
- {id:'gh',x:C1,y:568,w:250,h:64,ic:'git',t:'GitHub 저장소 · Pages',s:'화면 파일 11개 · market_feed.json',where:'GitHub useran-coder (공개 Pages)',what:['각 도구 index.html','시장자료 market_feed.json · market.html','커밋 일자 = 홈 «마지막 업데이트»']},
+ {id:'gh',x:C1,y:568,w:250,h:64,ic:'git',t:'GitHub 저장소 · Pages',s:'저장소 14곳 · 190.1 MB / 1 GB',where:'GitHub useran-coder (공개 Pages)',what:['저장소 14곳 — 아래 «GitHub 저장소 · 용량» 표','각 도구 index.html','시장자료 market_feed.json · market.html','커밋 일자 = 홈 «마지막 업데이트»']},
  {id:'codematch',x:C2,y:86,w:220,h:52,ic:'win',t:'출고현황 Code Match',s:'주문·출고 매칭 · 레포트'},
  {id:'sales',x:C2,y:148,w:220,h:52,ic:'win',t:'매출 분석 도구',s:'+ 단가표·미수·고객관리'},
  {id:'purchase',x:C2,y:210,w:220,h:52,ic:'win',t:'매입 분석 도구',s:'매입·원자재 단가'},
@@ -308,6 +324,40 @@ bx.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)retur
 const tb=document.querySelector('#tbl tbody');
 tb.innerHTML=E.map(e=>`<tr data-e="${e.id}" style="cursor:pointer"><td><span class="chip" style="color:var(--${e.t})">${TN[e.t]}</span></td><td class="t">${esc(nm(e.f))}</td><td class="t">${esc(nm(e.to))}</td><td>${esc(e.d)}</td><td style="white-space:nowrap">${esc(e.c||(e.t==='up'?'올릴 때':'열 때'))}</td></tr>`).join('');
 tb.addEventListener('click',ev=>{const r=ev.target.closest('tr');if(!r)return;stopPlay();showEdge(r.dataset.e);document.getElementById('board').scrollIntoView({behavior:'smooth',block:'start'})});
+/* ---------- GitHub 저장소·용량 ---------- */
+const GHM={salesteam:['영업팀 업무분석','업무분장·직무분석 화면','salesteam'],
+ sales:['매출 분석 도구','본 파일 + 미수 ar · 고객관리 crm · 영업추진 biz · 주문서 매칭 order.html · market_feed.json','sales'],
+ cost:['가공비 견적기','공정별 견적','cost'],purchase:['매입 분석 도구','매입·원자재 단가','purchase'],
+ product:['제품별 제조원가 통합관리','홈 검색 BOM(제품·원자재) 원본','home',1],
+ codematch:['출고현황 Code Match','주문·출고 매칭 · 일일 레포트','codematch'],
+ bookmark:['홈 · 업무분석도구','홈 + 시장 동향 market.html + 데이터 흐름도','home'],
+ org:['방화문 부자재부문 조직도','조직도 화면',null,1],subul:['수불관리','생산 1·2·3파트 수불','subul'],
+ order:['주문 대비 납품율 분석','납품율 분석 화면 (주문서 매칭과 다름)',null,1],
+ coil:['판재 배열 조합','코일 슬리팅·발주','coil'],price:['단가표 만들기','로더 — 매출분석 파일을 단가표 화면으로 엶','sales'],
+ material:['원자재 사용현황','생산일지 투입 기록','material'],cal:['철판 중량 계산기','중량 계산 화면',null,1]};
+const GH0={at:new Date(2026,11,14,13,51).getTime(),repos:[['salesteam',101274],['sales',38912],['cost',20582],['purchase',14541],['product',5325],['codematch',3379],['bookmark',3277],['org',3174],['subul',2458],['order',666],['coil',584],['price',246],['material',208],['cal',147]].map(r=>({name:r[0],kb:r[1]}))};
+const GHK='dbfHomeGh_v1',GLIM=1048576;
+const gsz=kb=>kb>=1048576?(kb/1048576).toFixed(2)+' GB':kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB';
+function ghPaint(c,note){const rs=c.repos.slice().sort((a,b)=>b.kb-a.kb),tot=rs.reduce((a,r)=>a+r.kb,0),pct=tot/GLIM*100,mx=rs[0]?rs[0].kb:1;
+ const pt=(pct<1?pct.toFixed(1):Math.round(pct))+'%';const d=new Date(c.at);
+ document.getElementById('ghPct').textContent=pt;document.getElementById('ghTot').textContent=gsz(tot)+' / 1 GB';
+ document.getElementById('ghAt').textContent=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' 기준'+(note||'');
+ const f=document.getElementById('ghFill');f.style.width=Math.min(100,Math.max(pct,.8))+'%';f.style.background=pct>=90?'var(--auto)':pct>=70?'var(--read)':'var(--sync)';
+ document.getElementById('kGh').textContent='GitHub '+rs.length+'곳';document.getElementById('kGhS').textContent='저장 용량 '+gsz(tot)+' / 1 GB · '+pt;
+ const gn=S.querySelector('.nd[data-n="gh"] .s');if(gn)gn.textContent='저장소 '+rs.length+'곳 · '+gsz(tot)+' / 1 GB';
+ document.getElementById('ghList').innerHTML=rs.map(r=>{const m=GHM[r.name]||['분류 안 됨','새 저장소 — 쓰임 확인 필요',null,1];
+  return `<div class="ghr" data-r="${esc(r.name)}" data-n="${m[2]||''}" title="${esc(r.name)} ${gsz(r.kb)}"><span class="nm">${esc(r.name)}</span><span><b>${esc(m[0])}</b>${m[3]?'<span class="tg">홈 카드 없음</span>':''}</span><span class="v">${gsz(r.kb)}</span><span></span><span class="u">${esc(m[1])}</span><span class="pc">${tot?(r.kb/tot*100).toFixed(1):0}%</span><span></span><span class="b" style="grid-column:2"><i style="width:${Math.max(r.kb/mx*100,r.kb?1:0).toFixed(1)}%"></i></span><span></span></div>`}).join('')}
+function ghLoad(force){let c=null;try{c=JSON.parse(localStorage.getItem(GHK)||'null')}catch(e){}
+ if(!(c&&c.repos&&c.repos.length))c=GH0;ghPaint(c);
+ if(!force&&c!==GH0&&Date.now()-c.at<3600000)return;
+ fetch('https://api.github.com/users/useran-coder/repos?per_page=100&type=owner',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{if(!Array.isArray(a))throw 0;
+  const v={at:Date.now(),repos:a.map(r=>({name:String(r.name),kb:+r.size||0}))};try{localStorage.setItem(GHK,JSON.stringify(v))}catch(e){}ghPaint(v)}).catch(()=>ghPaint(c,' (새로 확인 못 함)'))}
+document.getElementById('ghRe').addEventListener('click',()=>ghLoad(true));
+document.getElementById('ghList').addEventListener('click',ev=>{const r=ev.target.closest('.ghr');if(!r)return;stopPlay();
+ if(r.dataset.n){showNode(r.dataset.n)}else{setFocus(['d1'],new Set(['gh']))}
+ const m=GHM[r.dataset.r];side.insertAdjacentHTML('afterbegin',`<p class="k" style="margin-bottom:8px"><span class="chip" style="color:var(--dep)">GitHub</span><b>${esc(r.dataset.r)}</b> → ${esc(m?m[0]:'분류 안 됨')}${r.dataset.n?'':' · 계통도에 없는 화면'}</p>`);
+ document.getElementById('board').scrollIntoView({behavior:'smooth',block:'start'})});
+ghLoad(false);
 setTimeout(()=>{if(cur<0&&!S.classList.contains('dim'))play(0,true)},2500);
 }
 </script>
