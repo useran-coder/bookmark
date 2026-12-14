@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="flow-ver" content="v4">
-<script>var FLOW_VER='v4';</script>
+<meta name="flow-ver" content="v5">
+<script>var FLOW_VER='v5';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>홈페이지 데이터 흐름도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -446,6 +446,19 @@ setTimeout(()=>{if(cur<0&&!S.classList.contains('dim'))play(0,true)},2500);
 .dbfm-dr a.cur::after{content:"현재";margin-left:auto;font-size:11px;font-weight:600;color:#2563eb;background:#dbeafe;border-radius:999px;padding:2px 8px}
 .dbfm-sep{height:1px;background:#eef2f6;margin:8px 20px}
 @media print{.dbfm-btn,.dbfm-scrim,.dbfm-dr{display:none!important}}
+</style>
+<style id="flow-menu-theme">
+/* 공통 메뉴를 흐름도 바탕색(밝음·어두움)에 맞춤 */
+.dbfm-btn{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.dbfm-btn:hover{background:var(--panel);border-color:var(--mut)}
+.dbfm-scrim{background:rgba(0,0,0,.45)}
+.dbfm-dr{background:var(--panel);color:var(--ink);border-right-color:var(--line);box-shadow:8px 0 30px rgba(0,0,0,.35);font-family:DbfNum,'Nanum Gothic','Malgun Gothic',sans-serif}
+.dbfm-hd,.dbfm-sep{border-color:var(--line)}.dbfm-sep{background:var(--line)}
+.dbfm-x{color:var(--mut)}.dbfm-x:hover{background:var(--card);color:var(--ink)}
+.dbfm-lb{color:var(--mut)}
+.dbfm-dr a{color:var(--ink)}.dbfm-dr a:hover{background:var(--card)}
+.dbfm-dr a.cur{background:color-mix(in srgb,var(--up) 16%,var(--panel));color:var(--up)}
+.dbfm-dr a.cur::after{color:var(--up);background:color-mix(in srgb,var(--up) 22%,var(--panel))}
 </style>
 <script id="dbf-menu-v1" data-cur="flow">
 /* 업무분석도구 공통 메뉴(왼쪽 위 삼선) — 홈페이지와 같은 바로가기, 흰 바탕용 */
