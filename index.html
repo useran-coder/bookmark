@@ -528,6 +528,25 @@ html.thL #list #odRow .od-fl i.no{color:#c2410c}
   .ax-plan .ax-ph{font-weight:700} .ax-plan i{font-style:normal;color:var(--sub);font-size:12px;margin-right:6px}
   .ax-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
   .ax-tw{overflow-x:auto}
+  /* 12-15 사용자: 홈 미수 월별표 칸 누르기 = 미수관리 표와 같게 (숨은 미수관리 화면 표를 대신 눌러 결과를 옮겨 그림) */
+  .ax-tbl td.axk{cursor:pointer} .ax-tbl td.axk:hover{text-decoration:underline;background:#2a2410!important}
+  .ax-tbl td.hl-v1226{background:#713f12!important;color:#fef9c3;box-shadow:inset 0 0 0 2px #eab308}
+  .ax-tbl td.hl-part-v1226{background:#4a3410!important;color:#fef3c7;box-shadow:inset 0 0 0 2px #ca8a04}
+  .ax-tbl td.hl-src-v1226{background:#365314!important;color:#ecfccb;box-shadow:inset 0 0 0 2px #84cc16;font-weight:800}
+  .ax-tbl td.rcpt-sel1183{background:#1e3a5f!important;color:#dbeafe;box-shadow:inset 0 0 0 2px #3b82f6}
+  .axTr{margin:10px 0 2px;border:1px solid #a16207;border-radius:10px;background:#16130a;padding:9px 12px;font-size:12.5px;line-height:1.6;color:#fde68a}
+  .axTr.rc{border-color:#2563eb;background:#0b1424;color:#bfdbfe}
+  .axTr .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:4px}
+  .axTr .h b{color:#fff}
+  .axTr .x{border:1px solid #3a3f47;background:#1f2329;color:#e5e7eb;border-radius:6px;padding:2px 9px;cursor:pointer;font-size:12px}
+  .axTr .x:hover{background:#2b3038}
+  .axTr table{border-collapse:collapse;margin-top:4px}
+  .axTr td,.axTr th{background:transparent!important;border:0!important;padding:3px 14px 3px 0;text-align:right;white-space:nowrap;color:inherit}
+  .axTr th{color:#a8a29e;font-weight:600;text-align:left}
+  .axTr td.l,.axTr td.note{text-align:left} .axTr td.note{white-space:normal}
+  .axTr .sw{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:3px}
+  .axTr .mut,.axTr .e{color:#9ca3af}
+  .axTr .rw1183{max-height:260px;overflow:auto}
   .ax-tbl{width:100%;min-width:900px;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
   .ax-tbl th{font-size:12px;font-weight:600;color:var(--sub);text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom}
   .ax-tbl th:first-child,.ax-tbl td.c{text-align:center}
@@ -2440,6 +2459,38 @@ button,input,select,textarea{font-family:inherit}
     return dst;
   }
   function arTxt(el){ return el ? String(el.innerText||el.textContent||'').trim() : ''; }
+  /* 12-15 사용자 «표에서 각 항목을 선택하면 실행되는 것을 미수관리 표와 같게»: 홈 표 칸 → 숨은 미수관리 표 같은 칸을 눌러 그 결과(형광 칸·구성 상자)를 옮겨 그림 */
+  function axSrc(){ try{ var d=ARX.f&&ARX.f.contentDocument; return d&&d.querySelector('#result table.ar-dm-tbl'); }catch(_e){ return null; } }
+  var AXHL=['hl-v1226','hl-part-v1226','hl-src-v1226','rcpt-sel1183'];
+  function axMark(){
+    var src=axSrc(), dst=document.querySelector('#arX .ax-mon table.ax-tbl'); if(!src||!dst) return;
+    var sr=src.tBodies[0]?src.tBodies[0].rows:[], dr=dst.tBodies[0]?dst.tBodies[0].rows:[];
+    for(var i=0;i<dr.length&&i<sr.length;i++){ var r=sr[i], dc=dr[i].cells, rm=r.hasAttribute('data-rm1183');
+      for(var j=0;j<dc.length&&j<r.cells.length;j++){ var c=r.cells[j], last=j===r.cells.length-1;
+        var k=rm?(j===3||j===4||c.classList.contains('ar-od-v1220')||last):(last&&/전년이월/.test((r.cells[0]||{}).textContent||''));
+        if(k) dc[j].classList.add('axk'); } }
+  }
+  function axSync(){
+    var src=axSrc(), dst=document.querySelector('#arX .ax-mon table.ax-tbl'); if(!src||!dst) return;
+    var sr=src.tBodies[0]?src.tBodies[0].rows:[], dr=dst.tBodies[0]?dst.tBodies[0].rows:[];
+    for(var i=0;i<dr.length;i++){ for(var j=0;j<dr[i].cells.length;j++){ var c=sr[i]&&sr[i].cells[j], t=dr[i].cells[j];
+      AXHL.forEach(function(h){ t.classList.toggle(h, !!(c&&c.classList.contains(h))); }); } }
+    var mon=dst.closest('.ax-mon'); mon.querySelectorAll('.axTr').forEach(function(x){ x.remove(); });
+    var d=src.ownerDocument, R=d.getElementById('result')||d;
+    [['.trace-box-v1226',''],['.rcpt-box1183','rc']].forEach(function(q){
+      var b=R.querySelector(q[0]); if(!b) return;
+      var n=document.createElement('div'); n.className='axTr'+(q[1]?' '+q[1]:''); n.innerHTML=b.innerHTML;
+      n.querySelectorAll('[style*="color"]').forEach(function(x){ if(!x.classList.contains('sw')) x.style.color=''; });
+      var x=n.querySelector('.x'); if(x) x.onclick=function(){ var bx=b.querySelector('.x'); try{ bx&&bx.click(); }catch(_e){} setTimeout(axSync,30); };
+      mon.appendChild(n); });
+  }
+  document.addEventListener('click',function(e){
+    var td=e.target.closest&&e.target.closest('#arX .ax-mon table.ax-tbl tbody td.axk'); if(!td) return;
+    var src=axSrc(); if(!src){ return; }
+    var ri=td.parentNode.sectionRowIndex, ci=td.cellIndex, r=src.tBodies[0]&&src.tBodies[0].rows[ri], c=r&&r.cells[ci]; if(!c) return;
+    try{ c.click(); }catch(_e){}
+    setTimeout(axSync,30);
+  });
   function arBuild(){
     var box=$('arX'); if(!box || !ARX.f) return;
     var d; try{ d=ARX.f.contentDocument; }catch(_e){ return; } if(!d) return;
@@ -2487,6 +2538,7 @@ button,input,select,textarea{font-family:inherit}
     var t=$('arFT'); if(t&&cust) t.textContent=cust;
     var mtd=d.querySelector('#result .ar-meta'); var fs=$('arFS'); if(fs) fs.textContent=arTxt(mtd).split('\n')[0].replace(/\s*🟢.*$/,'');
     var l=$('arLd'); if(l) l.remove(); clearInterval(ARX.pt);
+    try{ axMark(); axSync(); }catch(_e){}
   }
 
   /* ── 제품/원자재 검색: 제품별 제조원가 프로그램(/product/)의 BOM(제품 → 반제품 → 원자재)으로
