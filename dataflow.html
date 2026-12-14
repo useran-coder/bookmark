@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="flow-ver" content="v3">
-<script>var FLOW_VER='v3';</script>
+<meta name="flow-ver" content="v4">
+<script>var FLOW_VER='v4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>홈페이지 데이터 흐름도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,6 +87,29 @@ h2{font-size:22px;margin:26px 0 4px}
 .ghr .tg{font-size:11px;padding:0 6px;border-radius:99px;border:1px solid var(--mut);color:var(--mut);margin-left:4px;font-weight:400}
 .ghr .pc{color:var(--mut);font-size:12px;text-align:right}
 @media(max-width:800px){.ghg{grid-template-columns:minmax(0,1fr)}}
+.stw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stb{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:13px}
+.stb svg{flex:none;width:28px;height:28px}.stb b{display:block;font-size:15px}.stb span{color:var(--mut)}
+.upf{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}.upf button{min-height:36px;padding:4px 12px;font-size:14px}
+.upl{display:grid;gap:8px}
+.upr{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(0,2fr) 90px minmax(0,1.9fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.upr:hover{border-color:var(--ink)}.upr.hide{display:none}
+.upr .pg{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}.upr .pg i{width:10px;height:10px;border-radius:50%;flex:none}
+.upr .fl b{font-size:14px}.upr .fl small{display:block;color:var(--mut);font-size:12px}
+.fmt{display:inline-block;font-size:11px;padding:0 6px;border-radius:5px;background:var(--panel);border:1px solid var(--line);margin-left:4px;font-weight:400;color:var(--mut)}
+.trk{position:relative;height:2px;background:var(--line);border-radius:2px}
+.trk i{position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--up);animation:mv 2.2s cubic-bezier(.4,0,.2,1) infinite}
+.trk i:nth-child(2){animation-delay:1.1s}
+.trk::after{content:'';position:absolute;right:-2px;top:-5px;border:6px solid transparent;border-left:8px solid var(--line);border-right:0}
+@keyframes mv{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 10px);opacity:0}}
+.dst{display:flex;flex-wrap:wrap;gap:6px}
+.dst span{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 9px 3px 6px;border-radius:8px;border:1.5px solid;background:var(--card)}
+.dst span svg{width:16px;height:16px}
+.d-pc{color:var(--read)}.d-sv{color:var(--sync)}.d-gh{color:var(--ink)}
+.upr .sh{grid-column:2/-1;font-size:12px;color:var(--mut);margin-top:-4px}
+.upr.on{outline:2px solid var(--auto);outline-offset:1px}
+@media(max-width:800px){.stw{grid-template-columns:minmax(0,1fr)}.upr{grid-template-columns:minmax(0,1fr)}.upr .trk{display:none}.upr .sh{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.trk i{animation:none;left:40%}}
 @media(prefers-reduced-motion:reduce){.live .ring{animation:none}}
 @media(max-width:1100px){.stage{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 @media(max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.board{overflow-x:auto}.board svg{width:1100px}
@@ -148,6 +171,16 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="bar"><i id="scBar"></i></div>
 </section>
 
+<h2>파일 올리기 → 어디에 저장되나</h2>
+<p class="lead" style="font-size:15px">각 화면에서 올리는 파일 내용과 저장 위치 · 줄을 누르면 위 계통도에서 그 경로 강조</p>
+<div class="stw">
+<div class="stb d-pc"><svg viewBox="0 0 24 24"><use href="#i-pc"/></svg><div><b>이 PC 브라우저</b><span>IndexedDB·localStorage · 이 PC만 · 브라우저 기록 지우면 사라짐</span></div></div>
+<div class="stb d-sv"><svg viewBox="0 0 24 24"><use href="#i-srv"/></svg><div><b>로그인 서버</b><span>앱스스크립트 → 구글 시트·드라이브 · 로그인한 모든 PC 공유</span></div></div>
+<div class="stb d-gh"><svg viewBox="0 0 24 24"><use href="#i-git"/></svg><div><b>GitHub</b><span>화면 파일(HTML)만 · 공개 저장소 · 업무 자료는 안 올림</span></div></div>
+</div>
+<div class="upf" id="upF"><button class="on" data-f="">전체</button><button data-f="pc">이 PC만</button><button data-f="sv">서버 공유</button><button data-f="gh">GitHub</button></div>
+<div class="upl" id="upL"></div>
+<p class="note">수불관리·원자재 사용현황은 파일을 올리지 않음 — 구글 시트를 서버가 직접 읽음 · 2026-12-14 각 화면 코드 기준</p>
 <h2>GitHub 저장소 · 용량</h2>
 <p class="lead" style="font-size:15px">화면 파일이 들어 있는 저장소 14곳 · 어느 화면에 속하는지와 현재 용량 · 줄을 누르면 계통도에서 그 화면 강조</p>
 <div class="ghw"><div class="ghtop"><b id="ghPct">19%</b><span id="ghTot">190.1 MB / 1 GB</span><span id="ghAt">12/14 13:51 기준</span><button id="ghRe" style="margin-left:auto">새로 확인</button></div>
@@ -324,6 +357,34 @@ bx.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)retur
 const tb=document.querySelector('#tbl tbody');
 tb.innerHTML=E.map(e=>`<tr data-e="${e.id}" style="cursor:pointer"><td><span class="chip" style="color:var(--${e.t})">${TN[e.t]}</span></td><td class="t">${esc(nm(e.f))}</td><td class="t">${esc(nm(e.to))}</td><td>${esc(e.d)}</td><td style="white-space:nowrap">${esc(e.c||(e.t==='up'?'올릴 때':'열 때'))}</td></tr>`).join('');
 tb.addEventListener('click',ev=>{const r=ev.target.closest('tr');if(!r)return;stopPlay();showEdge(r.dataset.e);document.getElementById('board').scrollIntoView({behavior:'smooth',block:'start'})});
+/* ---------- 파일 올리기 → 저장 위치 ---------- */
+const UP=[
+ ['sales','매출 분석 도구','#2563eb','매출리스트(ERP 출고) 엑셀','xls·xlsx · 여러 개 합산',[['pc','IndexedDB 매출자료'],['sv','Code.gs 월별 매출자료']],'업로드 담당이 «⬆ 매출자료 올리기» → 다른 PC는 «매출자료 받기»',['u1','d2','s2'],'sales'],
+ ['sales','매출 분석 도구','#2563eb','거래처·제품 목표 엑셀','xls·xlsx',[['sv','Code.gs 공용 설정'],['pc','PC 사본']],'저장하면 자동 공유',['s2'],'sales'],
+ ['ar','미수관리','#ca8a04','수금내역(여러 개)·연말 미수잔액(1개)','xls·xlsx',[['sv','Code.gs 미수 공유자료'],['pc','PC 사본']],'올리면 자동 전송 · 다른 PC 1분 안 반영',['u3','s2'],'sales'],
+ ['crm','고객관리','#0d9488','거래처 정보·영업활동 엑셀','xls·xlsx·csv',[['sv','Code.gs 공용 저장'],['pc','PC 사본']],'저장하면 자동 공유',['s2'],'sales'],
+ ['sales','매출·매입·견적기','#ea580c','원자재 단가 엑셀','xls·xlsx · 단가표 받기·불러오기',[['sv','Code.gs 공용 저장'],['pc','PC 사본']],'세 도구가 같은 원자재 단가 사용',['s2','s3','s4'],'sales'],
+ ['order','주문서 매칭','#4f46e5','팩스·메일 주문서','PDF·이미지 → 브라우저에서 OCR',[['sv','ordermatch.gs 주문 기록 · 쪽 이미지 드라이브 JPG'],['pc','PC 사본']],'60초마다 동기화 · 홈 «오늘 주문서»',['s8','h4'],'order'],
+ ['purchase','매입 분석 도구','#059669','ERP 매입현황 엑셀','xls·xlsx',[['pc','IndexedDB 매입자료'],['sv','Code.gs 공용 저장']],'로그인 PC끼리 동기화',['s3'],'purchase'],
+ ['purchase','매입 분석 도구','#059669','매출 파일·PD사업부 매출 파일','xls·xlsx · 매입 대비 분석용',[['pc','이 PC만']],'다른 PC는 각자 올림',[],'purchase'],
+ ['purchase','매입 분석 도구','#059669','품목분류·수기입력 백업','JSON',[['pc','이 PC + 내려받은 파일']],'파일로 옮겨 복원',[],'purchase'],
+ ['cost','가공비 견적기','#7c3aed','설정값·클라우드 동기화 파일','JSON',[['sv','Code.gs 공용 저장(☁ 동기화)'],['pc','PC 사본']],'«서버에 올리기»로 공유',['s4'],'cost'],
+ ['coil','판재 배열 조합','#0891b2','코일·주문 엑셀 불러오기','xlsx·xls·csv',[['sv','Code.gs coilOrderV1 (아이디별)'],['pc','PC 사본']],'같은 아이디 PC끼리 45초마다',['s5'],'coil'],
+ ['codematch','출고현황 Code Match','#0284c7','주문현황·출고현황 엑셀','xls·xlsx · 마지막 파일 우선',[['sv','shipmatch.gs 주문·출고 기록'],['pc','PC 사본·레포트 요약']],'다른 PC·홈 일일 레포트',['u2','s1','r1'],'codematch'],
+ ['codematch','출고현황 Code Match','#0284c7','수불 엑셀 (관리자)','xlsx·xls · 수주·출고',[['sv','subul.gs 수불 기록']],'수불관리에 1분 안 반영',['s1','i1','s6'],'codematch'],
+ ['home','홈 · 배차 달력','#64748b','HUB 배차 화면 붙여넣기','복사한 글 (📋)',[['sv','shipmatch.gs 숨은 기록(배차)'],['pc','배차 기록 PC 사본']],'다른 PC 20초마다 받음',['h1','h5'],'home'],
+ ['gh','매출·매입·견적기·업무분석','#111827','새 버전 화면 (🚀 GitHub 업로드)','HTML · 관리자·업로더',[['gh','각 도구 저장소 index.html']],'Pages 가 1~2분 뒤 화면 교체',['d1'],'gh']];
+const ICO={pc:'i-pc',sv:'i-srv',gh:'i-git'};
+document.getElementById('upL').innerHTML=UP.map((u,i)=>`<div class="upr" data-i="${i}" data-k="${u[5].map(d=>d[0]).join(' ')}"><div class="pg"><i style="background:${u[2]}"></i>${esc(u[1])}</div>
+<div class="fl"><b>${esc(u[3])}</b><small>${esc(u[4])}</small></div><div class="trk"><i style="background:${u[2]}"></i><i style="background:${u[2]}"></i></div>
+<div class="dst">${u[5].map(d=>`<span class="d-${d[0]}"><svg viewBox="0 0 24 24"><use href="#${ICO[d[0]]}"/></svg>${esc(d[1])}</span>`).join('')}</div><div class="sh">↻ ${esc(u[6])}</div></div>`).join('');
+document.getElementById('upF').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;document.querySelectorAll('#upF button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;
+ document.querySelectorAll('.upr').forEach(r=>{const k=r.dataset.k.split(' ');r.classList.toggle('hide',!!f&&!(f==='pc'?k.length===1&&k[0]==='pc':k.includes(f)))})});
+document.getElementById('upL').addEventListener('click',ev=>{const r=ev.target.closest('.upr');if(!r)return;stopPlay();const u=UP[+r.dataset.i];
+ document.querySelectorAll('.upr.on').forEach(x=>x.classList.remove('on'));r.classList.add('on');
+ if(u[7].length)setFocus(u[7],new Set([u[8]]));else setFocus(['d2'],new Set([u[8],'pc']));
+ side.innerHTML=`<h3>${esc(u[3])}</h3><p class="k">${esc(u[1])} · ${esc(u[4])}</p><dl><dt>저장</dt><dd>${u[5].map(d=>esc(d[1])).join('<br>')}</dd><dt>공유</dt><dd>${esc(u[6])}</dd></dl>`;
+ document.getElementById('board').scrollIntoView({behavior:'smooth',block:'start'})});
 /* ---------- GitHub 저장소·용량 ---------- */
 const GHM={salesteam:['영업팀 업무분석','업무분장·직무분석 화면','salesteam'],
  sales:['매출 분석 도구','본 파일 + 미수 ar · 고객관리 crm · 영업추진 biz · 주문서 매칭 order.html · market_feed.json','sales'],
