@@ -573,6 +573,31 @@ html.thL #list #odRow .od-fl i.no{color:#c2410c}
   .ax-rec .nt{font-size:11.5px;color:var(--sub);margin-top:2px}
   .ax-rec tr.sub td{color:var(--sub)} .ax-rec tr.tot td{border-top:1px solid #3a3f47;background:#141821} .ax-rec tr:last-child td{border-bottom:0}
   .ax-rec .pos{color:#60a5fa} .ax-rec .neg{color:#f87171}
+  /* 미수관리 업체 상세: 주문접수·매출 미반영 출고 카드(미수관리 페이지 .smoV2242 와 같은 내용) */
+  .ax-smo{padding:10px 16px}
+  .ax-smo .xh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;user-select:none}
+  .ax-smo .xh .ar{display:inline-block;font-size:10px;color:var(--sub);transition:transform .15s} .ax-smo.op .xh .ar{transform:rotate(90deg)}
+  .ax-smo .xh b.t{font-size:14px} .ax-smo .xh .sub{font-size:11.5px;color:var(--sub)}
+  .ax-smo .xh .sm{font-size:12px;color:var(--sub)} .ax-smo .xh .sm b{color:var(--text);font-weight:700}
+  .ax-smo .w{color:#fb923c;font-weight:700}
+  .ax-smo .rl{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:8px;padding:3px 10px;font-size:11.5px;cursor:pointer} .ax-smo .rl:hover{color:var(--text)}
+  .ax-smo .msg{font-size:12px;color:var(--sub);padding:6px 0 2px}
+  .ax-smo .ks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+  .ax-smo .k{border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-width:0}
+  .ax-smo .k[data-f]{cursor:pointer} .ax-smo .k[data-f]:hover{border-color:#64748b} .ax-smo .k.on{border-color:#60a5fa;box-shadow:0 0 0 1px #60a5fa inset}
+  .ax-smo .k span{display:block;font-size:11.5px;color:var(--sub)} .ax-smo .k b{display:block;font-size:16px;font-weight:800;margin:3px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ax-smo .k em{display:block;font-style:normal;font-size:11px;color:var(--sub)}
+  .ax-smo .k.tt b{color:#fca5a5} .ax-smo .k.np b{color:#fb923c}
+  .ax-smo .tw{margin-top:10px;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .ax-smo table{width:100%;border-collapse:collapse;font-size:11px}
+  .ax-smo th{position:sticky;top:0;background:var(--card);color:var(--sub);font-weight:600;padding:6px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  .ax-smo td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  .ax-smo .l{text-align:left} .ax-smo .c{text-align:center} .ax-smo td.nm{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+  .ax-smo tr.np td{background:rgba(251,146,60,.08)}
+  .ax-smo .tg{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10.5px} .ax-smo .tg.sh{background:rgba(96,165,250,.16);color:#93c5fd} .ax-smo .tg.or{background:rgba(167,139,250,.16);color:#c4b5fd}
+  .ax-smo .np-t{color:#fb923c;font-weight:700;font-size:10.5px}
+  .ax-smo .nt{margin-top:8px;font-size:11px;color:var(--sub);line-height:1.6}
+  html.thL .ax-smo .tg.sh{color:#1d4ed8} html.thL .ax-smo .tg.or{color:#6d28d9} html.thL .ax-smo .k.tt b{color:#dc2626} html.thL .ax-smo .w,html.thL .ax-smo .np-t,html.thL .ax-smo .k.np b{color:#c2410c}
+  @media(max-width:900px){ .ax-smo .ks{grid-template-columns:repeat(2,minmax(0,1fr))} }
   @media(max-width:1400px){ .ax-kps{grid-template-columns:repeat(4,minmax(0,1fr))} .ax-grid{grid-template-columns:1fr} }
   @media(max-width:700px){ .ax-kps{grid-template-columns:repeat(2,minmax(0,1fr))} .ax-agr{grid-template-columns:110px 1fr 84px 32px} }
   .sbox{background:var(--card);border:1px solid var(--line);border-radius:12px}
@@ -2434,6 +2459,7 @@ button,input,select,textarea{font-family:inherit}
     if(d.ask!=null && d.ask!==ARX.want) return;   /* 이전 검색 응답 */
     var tok=ARX.tok;
     if(d.arEmb==='shown'){ ARX.ready=true; ARX.cust=d.cust||''; [350,2500,8000].forEach(function(ms){ setTimeout(function(){ if(tok===ARX.tok) arBuild(); }, ms); }); }
+    else if(d.arEmb==='smo'){ if(tok===ARX.tok) axSmoDraw(); }
     else if(d.arEmb==='none'){ ARX.ready=true; clearInterval(ARX.pt); var l=$('arLd'); if(l) l.innerHTML='«'+esc(d.cust||'')+'» 미수 자료 없음 (분석연도 기준)'; }
     else if(d.arEmb==='gate'){ clearInterval(ARX.pt); var l2=$('arLd'); if(l2) l2.innerHTML='미수관리 로그인 필요 · <a href="'+AR_PAGE+'" target="_blank" rel="noopener" style="color:#60a5fa">미수관리 페이지</a>에서 로그인 후 다시 검색'; if(ARX.f){ ARX.f.remove(); ARX.f=null; ARX.ready=false; } }
   });
@@ -2513,6 +2539,7 @@ button,input,select,textarea{font-family:inherit}
     if(kp.length) o+='<div class="ax-kps">'+kp.map(function(k){
       var cl=/danger/.test(k.className)?'dg':/warn/.test(k.className)?'wn':/good/.test(k.className)?'gd':'';
       return '<div class="ax-kp '+cl+'"><span class="l">'+esc(arTxt(k.querySelector('.k')))+'</span><b>'+esc(arTxt(k.querySelector('.v')))+'</b><small>'+esc(arTxt(k.querySelector('.s'))).replace(/\n+/g,'<br>')+'</small></div>'; }).join('')+'</div>';
+    o+='<div class="ax-card ax-smo" id="axSmo"></div>';   /* 주문접수·매출 미반영 출고 */
     /* ② 월별 차트 */
     var sv=R.querySelector('.ar-search-top-v1199 svg.ar-svg, .ar-dashboard-chart svg.ar-svg'), ct=R.querySelector('.ar-dashboard-chart .ar-card-title');
     if(sv){ o+='<div class="ax-card"><div class="ax-h"><b>'+esc(arTxt(ct&&ct.firstElementChild)||'📈 월별 매출·수금·추정미수 추이')+'</b><span>'+esc(arTxt(ct&&ct.querySelector('.ar-muted')))+'</span></div><div class="ax-svg" id="axSvg"></div>';
@@ -2551,7 +2578,45 @@ button,input,select,textarea{font-family:inherit}
     var mtd=d.querySelector('#result .ar-meta'); var fs=$('arFS'); if(fs) fs.textContent=arTxt(mtd).split('\n')[0].replace(/\s*🟢.*$/,'');
     var l=$('arLd'); if(l) l.remove(); clearInterval(ARX.pt);
     try{ axMark(); axSync(); }catch(_e){}
+    axSmoDraw();
   }
+  /* 주문접수·매출 미반영 출고 카드: 숨은 미수관리 화면 smoData(업체) 값으로 그림 (처음 접힘) */
+  var AXS={op:false,f:'all'};
+  function axW(n){ n=Math.round(+n||0); return n.toLocaleString('ko-KR'); }
+  function axSmoDraw(){
+    var el=$('axSmo'); if(!el || !ARX.f) return;
+    if(AXS.c!==ARX.cust){ AXS.c=ARX.cust; AXS.op=false; AXS.f='all'; }   /* 다른 업체면 다시 접힘 */
+    var D=null; try{ var w=ARX.f.contentWindow; D=w&&w.smoData?w.smoData(ARX.cust):null; }catch(_e){}
+    var hd='<div class="xh" data-axs-tg="1"><span class="ar">▶</span><b class="t">📦 주문접수 · 매출 미반영 출고</b><span class="sub">출고매칭(Code Match) 자료</span>';
+    el.classList.toggle('op', !!(AXS.op&&D&&D.st==='ok'));
+    if(!D){ el.innerHTML=hd+'</div><div class="msg">미수관리 화면 새 버전 받는 중…</div>'; return; }
+    if(D.st!=='ok'){ el.innerHTML=hd+(D.st==='err'?'<button type="button" class="rl" data-axs-rl="1">다시 받기</button>':'')+'</div><div class="msg">'+(D.st==='err'?'⚠ 출고매칭 자료를 받지 못함 — '+esc(D.err||''):'출고매칭 자료 받는 중…')+'</div>'; return; }
+    var S=D.S, O=D.O, C=D.cut||{}, tot=(+D.bal||0)+S.v+O.v, npN=S.np+O.np;
+    hd+=(AXS.op?'<span class="sub">· 매출 반영 끝 <b>'+esc(C.d||'')+'</b>'+(C.cm?' (실적확정 '+C.cm+'월 · 매출자료 ~'+esc(C.last||'')+')':'')+'</span>'
+      :'<span class="sm">· 미반영 출고 <b>'+axW(S.v)+'원</b> · 주문 잔량 <b>'+axW(O.v)+'원</b> · 예상 미수 <b>'+axW(tot)+'원</b>'+(npN?' · <span class="w">단가 미입력 '+npN+'줄</span>':'')+'</span>')
+      +'<button type="button" class="rl" data-axs-rl="1" title="출고매칭 서버에서 새 자료 받기">↻ 새로 받기</button></div>';
+    if(!AXS.op){ el.innerHTML=hd; return; }
+    var k=function(cls,f,t,v,e){ return '<div class="k '+cls+(f&&AXS.f===f?' on':'')+'"'+(f?' data-f="'+f+'"':'')+'><span>'+t+'</span><b>'+v+'</b><em>'+e+'</em></div>'; };
+    var ks='<div class="ks">'+k('cur','','현재 미수',axW(D.bal)+'원','매출 반영분')
+      +k('sh','sh','+ 매출 미반영 출고',axW(S.v)+'원',S.n+'줄 · '+esc(String(C.d||'').slice(5))+' 뒤 출고'+(S.np?' · 단가 없음 '+S.np:''))
+      +k('or','or','+ 출고 전 주문 잔량',axW(O.v)+'원',O.n+'줄 · 출고 뺀 남은 수량'+(O.np?' · 단가 없음 '+O.np:''))
+      +k('tt','all','= 예상 미수',axW(tot)+'원','현재 미수 + 미반영 출고 + 주문 잔량')
+      +k('np','np','단가 미입력',npN+'줄','금액에 안 들어감 · 출고 '+S.np+' · 주문 '+O.np)+'</div>';
+    var rows=(D.rows||[]).filter(function(r){ return AXS.f==='all'||(AXS.f==='np'?r.np:r.t===AXS.f); }).sort(function(a,b){ return (b.np?1:0)-(a.np?1:0)||String(b.d||'').localeCompare(String(a.d||'')); });
+    var tb='<div class="tw"><table><thead><tr><th class="c">구분</th><th class="l">일자</th><th class="l">주문번호</th><th class="l">품번</th><th class="l">품명</th><th class="l">규격</th><th>수량</th><th>단가</th><th>금액</th><th class="l">납기요청</th></tr></thead><tbody>'
+      +(rows.length?rows.slice(0,500).map(function(r){ return '<tr class="'+(r.np?'np':'')+'"><td class="c"><span class="tg '+r.t+'">'+(r.t==='sh'?'미반영 출고':'주문 잔량')+'</span></td><td class="l">'+esc(r.d||'-')+'</td><td class="l">'+esc(r.o||'-')+'</td><td class="l">'+esc(r.p||'')+'</td><td class="l nm" title="'+esc(r.n||'')+'">'+esc(r.n||'')+'</td><td class="l nm" title="'+esc(r.s||'')+'">'+esc(r.s||'')+'</td><td>'+axW(r.q)+(r.t==='or'&&r.oq&&r.oq!==r.q?'<span style="color:var(--sub)"> /'+axW(r.oq)+'</span>':'')+'</td><td>'+(r.np?'<span class="np-t">단가 미입력</span>':axW(r.up))+'</td><td>'+(r.np?'-':axW(r.v))+'</td><td class="l">'+esc(r.dd||'')+'</td></tr>'; }).join('')
+        +(rows.length>500?'<tr><td colspan="10" class="c" style="color:var(--sub)">… '+(rows.length-500)+'줄 더 있음</td></tr>':'')
+        :'<tr><td colspan="10" class="c" style="color:var(--sub);padding:14px">해당 줄 없음</td></tr>')+'</tbody></table></div>';
+    var nt='<div class="nt">· 매출 미반영 출고 = 매출 반영 끝 날짜 뒤 출고(매출자료에 아직 없음) · 주문 잔량 = 주문 수량 − 연결된 출고 수량(출고매칭 «잔량 정리»·제외품목 뺌), 수량 «남음 /주문»<br>· 금액 = 공급가(없으면 수량×단가) · 단가·공급가 모두 없는 줄은 «단가 미입력»으로 금액에 안 들어감 · 카드 누르면 그 줄만</div>';
+    el.innerHTML=hd+ks+tb+nt;
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target; if(!t.closest || !t.closest('#axSmo')) return;
+    var b;
+    if((b=t.closest('[data-axs-rl]'))){ e.stopPropagation(); try{ var w=ARX.f&&ARX.f.contentWindow; if(w&&w.smoReload){ w.smoReload(); setTimeout(axSmoDraw,60); } }catch(_e){} return; }
+    if((b=t.closest('[data-axs-tg]'))){ AXS.op=!AXS.op; axSmoDraw(); return; }
+    if((b=t.closest('[data-f]'))){ var f=b.getAttribute('data-f'); AXS.f=(AXS.f===f&&f!=='all')?'all':f; axSmoDraw(); }
+  });
 
   /* ── 제품/원자재 검색: 제품별 제조원가 프로그램(/product/)의 BOM(제품 → 반제품 → 원자재)으로
         제품이 쓰는 원자재, 원자재가 들어가는 제품을 찾음. 이 PC에서 제조원가 프로그램에 직접 추가한 BOM(dbfastec_cost_user_bom_v1)도 합침 ── */
