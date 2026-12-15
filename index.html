@@ -528,6 +528,14 @@ html.thL #list #odRow .od-fl i.no{color:#c2410c}
   .ax-plan .ax-ph{font-weight:700} .ax-plan i{font-style:normal;color:var(--sub);font-size:12px;margin-right:6px}
   .ax-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
   .ax-tw{overflow-x:auto}
+  /* 12-15 사용자 «미수관리처럼 표 틀 안 깨지게»: 미수관리 표처럼 폭 100%·제목 줄바꿈·칸 안 보조 글(+어음·만기 전) 아랫줄·11.5px */
+  .ax-tbl{min-width:0!important;font-size:11.5px}
+  .ax-tbl th{white-space:normal!important;word-break:keep-all;line-height:1.25;padding:7px 5px!important;font-size:11px;vertical-align:middle}
+  .ax-tbl td{padding:6px 6px!important;vertical-align:middle;line-height:1.3}
+  .ax-tbl td small{display:block;font-size:10px;font-weight:400;line-height:1.25;white-space:nowrap}
+  .ax-tbl td small.bdV1812,.ax-tbl td.bpV1814 small{color:#fb923c}
+  .ax-tbl th small.bpLgV1814{color:#fb923c}
+  .ax-tbl td small:not([class]){color:#fb923c}
   /* 12-15 사용자: 홈 미수 월별표 칸 누르기 = 미수관리 표와 같게 (숨은 미수관리 화면 표를 대신 눌러 결과를 옮겨 그림) */
   #axSvg [data-s]{cursor:pointer} #axSvg [data-s]:hover text{text-decoration:underline}
   .ax-tbl td.axk{cursor:pointer} .ax-tbl td.axk:hover{text-decoration:underline;background:#2a2410!important}
