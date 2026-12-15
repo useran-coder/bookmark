@@ -2017,8 +2017,8 @@ button,input,select,textarea{font-family:inherit}
   /* ── 매출 제품의 매입가: 매입 자료(품번별 가장 최근 매입일, 같은 날은 수량가중) 또는 매출분석도구에 공유된 매입가 ── */
   var BUY=null;
   function loadBuy(cur){
-    if(BUY) return Promise.resolve(BUY);
-    return Promise.all([readIdb('dbpastec_sales','settings'), ensure('purch',cur).catch(function(){ return []; })]).then(function(a){
+    if(BUY) return pkLoad().then(function(){ return BUY; }, function(){ return BUY; });
+    return Promise.all([readIdb('dbpastec_sales','settings'), ensure('purch',cur).catch(function(){ return []; }), pkLoad().catch(function(){})]).then(function(a){
       var m={}, pb=(a[0]&&a[0].prodBuyPrice)||{};
       Object.keys(pb).forEach(function(k){ var o=pb[k]; if(k==='_meta'||!o||!(o.p>0)) return; var d=toDate(o.d); m[String(k).trim()]={p:+o.p, t:d?d.getTime():0, v:o.v||''}; });
       var best={}; (a[1]||[]).forEach(function(r){ if(!r.code||!(r.qty>0)) return; var u=r.supply>0?r.supply/r.qty:r.price; if(!(u>0)) return;
@@ -2036,6 +2036,14 @@ button,input,select,textarea{font-family:inherit}
       var td=b?'<td class="n buy" title="'+esc((b.v||'')+(b.t?' · '+ymd(b.t):'')+(mg!=null?' · 마진 '+mg.toFixed(1)+'%':''))+'">'+won(b.p)+'</td>':'<td class="n buy"><span class="muted">—</span></td>';
       var pos=-1; for(var i=0;i<at;i++){ pos=it.cells.indexOf('</td>',pos+1); if(pos<0) break; }
       if(pos>=0) it.cells=it.cells.slice(0,pos+5)+td+it.cells.slice(pos+5); });
+    /* 12-15 사용자 «매입가 왼쪽에 포장단위» */
+    if(PKU && !VIEW.cols.some(function(c){ return c.k==='pack'; })){
+      VIEW.cols.splice(at,0,{k:'pack',h:'포장단위',n:1});
+      VIEW.items.forEach(function(it){ var o=pkOf([it.s.code]), q=o?+String(o.q).replace(/,/g,''):0; it.s.pack=q;
+        var td=o?'<td class="n pk"><b>'+num(q)+'</b> <span class="muted">'+esc(o.u||'EA')+'</span></td>':'<td class="n pk"><span class="muted">—</span></td>';
+        var pos=-1; for(var i=0;i<at;i++){ pos=it.cells.indexOf('</td>',pos+1); if(pos<0) break; }
+        if(pos>=0) it.cells=it.cells.slice(0,pos+5)+td+it.cells.slice(pos+5); });
+    }
   }
 
   // ① 제품 단가
