@@ -503,6 +503,11 @@ html.thL #list #odRow .od-fl i.no{color:#c2410c}
   .srh .c{font-size:13px;color:var(--sub)}
   .srh .x{margin-left:auto;background:none;border:1px solid var(--line);color:var(--sub);border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
   .srh .x:hover{color:var(--text)}
+  /* 12-15 사용자 «오른쪽 닫기 버튼 눈에 띄게 색»: 빨간 버튼 (흰색 테마는 검색창이 반전돼 있어 버튼만 다시 반전) */
+  .srh .x{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700;padding:6px 16px}
+  .srh .x::before{content:'✕ ';font-weight:700}
+  .srh .x:hover{background:#b91c1c;border-color:#b91c1c;color:#fff}
+  html.thL .srh .x{filter:invert(1) hue-rotate(180deg)}
   /* 미수관리 업체 상세(홈 화면에 직접 그림) */
   .arhid{position:fixed;left:-12000px;top:0;width:1300px;height:900px;border:0;visibility:hidden;pointer-events:none}
   .arx{display:flex;flex-direction:column;gap:14px}
@@ -2921,17 +2926,42 @@ button,input,select,textarea{font-family:inherit}
     if($('plcBox') && !$('plcBox').firstChild) plcDraw();
     $('srin').querySelectorAll('tr[data-plr]').forEach(function(tr){ if(tr.__plb) return; tr.__plb=1; tr.addEventListener('click', function(){ var a=tr.getAttribute('data-plr').split('|'); nav(function(){ plogRaw(a[0], +a[1], +a[2], true); }); }); });
   }
+  /* 12-15 사용자 «위 아래 표에 포장단위, 제품단가(최저, 최고)»: 포장단위 = 매출분석 단가표 포장단위(기본 sales/ocr/pack.json + 고친 값 settings.packUnitV1901), 단가 = 최근 1년 거래 단가 최저~최고(이상단가 뺌) */
+  var PKU=null, PKP=null;
+  function pkLoad(){
+    if(PKU) return Promise.resolve(PKU); if(PKP) return PKP;
+    PKP=Promise.all([fetch('https://useran-coder.github.io/sales/ocr/pack.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():{}; }).catch(function(){ return {}; }), readIdb('dbpastec_sales','settings').catch(function(){ return null; })]).then(function(a){
+      var m={}, b=a[0]||{}, g=(a[1]&&a[1].packUnitV1901)||{};
+      Object.keys(b).forEach(function(k){ if(b[k]&&b[k][0]) m[k]={q:b[k][0],u:b[k][1]||'EA'}; });
+      Object.keys(g).forEach(function(k){ var x=k.split('|'); if(x.length!==2||!g[k]) return; var o=m[x[0]]||(m[x[0]]={q:'',u:'EA'}); if(x[1]==='q') o.q=g[k].v; else o.u=g[k].v||o.u; });
+      return PKU=m; });
+    return PKP;
+  }
+  function pkOf(codes){ if(!PKU) return null; for(var i=0;i<codes.length;i++){ var c=String(codes[i]||'').trim(); if(!c) continue; var o=PKU[c]||PKU[c.split('_')[0]]||PKU[c.replace(/_[A-Z]$/,'')]; if(o&&+String(o.q).replace(/,/g,'')>0) return o; } return null; }
+  function pkCell(codes){ if(!PKU) return '<td class="n muted" data-v="">…</td>'; var o=pkOf(codes); return o?'<td class="n" data-v="'+(+String(o.q).replace(/,/g,''))+'"><b>'+num(+String(o.q).replace(/,/g,''))+'</b> <span class="muted">'+esc(o.u||'EA')+'</span></td>':'<td class="n muted" data-v="">—</td>'; }
+  function topCode(rows){ var c={}; rows.forEach(function(r){ if(r.code) c[r.code]=(c[r.code]||0)+1; }); return Object.keys(c).sort(function(a,b){ return c[b]-c[a]; }); }
+  function prRange(rows){
+    var now=Date.now(), L=rows.filter(function(r){ var q=+r.qty||0, u=+r.price||(q?(+r.supply||0)/q:0); r.__u=u; return q>0&&u>0&&r.ok!==false; });
+    var Y=L.filter(function(r){ return now-r.t<=365*86400000; }), use=Y.length?Y:L; if(!use.length) return null;
+    var us=use.map(function(r){ return r.__u; }).sort(function(a,b){ return a-b; }), med=us[Math.floor(us.length/2)];
+    us=us.filter(function(u){ return u<=med*10&&u>=med/10; }); if(!us.length) return null;
+    return {lo:us[0], hi:us[us.length-1], n:us.length, y:!!Y.length};
+  }
+  function prCell(rows){ var x=prRange(rows||[]); if(!x) return '<td class="n muted" data-v="">—</td>';
+    var f=function(v){ return num(Math.round(v*10)/10); };
+    return '<td class="n" data-v="'+x.lo+'"><b>'+f(x.lo)+'</b>'+(x.hi>x.lo?' <span class="muted">~</span> <b>'+f(x.hi)+'</b>':'')+'<div class="muted" style="font-size:11px">'+(x.y?'최근 1년':'전체')+' '+x.n+'건</div></td>'; }
   function bomList(){
+    if(!PKU){ pkLoad().then(function(){ if(BM && $('srin') && $('srin').querySelector('tr[data-br],tr[data-bp]')) bomList(); }); }
     if(BM.party) return bomParty(BM.q, BM.party);
     var P=BM.prods, R=BM.raws, PRW=BM.praws||[];
     if(!P.length && !R.length && !PRW.length){ show(head('제품/원자재 검색 · '+esc(BM.q),'0건')+'<div class="snote">BOM 에서 찾지 못했습니다. 제품은 품번·품명·규격 일부(예: DB-2BH134, 십자앙카), 원자재는 이름·두께(예: EGI 1.6, STS430)로 찾아 보세요.</div>'+bomFoot()); return; }
     var LIM=300, h='';
-    if(R.length) h+='<div class="bm-sec">🧱 원자재·부자재 <b>'+R.length+'</b>건 <span class="muted">— 누르면 이 자재가 들어가는 제품</span></div><div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1100px"><thead><tr><th>구분</th><th>자재 품번</th><th>품명</th><th>규격</th><th>단위</th><th class="n">사용 제품</th><th class="n">월평균 매입</th><th class="n">올해 매입</th><th class="n">발주주기</th><th class="n">마지막 입고</th></tr></thead><tbody>'+
-      R.slice(0,LIM).map(function(r,i){ var b=DATA.purch?bpSum(bpQuick(r)):null; return '<tr class="pick" data-br="'+i+'"><td>'+bomKind(r.kind)+'</td><td class="code">'+esc(r.code)+'</td><td class="nm"><b>'+esc(r.name)+'</b></td><td>'+esc(r.spec)+'</td><td class="d">'+esc(r.unit||'')+'</td><td class="n">'+r.n.toLocaleString()+'종</td>'+
+    if(R.length) h+='<div class="bm-sec">🧱 원자재·부자재 <b>'+R.length+'</b>건 <span class="muted">— 누르면 이 자재가 들어가는 제품</span></div><div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1300px"><thead><tr><th>구분</th><th>자재 품번</th><th>품명</th><th>규격</th><th>단위</th><th class="n">포장단위</th><th class="n">매입단가 최저~최고</th><th class="n">사용 제품</th><th class="n">월평균 매입</th><th class="n">올해 매입</th><th class="n">발주주기</th><th class="n">마지막 입고</th></tr></thead><tbody>'+
+      R.slice(0,LIM).map(function(r,i){ var bq=DATA.purch?bpQuick(r):[], b=DATA.purch?bpSum(bq):null; return '<tr class="pick" data-br="'+i+'"><td>'+bomKind(r.kind)+'</td><td class="code">'+esc(r.code)+'</td><td class="nm"><b>'+esc(r.name)+'</b></td><td>'+esc(r.spec)+'</td><td class="d">'+esc(r.unit||'')+'</td>'+pkCell([r.code].concat(topCode(bq)))+(DATA.purch?prCell(bq):'<td class="n muted" data-v="">—</td>')+'<td class="n">'+r.n.toLocaleString()+'종</td>'+
         (b&&b.n?'<td class="n" data-v="'+b.mq+'">'+qa(b.mq,b.ma,r.unit)+'</td><td class="n" data-v="'+b.q+'">'+qa(b.q,b.a,r.unit)+'</td><td class="n" data-v="'+(b.gap||'')+'">'+(b.gap?b.gap+'일':'—')+'</td><td class="d">'+ymd(b.last)+'</td>':'<td class="n muted" data-v="">매입 기록 없음</td><td class="n muted" data-v="">—</td><td class="n muted" data-v="">—</td><td class="d muted" data-v="">—</td>')+'</tr>'; }).join('')+'</tbody></table></div>';
     if(PRW.length) h+=plogRawTable(PRW, 'pr');
-    if(P.length) h+='<div class="bm-sec">📦 제품·반제품 <b>'+P.length+'</b>건 <span class="muted">— 누르면 이 제품에 쓰는 원자재</span></div><div class="sbox"><table class="gs" style="min-width:1000px"><thead><tr><th>구분</th><th>품번</th><th>품명</th><th>규격</th><th class="n">하위 품목</th><th class="n">월평균 매출 (수량/금액)</th><th class="n">올해 매출 (수량/금액)</th></tr></thead><tbody>'+
-      P.slice(0,LIM).map(function(p,i){ var v=DATA.sales?spSum(spQuick(p.code,{name:p.name,spec:p.spec})):null; return '<tr class="pick" data-bp="'+i+'"><td>'+bomKind(p.kind)+'</td><td class="code">'+esc(p.code)+'</td><td class="nm"><b>'+esc(p.name)+'</b></td><td>'+esc(p.spec)+'</td><td class="n">'+(p.plogOnly?'<span class="plg" title="BOM 에 없고 생산일지에만 있는 품번">🏭 생산일지</span>':p.n+'개')+'</td>'+
+    if(P.length) h+='<div class="bm-sec">📦 제품·반제품 <b>'+P.length+'</b>건 <span class="muted">— 누르면 이 제품에 쓰는 원자재</span></div><div class="sbox"><table class="gs" style="min-width:1200px"><thead><tr><th>구분</th><th>품번</th><th>품명</th><th>규격</th><th class="n">포장단위</th><th class="n">제품단가 최저~최고</th><th class="n">하위 품목</th><th class="n">월평균 매출 (수량/금액)</th><th class="n">올해 매출 (수량/금액)</th></tr></thead><tbody>'+
+      P.slice(0,LIM).map(function(p,i){ var sq=DATA.sales?spQuick(p.code,{name:p.name,spec:p.spec}):[], v=DATA.sales?spSum(sq):null; return '<tr class="pick" data-bp="'+i+'"><td>'+bomKind(p.kind)+'</td><td class="code">'+esc(p.code)+'</td><td class="nm"><b>'+esc(p.name)+'</b></td><td>'+esc(p.spec)+'</td>'+pkCell([p.code].concat(topCode(sq)))+(DATA.sales?prCell(sq):'<td class="n muted" data-v="">—</td>')+'<td class="n">'+(p.plogOnly?'<span class="plg" title="BOM 에 없고 생산일지에만 있는 품번">🏭 생산일지</span>':p.n+'개')+'</td>'+
         (v&&(v.q||v.a)?'<td class="n" data-v="'+v.ma+'">'+qa(v.mq,v.ma)+'</td><td class="n" data-v="'+v.a+'">'+qa(v.q,v.a)+'</td>':'<td class="n muted" data-v="">올해 매출 없음</td><td class="n muted" data-v="">—</td>')+'</tr>'; }).join('')+'</tbody></table></div>';
     if(P.length && DATA.sales){ var seenR=new Set(), cr=[]; P.slice(0,LIM).forEach(function(p){ spQuick(p.code,{name:p.name,spec:p.spec}).forEach(function(r){ if(!seenR.has(r)){ seenR.add(r); cr.push(r); } }); });
       h+=custSection(cr, terms(BM.q), '검색한 제품을 매출한 업체'); if(CUSTP) CUSTP.label=BM.q; }
