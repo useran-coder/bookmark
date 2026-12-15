@@ -503,6 +503,7 @@ html.thL #list #odRow .od-fl i.no{color:#c2410c}
   .srh .c{font-size:13px;color:var(--sub)}
   .srh .x{margin-left:auto;background:none;border:1px solid var(--line);color:var(--sub);border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
   .srh .x:hover{color:var(--text)}
+  .srh .crumb{color:var(--sub);font-weight:600} .srh a.crumb.on{color:#60a5fa;text-decoration:none;border-bottom:1px dashed #60a5fa55} .srh a.crumb.on:hover{color:#93c5fd;border-bottom-style:solid} .srh .crs{font-style:normal;color:var(--sub);margin:0 2px}
   /* 12-15 사용자 «오른쪽 닫기 버튼 눈에 띄게 색»: 빨간 버튼 (흰색 테마는 검색창이 반전돼 있어 버튼만 다시 반전) */
   .srh .x{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700;padding:6px 16px}
   .srh .x::before{content:'✕ ';font-weight:700}
@@ -2800,15 +2801,21 @@ button,input,select,textarea{font-family:inherit}
       var pl=Object.keys(parties).sort(function(a,b){ return parties[b]-parties[a]; });
       var tot=G.reduce(function(a,g){ return a+g.st.amt; },0), ytot=G.reduce(function(a,g){ return a+g.ya; },0);
       sec.push('<div class="bm-sec">'+S[1]+' · '+pl.map(function(x){ return '<b>'+esc(x)+'</b>'; }).join(', ')+' <span class="muted">— '+G.length+'개 제품 · 올해 '+won(ytot)+'원 · 전체 '+won(tot)+'원 · 줄을 누르면 거래 이력</span></div>'+
-        '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1100px"><thead><tr><th>품번</th><th>품명</th><th>규격</th><th class="n">최근 단가</th><th class="n">최근 거래</th>'+(pl.length>1?'<th>'+S[3]+'</th>':'')+'<th class="n">올해 수량</th><th class="n">올해 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">건수</th><th></th></tr></thead><tbody>'+
+        '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1100px"><thead><tr><th>품번</th><th>품명</th><th>규격</th><th class="n">최근 단가</th><th class="d">최근 거래</th>'+(pl.length>1?'<th>'+S[3]+'</th>':'')+'<th class="n">올해 수량</th><th class="n">올해 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">건수</th><th></th></tr></thead><tbody>'+
         G.map(function(g,i){ var inB=BOMD && bomKids(g.f.code).length ? g.f.code : (BOMD ? bomFind(g.f.code) : '');
           return '<tr class="pick" data-pv="'+S[2]+'" data-gi="'+i+'"><td class="code">'+esc(g.f.code)+'</td><td class="nm"><b>'+esc(g.f.name)+'</b></td><td>'+esc(g.f.spec)+'</td><td class="n" data-v="'+(g.st.lastP?g.st.lastP.price:'')+'"><b>'+(g.st.lastP?won(g.st.lastP.price):'—')+'</b></td><td class="d">'+ymd(g.st.last.t)+'</td>'+
             (pl.length>1?'<td>'+esc(g.st.last.party)+'</td>':'')+'<td class="n" data-v="'+g.yq+'">'+(g.yq?num(g.yq):'—')+'</td><td class="n" data-v="'+g.ya+'">'+(g.ya?won(g.ya):'—')+'</td><td class="n">'+num(g.st.qty)+'</td><td class="n">'+won(g.st.amt)+'</td><td class="n">'+g.st.n+'</td>'+
             '<td>'+(inB?'<button type="button" class="co-tab bm-go" data-bom="'+esc(inB)+'" style="padding:3px 10px;font-size:12px">BOM·원자재 →</button>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>');
     });
-    var ttl='제품/원자재 검색 · '+esc(q);
+    /* 12-15 사용자 «제목에 경로, 이전 메뉴 누르면 이동»: 제품/원자재 검색 › 제품 검색어 › 업체 */
+    var ws=String(q).split(/\s+/).filter(Boolean), pt=(BM&&BM.from)||ws.filter(function(w){ return spl.p.indexOf(norm(w))>=0; }).join(' '),
+        pn=(BM&&BM.pname)||ws.filter(function(w){ return spl.p.indexOf(norm(w))<0; }).join(' ');
+    var ttl='<span class="crumb">제품/원자재 검색</span> <i class="crs">›</i> '+(pt?'<a href="#" class="crumb on" id="bmCr" title="«'+esc(pt)+'» 검색 목록으로">'+esc(pt)+'</a> <i class="crs">›</i> ':'')+'<b>'+esc(pn)+'</b>';
     if(!sec.length){ show(head(ttl,'0건')+'<div class="snote">«'+esc(spl.c.join(' '))+'» 업체에서 «'+esc(spl.p.join(' ')||'전체')+'» 거래를 찾지 못했습니다.</div>'+bomFoot()); return; }
     show(head(ttl)+sec.join('')+'<div class="snote">업체명과 제품명을 섞어 쓰면(순서 상관없음) 그 업체의 제품 거래만 모아 보여 줍니다. «BOM·원자재 →»를 누르면 그 제품의 원자재·매출 추이 화면으로 갑니다.</div>'+bomFoot());
+    var cr=$('bmCr'); if(cr) cr.addEventListener('click', function(e){ e.preventDefault(); var Q=$('sQ'); if(Q) Q.value=pt;
+      if(BM&&BM.from&&history.state&&history.state.dbf) return history.back();
+      var cu=window.__home&&window.__home.getCur(); nav(function(){ return runBom(pt, cu); }); });
     $('srin').querySelectorAll('tr[data-pv]').forEach(function(tr){ tr.addEventListener('click', function(e){
       var b=e.target.closest('button[data-bom]');
       if(b){ var c=b.getAttribute('data-bom'); nav(function(){ bomProd(c, true); }); return; }
@@ -2828,7 +2835,7 @@ button,input,select,textarea{font-family:inherit}
     var L=Object.keys(m).map(function(k){ return m[k]; }).sort(function(a,b){ return b.ya-a.ya || b.a-a.a; });
     CUSTP={L:L, p:pTerms};
     return '<div class="bm-sec" style="margin-top:4px">🏢 '+(title||'매출한 업체')+' <b>'+L.length+'</b>곳 <span class="muted">— 업체를 누르면 그 업체의 이 제품 거래</span></div>'+
-      '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:900px"><thead><tr><th>업체</th><th class="n">제품 수</th><th class="n">올해 수량</th><th class="n">올해 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">최근 단가</th><th class="n">최근 거래</th><th class="n">건수</th></tr></thead><tbody>'+
+      '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:900px"><thead><tr><th>업체</th><th class="n">제품 수</th><th class="n">올해 수량</th><th class="n">올해 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">최근 단가</th><th class="d">최근 거래</th><th class="n">건수</th></tr></thead><tbody>'+
       L.map(function(x,i){ return '<tr class="pick" data-cp="'+i+'"><td class="nm"><b>'+esc(x.p)+'</b></td><td class="n">'+Object.keys(x.codes).length+'</td><td class="n" data-v="'+x.yq+'">'+(x.yq?num(x.yq):'—')+'</td><td class="n" data-v="'+x.ya+'">'+(x.ya?won(x.ya):'—')+'</td><td class="n">'+num(x.q)+'</td><td class="n">'+won(x.a)+'</td><td class="n" data-v="'+(x.lp||'')+'">'+(x.lp?won(x.lp):'—')+'</td><td class="d">'+ymd(x.t)+'</td><td class="n">'+x.n+'</td></tr>'; }).join('')+
       '</tbody></table></div>';
   }
@@ -2836,7 +2843,7 @@ button,input,select,textarea{font-family:inherit}
   function custBind(){
     $('srin').querySelectorAll('tr[data-cp]').forEach(function(tr){ tr.addEventListener('click', function(){
       var x=CUSTP.L[+tr.getAttribute('data-cp')], spl={c:[norm(x.p)], p:CUSTP.p.slice()}, q=x.p+' '+(CUSTP.label||'');
-      nav(function(){ BM={q:q, prods:[], raws:[], party:spl}; bomParty(q, spl); });
+      nav(function(){ BM={q:q, prods:[], raws:[], party:spl, from:(CUSTP.label||''), pname:x.p}; bomParty(q, spl); });
     }); });
   }
   function bomFind(code){ var k=bomNk(code), B=BOMD.bom; for(var c in B){ if(bomNk(c)===k) return c; } return ''; }
