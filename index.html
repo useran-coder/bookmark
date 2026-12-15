@@ -2531,6 +2531,7 @@ button,input,select,textarea{font-family:inherit}
     if(tb){ var tc=tb.cloneNode(true); tc.removeAttribute('style'); tc.querySelectorAll('[style]').forEach(function(x){ if(!/^(B|SPAN)$/.test(x.tagName)) x.removeAttribute('style'); }); tc.querySelectorAll('colgroup').forEach(function(x){ x.remove(); });
       tc.querySelectorAll('[data-rm1183]').forEach(function(x){ ['data-rm1183','data-ry1183','data-rc1183'].forEach(function(a){ x.removeAttribute(a); }); });
       tc.className='ax-tbl';
+      tc.querySelectorAll('thead th').forEach(function(th){ if(/^원매출월\s*잔여미수/.test(th.textContent.trim())&&!th.querySelector('br')) th.innerHTML=th.innerHTML.replace(/원매출월\s*잔여미수/,'원매출월<br>잔여미수'); });   /* 12-15 사용자: 두 줄로 */
       o+='<div class="ax-card ax-mon"><div class="ax-h"><b>'+esc(arTxt(mt&&mt.firstChild&&mt.firstChild.nodeType===3?{innerText:mt.firstChild.textContent}:null)||'월별 매출·수금')+'</b><span><i class="cash"></i>현금 <i class="bill"></i>어음</span></div><div class="ax-tw">'+tc.outerHTML+'</div></div>'; }
     if(ag){ var sm=ag.querySelector('.ar-ag-summ-v1211'), rows=[].slice.call(ag.querySelectorAll('.ar-aging-row'));
       o+='<div class="ax-card ax-ag"><div class="ax-h"><b>⏳ 미수 기간</b></div>'+(sm?'<div class="ax-agsum">'+sm.innerHTML+'</div>':'')+
