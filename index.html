@@ -534,6 +534,7 @@ html.thL #list #odRow .od-fl i.no{color:#c2410c}
   .ax-plan .ax-ph{font-weight:700} .ax-plan i{font-style:normal;color:var(--sub);font-size:12px;margin-right:6px}
   .ax-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
   .ax-tw{overflow-x:auto}
+  .cpHd{overflow:hidden;line-height:30px} .cpQw{float:right;display:inline-flex;align-items:center;gap:8px} .cpQ{width:220px;height:30px;border:1px solid var(--line);border-radius:8px;background:#0b0c0e;color:var(--text);padding:0 10px;font:inherit;font-size:13px;font-weight:400} .cpQ:focus{outline:0;border-color:#60a5fa} .cpN{font-style:normal;font-size:12px;color:var(--sub);font-weight:400;min-width:60px}
   /* 12-17 포장 계산 팝업(흰 카드, 매출분석 단가표 포장 계산과 같은 모양) */
   td.pkc{cursor:pointer} td.pkc b{border-bottom:1px dashed #60a5fa;color:#93c5fd} td.pkc:hover b{color:#bfdbfe;border-bottom-style:solid}
   #hPkCalc{position:fixed;z-index:100050;width:340px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.35);font-size:12.5px;color:#0f172a;filter:none!important}
@@ -2858,12 +2859,17 @@ button,input,select,textarea{font-family:inherit}
       x.q+=r.qty||0; x.a+=r.supply||0; x.n++; if(r.y===y){ x.yq+=r.qty||0; x.ya+=r.supply||0; } if(r.t>x.t){ x.t=r.t; x.lp=r.ok?r.price:x.lp; } x.codes[r.code]=1; });
     var L=Object.keys(m).map(function(k){ return m[k]; }).sort(function(a,b){ return b.ya-a.ya || b.a-a.a; });
     CUSTP={L:L, p:pTerms};
-    return '<div class="bm-sec" style="margin-top:4px">🏢 '+(title||'매출한 업체')+' <b>'+L.length+'</b>곳 <span class="muted">— 업체를 누르면 그 업체의 이 제품 거래</span></div>'+
+    return '<div class="bm-sec cpHd" style="margin-top:4px">🏢 '+(title||'매출한 업체')+' <b>'+L.length+'</b>곳 <span class="muted">— 업체를 누르면 그 업체의 이 제품 거래</span>'+(L.length>8?'<span class="cpQw"><input type="search" class="cpQ" placeholder="업체 검색 (이름 일부)" aria-label="업체 검색"><em class="cpN"></em></span>':'')+'</div>'+
       '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:900px"><thead><tr><th>업체</th><th class="n">제품 수</th><th class="n">올해 수량</th><th class="n">올해 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">최근 단가</th><th class="d">최근 거래</th><th class="n">건수</th></tr></thead><tbody>'+
-      L.map(function(x,i){ return '<tr class="pick" data-cp="'+i+'"><td class="nm"><b>'+esc(x.p)+'</b></td><td class="n">'+Object.keys(x.codes).length+'</td><td class="n" data-v="'+x.yq+'">'+(x.yq?num(x.yq):'—')+'</td><td class="n" data-v="'+x.ya+'">'+(x.ya?won(x.ya):'—')+'</td><td class="n">'+num(x.q)+'</td><td class="n">'+won(x.a)+'</td><td class="n" data-v="'+(x.lp||'')+'">'+(x.lp?won(x.lp):'—')+'</td><td class="d">'+ymd(x.t)+'</td><td class="n">'+x.n+'</td></tr>'; }).join('')+
+      L.map(function(x,i){ return '<tr class="pick" data-cp="'+i+'" data-cpn="'+esc(pnorm(x.p))+'"><td class="nm"><b>'+esc(x.p)+'</b></td><td class="n">'+Object.keys(x.codes).length+'</td><td class="n" data-v="'+x.yq+'">'+(x.yq?num(x.yq):'—')+'</td><td class="n" data-v="'+x.ya+'">'+(x.ya?won(x.ya):'—')+'</td><td class="n">'+num(x.q)+'</td><td class="n">'+won(x.a)+'</td><td class="n" data-v="'+(x.lp||'')+'">'+(x.lp?won(x.lp):'—')+'</td><td class="d">'+ymd(x.t)+'</td><td class="n">'+x.n+'</td></tr>'; }).join('')+
       '</tbody></table></div>';
   }
   var CUSTP=null;
+  /* 12-17 사용자 «매출한 업체 많을 때 검색»: 제목 줄 검색칸 → 업체 이름((주)·주식회사 무시) 포함 줄만, 여러 낱말 AND */
+  document.addEventListener('input', function(e){ var q=e.target.closest&&e.target.closest('input.cpQ'); if(!q) return;
+    var hd=q.closest('.cpHd'), box=hd&&hd.nextElementSibling; if(!box) return; var ts=String(q.value).trim().split(/\s+/).filter(Boolean).map(pnorm), n=0, all=0;
+    box.querySelectorAll('tr[data-cp]').forEach(function(tr){ all++; var k=tr.getAttribute('data-cpn')||'', ok=ts.every(function(t){ return k.indexOf(t)>=0; }); tr.style.display=ok?'':'none'; if(ok) n++; });
+    var c=hd.querySelector('.cpN'); if(c) c.textContent=ts.length?(n+'곳 / '+all+'곳'):''; });
   function custBind(){
     $('srin').querySelectorAll('tr[data-cp]').forEach(function(tr){ tr.addEventListener('click', function(){
       var x=CUSTP.L[+tr.getAttribute('data-cp')], spl={c:[norm(x.p)], p:CUSTP.p.slice()}, q=x.p+' '+(CUSTP.label||'');
