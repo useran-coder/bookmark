@@ -549,6 +549,7 @@ html.thL #list #odRow .od-fl i.no{color:#c2410c}
   #hPkCalc input:focus{outline:0;border-color:#1e3a8a;box-shadow:0 0 0 2px #dbe3f4}
   #hPkCalc .uv{display:inline-block;min-width:56px;padding:5px 10px;border:1px solid #cbd5e1;border-radius:7px;font-weight:700}
   #hPkCalc .pr{display:inline-block;padding:5px 10px;border:1px solid #cbd5e1;border-radius:7px;font-weight:700;color:#1e3a8a}
+  #hPkCalc .pr[data-cp]{cursor:pointer} #hPkCalc .pr[data-cp]:hover{background:#eef2ff;border-color:#1e3a8a} #hPkCalc .pr.ok{background:#dcfce7;border-color:#16a34a}
   #hPkCalc .pr i{color:#94a3b8;font-weight:400} #hPkCalc .pn{font-size:11px;color:#94a3b8}
   #hPkCalc .sec{margin-top:10px;padding-top:8px;border-top:1px dashed #e2e8f0}
   #hPkCalc .sec h5{margin:0 0 4px;font-size:12.5px;color:#1e3a8a}
@@ -3008,7 +3009,7 @@ button,input,select,textarea{font-family:inherit}
         +(d.pkn?'<div class="nm">'+esc(d.pkn)+'</div>':'')
         +'<div class="rw"><label>포장수량</label><input class="q" inputmode="numeric" value="'+esc(d.pkq||'')+'"><span>개 / 1포장</span></div>'
         +'<div class="rw"><label>단위</label><span class="uv">'+esc(d.pku||'EA')+'</span></div>'
-        +'<div class="rw"><label>제품단가</label><span class="pr">'+(pr?F(pr)+'원':'<i>단가 없음</i>')+'</span><span class="pn">최근 거래</span></div>'
+        +'<div class="rw"><label>제품단가</label><span class="pr"'+(pr?' data-cp="'+pr+'" title="누르면 복사"':'')+'>'+(pr?F(pr)+'원':'<i>단가 없음</i>')+'</span><span class="pn">최근 거래</span></div>'
         +'<div class="sec"><h5>① 박스(포장) 수 → 수량</h5><div class="rw"><label>박스</label><input class="bx" inputmode="numeric" placeholder="0"><span>박스</span></div><div class="res r1"></div></div>'
         +'<div class="sec"><h5>② 수량 → 박스 + 나머지</h5><div class="rw"><label>수량</label><input class="ea" inputmode="numeric" placeholder="0"><span>'+esc(d.pku||'EA')+'</span></div><div class="res r2"></div></div>'
         +'<div class="ft"><span class="nt">계산만 · 저장 안 함</span><button type="button" data-x="1">닫기</button></div></div>';
@@ -3020,7 +3021,11 @@ button,input,select,textarea{font-family:inherit}
         if(!q||!ea){ $q('.r2').innerHTML=''; return; } var b=Math.floor(ea/q), rm=Math.round((ea-b*q)*1000)/1000;
         $q('.r2').innerHTML='<b>'+F(b)+'박스</b>'+(rm?' + <b>'+F(rm)+' '+esc(u)+'</b> 별도':' (딱 맞음)')+amt(ea); }
       W.addEventListener('input',calc); calc();
-      W.addEventListener('click',function(e){ if(e.target.closest('[data-x]')) close(); });
+      W.addEventListener('click',function(e){ if(e.target.closest('[data-x]')) return close();
+        var c=e.target.closest('.pr[data-cp]'); if(!c) return; var v=c.getAttribute('data-cp'), pn=W.querySelector('.pn');
+        var ok=function(){ c.classList.add('ok'); if(pn){ pn.textContent='복사됨 ✓'; pn.style.color='#16a34a'; } setTimeout(function(){ if(!W) return; c.classList.remove('ok'); if(pn){ pn.textContent='최근 거래'; pn.style.color=''; } },1300); };
+        var fb=function(){ var ta=document.createElement('textarea'); ta.value=v; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_e){} ta.remove(); ok(); };
+        try{ navigator.clipboard.writeText(v).then(ok,fb); }catch(_e){ fb(); } });
       W.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') close(); });
       setTimeout(function(){ var b=$q('.bx'); if(b) b.focus(); },30);
     }
