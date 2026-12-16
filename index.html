@@ -2815,6 +2815,7 @@ button,input,select,textarea{font-family:inherit}
 
   // 업체 + 제품 : 그 업체의 매출(매입처면 매입) 제품별 요약, 줄을 누르면 거래 이력
   function bomParty(q, spl){
+    if(!PKU){ pkLoad().then(function(){ if($('srin') && $('srin').querySelector('tr[data-pv]')) bomParty(q,spl); }); }
     var y=new Date().getFullYear(), sec=[], PV={};
     [['sales','📈 매출','sp','업체'],['purch','📦 매입','pp','매입처']].forEach(function(S){
       var R=DATA[S[0]]||[], rows=R.filter(function(r){ return r.party && hitAll(r.ck,spl.c) && (!spl.p.length || hitAll(r.pk,spl.p)); });
@@ -2828,9 +2829,9 @@ button,input,select,textarea{font-family:inherit}
       var pl=Object.keys(parties).sort(function(a,b){ return parties[b]-parties[a]; });
       var tot=G.reduce(function(a,g){ return a+g.st.amt; },0), ytot=G.reduce(function(a,g){ return a+g.ya; },0);
       sec.push('<div class="bm-sec">'+S[1]+' · '+pl.map(function(x){ return '<b>'+esc(x)+'</b>'; }).join(', ')+' <span class="muted">— '+G.length+'개 제품 · 올해 '+won(ytot)+'원 · 전체 '+won(tot)+'원 · 줄을 누르면 거래 이력</span></div>'+
-        '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1100px"><thead><tr><th>품번</th><th>품명</th><th>규격</th><th class="n">최근 단가</th><th class="d">최근 거래</th>'+(pl.length>1?'<th>'+S[3]+'</th>':'')+'<th class="n">올해 수량</th><th class="n">올해 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">건수</th><th></th></tr></thead><tbody>'+
+        '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1100px"><thead><tr><th>품번</th><th>품명</th><th>규격</th><th class="n">최근 단가</th><th class="d">최근 거래</th><th class="n">포장단위</th>'+(pl.length>1?'<th>'+S[3]+'</th>':'')+'<th class="n">올해 수량</th><th class="n">올해 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">건수</th><th></th></tr></thead><tbody>'+
         G.map(function(g,i){ var inB=BOMD && bomKids(g.f.code).length ? g.f.code : (BOMD ? bomFind(g.f.code) : '');
-          return '<tr class="pick" data-pv="'+S[2]+'" data-gi="'+i+'"><td class="code">'+esc(g.f.code)+'</td><td class="nm"><b>'+esc(g.f.name)+'</b></td><td>'+esc(g.f.spec)+'</td><td class="n" data-v="'+(g.st.lastP?g.st.lastP.price:'')+'"><b>'+(g.st.lastP?won(g.st.lastP.price):'—')+'</b></td><td class="d">'+ymd(g.st.last.t)+'</td>'+
+          return '<tr class="pick" data-pv="'+S[2]+'" data-gi="'+i+'"><td class="code">'+esc(g.f.code)+'</td><td class="nm"><b>'+esc(g.f.name)+'</b></td><td>'+esc(g.f.spec)+'</td><td class="n" data-v="'+(g.st.lastP?g.st.lastP.price:'')+'"><b>'+(g.st.lastP?won(g.st.lastP.price):'—')+'</b></td><td class="d">'+ymd(g.st.last.t)+'</td>'+pkCell([g.f.code],g.rows,g.f.name+(g.f.spec?' '+g.f.spec:''))+
             (pl.length>1?'<td>'+esc(g.st.last.party)+'</td>':'')+'<td class="n" data-v="'+g.yq+'">'+(g.yq?num(g.yq):'—')+'</td><td class="n" data-v="'+g.ya+'">'+(g.ya?won(g.ya):'—')+'</td><td class="n">'+num(g.st.qty)+'</td><td class="n">'+won(g.st.amt)+'</td><td class="n">'+g.st.n+'</td>'+
             '<td>'+(inB?'<button type="button" class="co-tab bm-go" data-bom="'+esc(inB)+'" style="padding:3px 10px;font-size:12px">BOM·원자재 →</button>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>');
     });
