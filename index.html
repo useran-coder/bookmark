@@ -5104,5 +5104,85 @@ body.dpOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!
   set(R.classList.contains('thL'));
 })();
 </script>
+<style id="home-pg2-css">
+/* 12-20 사용자: 오른쪽 화살표·왼쪽으로 끌기 → 오른쪽 페이지(내 바로가기), 슬라이드 */
+html,body{overflow-x:hidden}
+body>header,#stl,#list,#fdn,body>footer{transition:transform .45s cubic-bezier(.22,.8,.24,1),opacity .45s}
+html.pg2 body>header,html.pg2 #stl,html.pg2 #list,html.pg2 #fdn,html.pg2 body>footer{transform:translateX(-100vw);opacity:.2}
+#pg2{position:fixed;left:0;right:0;top:var(--pg2Top,98px);bottom:0;overflow:auto;transform:translateX(100vw);transition:transform .45s cubic-bezier(.22,.8,.24,1);z-index:5;background:var(--bg);padding:34px 16px 60px}
+html.pg2 #pg2{transform:none}
+#pg2 .in{max-width:1140px;margin:0 auto}
+#pg2 h2{font-size:22px;margin:0 0 4px;color:var(--text)} #pg2 .sub{color:var(--sub);font-size:13px;margin-bottom:18px}
+#pg2 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){#pg2 .g{grid-template-columns:repeat(2,minmax(0,1fr))}} @media(max-width:600px){#pg2 .g{grid-template-columns:1fr}}
+#pg2 .bk{position:relative;display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);text-decoration:none;min-height:64px}
+#pg2 .bk:hover{border-color:#3b82f6}
+#pg2 .bk .ic{font-size:22px;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:rgba(59,130,246,.15);flex:none;font-weight:800;color:#60a5fa}
+#pg2 .bk b{display:block;font-size:15px} #pg2 .bk small{display:block;color:var(--sub);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+#pg2 .bk .ed{position:absolute;top:6px;right:6px;display:none;gap:4px} #pg2 .bk:hover .ed{display:flex}
+#pg2 .bk .ed button{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:6px;font-size:12px;padding:2px 7px;cursor:pointer} #pg2 .bk .ed button.x:hover{background:#dc2626;color:#fff;border-color:#dc2626}
+#pg2 .add{border-style:dashed;justify-content:center;color:var(--sub);cursor:pointer;font-size:14px;background:transparent}
+#pg2 form{display:grid;grid-template-columns:90px 1fr 2fr auto auto;gap:8px;margin:0 0 16px;padding:14px;border:1px solid #3b82f6;border-radius:12px;background:var(--card)}
+@media(max-width:700px){#pg2 form{grid-template-columns:1fr}}
+#pg2 form input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px}
+#pg2 form button{border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;background:#2563eb;color:#fff} #pg2 form button.c{background:var(--line);color:var(--text)}
+#pg2 .emp{color:var(--sub);font-size:13px;padding:6px 0 14px}
+.pgArr{position:fixed;top:50%;z-index:20;width:44px;height:64px;margin-top:-32px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;font-size:28px;line-height:1;cursor:pointer;opacity:.75;transition:opacity .2s,transform .2s;display:grid;place-items:center}
+.pgArr:hover{opacity:1;border-color:#3b82f6;color:#60a5fa}
+#pgR{right:14px} #pgL{left:14px;display:none} html.pg2 #pgR{display:none} html.pg2 #pgL{display:grid}
+.pgDots{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:20}
+.pgDots i{width:8px;height:8px;border-radius:50%;background:var(--line);cursor:pointer} .pgDots i.on{background:#3b82f6;width:22px;border-radius:5px}
+html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html.pgDrag body>footer,html.pgDrag #pg2{transition:none}
+@media print{#pg2,.pgArr,.pgDots{display:none}}
+</style>
+<div id="pg2" aria-label="내 바로가기"><div class="in"><h2>🔖 내 바로가기</h2><div class="sub">자주 쓰는 사이트를 버튼으로 · 마우스 올리면 수정/삭제 · 이 PC 브라우저에 저장</div><div id="pg2F"></div><div class="g" id="pg2G"></div></div></div>
+<button type="button" class="pgArr" id="pgR" title="오른쪽 페이지(내 바로가기)">›</button>
+<button type="button" class="pgArr" id="pgL" title="첫 페이지">‹</button>
+<div class="pgDots"><i data-p="0" class="on" title="업무분석도구"></i><i data-p="1" title="내 바로가기"></i></div>
+<script id="home-pg2-js">
+(function(){
+  var K='dbf_home_p2_v1', H=document.documentElement, P=document.getElementById('pg2'), G=document.getElementById('pg2G'), F=document.getElementById('pg2F');
+  function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function load(){ try{ return JSON.parse(localStorage.getItem(K)||'[]')||[]; }catch(e){ return []; } }
+  function save(L){ try{ localStorage.setItem(K,JSON.stringify(L)); }catch(e){ alert('저장 실패 — 브라우저 저장공간 확인'); } }
+  function fixU(u){ u=String(u||'').trim(); if(u&&!/^[a-z]+:\/\//i.test(u)) u='https://'+u; return u; }
+  function draw(){ var L=load();
+    G.innerHTML=L.map(function(b,i){ var ic=b.ic||String(b.n||'?').trim().charAt(0); return '<a class="bk" href="'+esc(b.u)+'" target="_blank" rel="noopener"><span class="ic">'+esc(ic)+'</span><span><b>'+esc(b.n)+'</b><small>'+esc(String(b.u).replace(/^https?:\/\//,''))+'</small></span><span class="ed"><button type="button" data-e="'+i+'" title="수정">✎</button><button type="button" class="x" data-d="'+i+'" title="삭제">✕</button></span></a>'; }).join('')
+      +'<div class="bk add" id="pg2Add">＋ 바로가기 추가</div>';
+    if(!L.length) G.insertAdjacentHTML('beforebegin',''); }
+  function form(i){ var L=load(), b=i>=0?L[i]:{n:'',u:'',ic:''};
+    F.innerHTML='<form><input name="ic" maxlength="2" placeholder="아이콘(이모지)" value="'+esc(b.ic||'')+'"><input name="n" placeholder="이름 (예: 국토교통부)" required value="'+esc(b.n)+'"><input name="u" placeholder="주소 (예: www.molit.go.kr)" required value="'+esc(b.u)+'"><button type="submit">'+(i>=0?'수정':'추가')+'</button><button type="button" class="c">취소</button></form>';
+    var f=F.querySelector('form'); f.n.focus();
+    f.querySelector('.c').onclick=function(){ F.innerHTML=''; };
+    f.onsubmit=function(e){ e.preventDefault(); var o={n:f.n.value.trim(), u:fixU(f.u.value), ic:f.ic.value.trim()}; if(!o.n||!o.u) return; var L=load(); if(i>=0) L[i]=o; else L.push(o); save(L); F.innerHTML=''; draw(); }; }
+  G.addEventListener('click',function(e){ var t=e.target;
+    if(t.closest('#pg2Add')){ form(-1); return; }
+    var ed=t.closest('[data-e]'), dl=t.closest('[data-d]');
+    if(ed){ e.preventDefault(); form(+ed.dataset.e); return; }
+    if(dl){ e.preventDefault(); var L=load(), i=+dl.dataset.d; if(confirm('«'+L[i].n+'» 바로가기 삭제?')){ L.splice(i,1); save(L); draw(); } } });
+  function top(){ var tb=document.getElementById('topbar'); if(tb) H.style.setProperty('--pg2Top',Math.round(tb.getBoundingClientRect().bottom)+'px'); }
+  function go(p){ top(); H.classList.toggle('pg2',p===1); document.querySelectorAll('.pgDots i').forEach(function(d){ d.classList.toggle('on',+d.dataset.p===p); }); if(p===1) window.scrollTo({top:0,behavior:'smooth'}); }
+  window.__homePage=go;
+  document.getElementById('pgR').onclick=function(){ go(1); }; document.getElementById('pgL').onclick=function(){ go(0); };
+  document.querySelectorAll('.pgDots i').forEach(function(d){ d.onclick=function(){ go(+d.dataset.p); }; });
+  addEventListener('resize',top); top(); draw();
+  function busy(){ return !!document.querySelector('#sr.on,#hp.on,#drawer.on,.modal.on,#fdm.on,.mkv.on,#pb.on,#dpCal.on,#hPkCalc,.drawer.on'); }
+  addEventListener('keydown',function(e){ var a=document.activeElement; if(busy()||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||a&&a.isContentEditable) return; if(e.key==='ArrowRight'&&!e.altKey) go(1); if(e.key==='ArrowLeft'&&!e.altKey) go(0); });
+  /* 끌기(마우스·터치): 왼쪽으로 → 오른쪽 페이지, 오른쪽으로 → 첫 페이지 */
+  var sx=0, sy=0, on=false, mv=false, dx=0, blockClick=false, els=null;
+  function L1(){ return [].slice.call(document.querySelectorAll('body>header,#stl,#list,#fdn,body>footer')); }
+  addEventListener('pointerdown',function(e){ if(e.button!==0||busy()) return; var t=e.target; if(t.closest&&t.closest('input,textarea,select,[contenteditable],.topbar,#pg2 form,.pgArr,svg,canvas,.stt,iframe')) return; sx=e.clientX; sy=e.clientY; on=true; mv=false; dx=0; },true);
+  addEventListener('pointermove',function(e){ if(!on) return; dx=e.clientX-sx; var dy=e.clientY-sy;
+    if(!mv){ if(Math.abs(dx)<12) return; if(Math.abs(dy)>Math.abs(dx)){ on=false; return; } mv=true; H.classList.add('pgDrag'); els=L1(); try{ window.getSelection().removeAllRanges(); }catch(_e){} }
+    var p2=H.classList.contains('pg2'), w=innerWidth, x=p2?Math.max(0,Math.min(w,dx)):Math.min(0,Math.max(-w,dx));
+    els.forEach(function(el){ el.style.transform='translateX('+((p2?-w:0)+x)+'px)'; }); P.style.transform='translateX('+((p2?0:w)+x)+'px)'; },true);
+  function end(){ if(!on) return; on=false; if(!mv) return; H.classList.remove('pgDrag'); (els||[]).forEach(function(el){ el.style.transform=''; }); P.style.transform='';
+    var p2=H.classList.contains('pg2'), th=Math.min(140,innerWidth*.18); blockClick=true; setTimeout(function(){ blockClick=false; },60);
+    if(!p2&&dx<-th) go(1); else if(p2&&dx>th) go(0); else go(p2?1:0); }
+  addEventListener('pointerup',end,true); addEventListener('pointercancel',end,true);
+  addEventListener('click',function(e){ if(blockClick){ e.preventDefault(); e.stopPropagation(); blockClick=false; } },true);
+  addEventListener('dragstart',function(e){ if(on) e.preventDefault(); },true);
+})();
+</script>
 </body>
 </html>
