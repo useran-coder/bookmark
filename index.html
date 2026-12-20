@@ -5250,6 +5250,49 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
 <button type="button" class="pgArr" id="pgR" title="오른쪽 페이지">›</button>
 <button type="button" class="pgArr" id="pgL" title="왼쪽 페이지">‹</button>
 <div class="pgDots"><i data-p="-1" title="업무 달력"></i><i data-p="0" class="on" title="업무분석도구"></i><i data-p="1" title="내 바로가기"></i></div>
+<script id="home-ls-guard-js">
+/* 12-20: localStorage 용량 지킴이 — 상한(약 5MB) 도달 시 alert 반복으로 페이지가 멈추던 문제 대응.
+   1) 파생 키(log/shadow/mirror/fallback)만 골라 자동 정리  2) 실패 알림은 alert 대신 화면 배너 1회 */
+(function(){
+  if(window.dbfLS) return;
+  var PURGE=/(shadow|mirror|renderlog|edit_log|editlog|_log_v|logv\d|resetclock|_fallback_)/i;
+  var WARNED=false;
+  function kb(x){ return Math.round((x||0)/1024); }
+  function used(){ var t=0; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); t+=(k||'').length+((localStorage.getItem(k)||'').length); } }catch(e){} return t; }
+  function sweep(need){
+    var list=[];
+    try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&PURGE.test(k)) list.push({k:k,n:(localStorage.getItem(k)||'').length}); } }catch(e){ return 0; }
+    list.sort(function(a,b){ return b.n-a.n; });
+    var freed=0;
+    for(var j=0;j<list.length;j++){
+      try{ localStorage.removeItem(list[j].k); freed+=list[j].n; }catch(e){}
+      if(need&&freed>=need) break;
+    }
+    if(freed) try{ console.log('[dbfLS] 파생 키 정리 '+kb(freed)+'KB, 현재 '+kb(used())+'KB'); }catch(e){}
+    return freed;
+  }
+  function banner(msg){
+    if(WARNED) return; WARNED=true;
+    try{
+      var d=document.createElement('div');
+      d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:10px 14px;border-radius:10px;background:#7f1d1d;color:#fff;font:13px/1.5 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer';
+      d.textContent=msg+' (눌러서 닫기)';
+      d.onclick=function(){ try{ d.remove(); }catch(e){} };
+      (document.body||document.documentElement).appendChild(d);
+      setTimeout(function(){ try{ d.remove(); }catch(e){} },15000);
+    }catch(e){ try{ console.warn(msg); }catch(_){} }
+  }
+  function set(k,v){
+    try{ localStorage.setItem(k,v); return true; }catch(e){}
+    var freed=sweep((v||'').length*2);
+    if(freed){ try{ localStorage.setItem(k,v); return true; }catch(e2){} }
+    banner('저장공간이 가득 차 «'+k+'» 저장을 못했습니다 — 브라우저 저장공간 확인');
+    return false;
+  }
+  window.dbfLS={set:set, sweep:sweep, usedKB:function(){ return kb(used()); }, banner:banner};
+  try{ if(used()>4*1024*1024) sweep(0); }catch(e){}
+})();
+</script>
 <script id="home-pg2-js">
 /* 12-20 사용자: 세 페이지 = 왼쪽 «업무 달력» | 가운데 홈 | 오른쪽 «내 바로가기»(아이디별 서버 동기화). 화살표·끌기·방향키, 슬라이드 */
 (function(){
@@ -5265,7 +5308,10 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
   function rec(){ var u=uidOf(), S=store(), r=S[u||'_'];
     if(!r){ var old=null; try{ old=JSON.parse(localStorage.getItem(K1)||'null'); }catch(e){} r={t:0,list:Array.isArray(old)?old:[]}; if(u&&old&&old.length){ r.t=1; } }
     return r; }
-  function put(r){ var S=store(); S[uidOf()||'_']=r; try{ localStorage.setItem(K2,JSON.stringify(S)); }catch(e){ alert('저장 실패 — 브라우저 저장공간 확인'); } }
+  function put(r){ var S=store(); S[uidOf()||'_']=r;
+    /* 12-20: 저장 실패 시 alert 반복(5초 주기 pull/push)으로 페이지가 멈추던 문제 → 자동 정리 후 배너 1회 */
+    if(window.dbfLS){ window.dbfLS.set(K2,JSON.stringify(S)); }
+    else { try{ localStorage.setItem(K2,JSON.stringify(S)); }catch(e){ try{ console.warn('저장 실패 — 브라우저 저장공간 확인'); }catch(_){} } } }
   function load(){ return rec().list||[]; }
   function save(L){ var r={t:Date.now(),list:L}; put(r); PEND=true; push(); }
   function push(){ if(!PEND) return; var u=uidOf(), w=frame(); if(!u||!w){ sub(); return; }
