@@ -5802,7 +5802,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var top=G.slice().sort(function(a,b){ return b.ot.length-a.ot.length; })[0];
     var kt=KINDS.filter(function(k){ return T.k[k]; }).sort(function(a,b){ return T.k[b]-T.k[a]; });
     var attS=Object.keys(T.att).map(function(a){ return a+' '+T.att[a]+'명'; }).join(', ');
-    h+='<div class="omt">자료: HUB 잔/특근 · '+(day.src==='json'?'자동 입력':'붙여넣기')+' '+hm(day.t)+' · 정원 '+(S.noOC?'조직도를 못 읽어 '+typ(CUR)+' 인원 기준':esc(OCSRC)+' 생산 부문 현원 '+T.hc+'명')+(T.est?' · 작업종류·식사는 작업 내역·시간으로 추정':'')+'</div>';
+    h+='<div class="omt">자료: HUB 잔/특근 · '+(day.src==='auto'?'HUB 자동 반영':day.src==='json'?'자동 입력':'붙여넣기')+' '+hm(day.t)+' · 정원 '+(S.noOC?'조직도를 못 읽어 '+typ(CUR)+' 인원 기준':esc(OCSRC)+' 생산 부문 현원 '+T.hc+'명')+(T.est?' · 작업종류·식사는 작업 내역·시간으로 추정':'')+'</div>';
     h+='<div class="osum">'+md(CUR)+' '+typ(CUR)+' <b>'+otN+'명</b>(정원 '+T.hc+'명 중 '+rate+'%), 총 <b>'+hstr(T.h)+'</b>(1인 평균 '+hstr(avg)+').'+
       (top&&top.ot.length?' 인원은 <b>'+esc(top.o+' '+top.p)+' '+top.ot.length+'명</b>이 가장 많음.':'')+
       (kt.length?' 작업은 '+kt.map(function(k){ return k+' '+T.k[k]+'명'; }).join(', ')+'.':'')+
@@ -5935,15 +5935,24 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
   function close(){ var P=$('otPop'); P.classList.remove('on'); P.setAttribute('aria-hidden','true'); document.body.classList.remove('otOpen'); }
   window.otOpen=open;
   /* 자동 루틴용: window.otPut({date:'YYYY-MM-DD', rows:[{소속,파트,성명,근태,작업종류,업체명,작업내역,계획수량,시작,종료,중식,석식,비고}]}) 또는 붙여넣기 글 */
+  /* 예약 작업(사용자 PC 크롬)용: HUB 잔/특근 화면 글(document.body.innerText)을 날짜별로 넣음.
+     window.otImport([{date:'YYYY-MM-DD', text:'…'}]) → Promise [{date,n,same,server}] · 같은 내용이면 건너뜀 */
+  window.otImport=function(list){ list=Array.isArray(list)?list:[list]; var out=[];
+    list.forEach(function(x){ var d=x&&x.date, t=String(x&&x.text||''); if(!/^\d{4}-\d\d-\d\d$/.test(d||'')){ out.push({date:d,err:'날짜 없음'}); return; }
+      var p=/근무\s*시간\s*\d{1,2}:\d{2}/.test(t)?parse(t,d):{rows:[]}, rows=p.rows||[]; if(!rows.length){ out.push({date:d,n:0,skip:'인원 없음'}); return; }
+      var v=rd(), old=v.days[d], same=!!(old&&!old.del&&JSON.stringify(old.rows)===JSON.stringify(rows));
+      if(!same) save(d,rows,'auto'); out.push({date:d,n:rows.length,same:same}); });
+    return new Promise(function(res){ var k=0; (function w(){ var pend=out.some(function(o){ return o.n&&!o.same&&(PEND[o.date]||INFL[o.date]); });
+      if(pend&&k++<15){ setTimeout(w,2000); return; } out.forEach(function(o){ if(o.n) o.server=o.same||!(PEND[o.date]||INFL[o.date]); }); res(out); })(); }); };
   window.otPut=function(x){ var p=typeof x==='string'?parse(x,ymd()):{date:x&&x.date||ymd(),rows:((x&&x.rows)||[]).map(fromObj).filter(Boolean)}; if(p.rows.length) save(p.date,p.rows,typeof x==='string'?'paste':'json'); return p.rows.length; };
   window.__otParse=parse;
 
   /* ── PC 간 공유: 출고매칭 서버 숨은 기록 kind 'otday' ── */
-  var PEND={};
+  var PEND={}, INFL={};
   function cmf(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db&&state.db.upload instanceof Map'))?w:null; }catch(e){ return null; } }
   function push(d){ var w=cmf(), v=rd(), x=v.days[d]; if(!x) return; if(!w){ PEND[d]=1; return; }
     try{ var u={id:'otday_'+d, kind:'otday', name:'잔/특근 '+d, rows:0, maxS:0, hidden:true, t:x.t, data:{date:d, t:x.t, src:x.src||'', del:x.del?1:0, rows:x.rows||[]}};
-      Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ delete PEND[d]; try{ w.eval('state.db.upload').set(u.id,u); }catch(e){} }).catch(function(){ PEND[d]=1; }); }catch(e){ PEND[d]=1; } }
+      INFL[d]=1; Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ delete PEND[d]; delete INFL[d]; try{ w.eval('state.db.upload').set(u.id,u); }catch(e){} }).catch(function(){ PEND[d]=1; delete INFL[d]; }); }catch(e){ PEND[d]=1; } }
   function tick(){ var w=cmf(); if(!w) return; var v=rd(), ch=false, srv={};
     try{ w.eval('state.db.upload').forEach(function(u){ if(!u||u.kind!=='otday'||!u.data||!u.data.date) return; var d=u.data.date; srv[d]=+u.data.t||0; var l=v.days[d];
       if(!l||(+l.t||0)<(+u.data.t||0)){ v.days[d]={t:+u.data.t||Date.now(),src:u.data.src||'',del:u.data.del?1:0,rows:u.data.rows||[]}; if(!v.days[d].del) delete v.days[d].del; ch=true; } }); }catch(e){ return; }
