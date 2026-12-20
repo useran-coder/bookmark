@@ -5119,10 +5119,13 @@ html.pg2 #pg2{transform:none}
 #pg2 .bk:hover{border-color:#3b82f6}
 #pg2 .bk .ic{font-size:22px;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:rgba(59,130,246,.15);flex:none;font-weight:800;color:#60a5fa}
 #pg2 .bk b{display:block;font-size:15px} #pg2 .bk small{display:block;color:var(--sub);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
-#pg2 .bk .ed{position:absolute;top:6px;right:6px;display:none;gap:4px} #pg2 .bk:hover .ed{display:flex}
-#pg2 .bk .ed button{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:6px;font-size:12px;padding:2px 7px;cursor:pointer} #pg2 .bk .ed button.x:hover{background:#dc2626;color:#fff;border-color:#dc2626}
+#pg2 .bk .ed{position:absolute;top:50%;transform:translateY(-50%);right:10px;display:flex;gap:4px;opacity:.55} #pg2 .bk:hover .ed{opacity:1} #pg2 .bk>span:nth-child(2){min-width:0;padding-right:84px}
+#pg2 .bk .ic img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+#pg2 .icw{display:flex;align-items:center;gap:6px} #pg2 .icp{width:38px;height:38px;flex:none;border-radius:8px;background:rgba(59,130,246,.15);display:grid;place-items:center;font-size:20px;font-weight:800;color:#60a5fa;overflow:hidden} #pg2 .icp img{width:100%;height:100%;object-fit:contain}
+#pg2 form .sm{padding:7px 10px;font-size:12px;background:var(--line);color:var(--text)} #pg2 form .sm.x{background:#7f1d1d;color:#fff}
+#pg2 .bk .ed button{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:6px;font-size:12px;padding:4px 9px;cursor:pointer} #pg2 .bk .ed button.x:hover{background:#dc2626;color:#fff;border-color:#dc2626}
 #pg2 .add{border-style:dashed;justify-content:center;color:var(--sub);cursor:pointer;font-size:14px;background:transparent}
-#pg2 form{display:grid;grid-template-columns:90px 1fr 2fr auto auto;gap:8px;margin:0 0 16px;padding:14px;border:1px solid #3b82f6;border-radius:12px;background:var(--card)}
+#pg2 form{display:grid;grid-template-columns:auto 1fr 2fr auto auto;align-items:center;gap:8px;margin:0 0 16px;padding:14px;border:1px solid #3b82f6;border-radius:12px;background:var(--card)}
 @media(max-width:700px){#pg2 form{grid-template-columns:1fr}}
 #pg2 form input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px}
 #pg2 form button{border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;background:#2563eb;color:#fff} #pg2 form button.c{background:var(--line);color:var(--text)}
@@ -5135,7 +5138,7 @@ html.pg2 #pg2{transform:none}
 html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html.pgDrag body>footer,html.pgDrag #pg2{transition:none}
 @media print{#pg2,.pgArr,.pgDots{display:none}}
 </style>
-<div id="pg2" aria-label="내 바로가기"><div class="in"><h2>🔖 내 바로가기</h2><div class="sub">자주 쓰는 사이트를 버튼으로 · 마우스 올리면 수정/삭제 · 이 PC 브라우저에 저장</div><div id="pg2F"></div><div class="g" id="pg2G"></div></div></div>
+<div id="pg2" aria-label="내 바로가기"><div class="in"><h2>🔖 내 바로가기</h2><div class="sub">자주 쓰는 사이트를 버튼으로 · 오른쪽 ✎ 수정 · ✕ 삭제 · 이 PC 브라우저에 저장</div><div id="pg2F"></div><div class="g" id="pg2G"></div></div></div>
 <button type="button" class="pgArr" id="pgR" title="오른쪽 페이지(내 바로가기)">›</button>
 <button type="button" class="pgArr" id="pgL" title="첫 페이지">‹</button>
 <div class="pgDots"><i data-p="0" class="on" title="업무분석도구"></i><i data-p="1" title="내 바로가기"></i></div>
@@ -5147,14 +5150,20 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
   function save(L){ try{ localStorage.setItem(K,JSON.stringify(L)); }catch(e){ alert('저장 실패 — 브라우저 저장공간 확인'); } }
   function fixU(u){ u=String(u||'').trim(); if(u&&!/^[a-z]+:\/\//i.test(u)) u='https://'+u; return u; }
   function draw(){ var L=load();
-    G.innerHTML=L.map(function(b,i){ var ic=b.ic||String(b.n||'?').trim().charAt(0); return '<a class="bk" href="'+esc(b.u)+'" target="_blank" rel="noopener"><span class="ic">'+esc(ic)+'</span><span><b>'+esc(b.n)+'</b><small>'+esc(String(b.u).replace(/^https?:\/\//,''))+'</small></span><span class="ed"><button type="button" data-e="'+i+'" title="수정">✎</button><button type="button" class="x" data-d="'+i+'" title="삭제">✕</button></span></a>'; }).join('')
+    G.innerHTML=L.map(function(b,i){ var ic=b.img?'<img src="'+esc(b.img)+'" alt="">':esc(b.ic||String(b.n||'?').trim().charAt(0)); return '<a class="bk" href="'+esc(b.u)+'" target="_blank" rel="noopener"><span class="ic">'+ic+'</span><span><b>'+esc(b.n)+'</b><small>'+esc(String(b.u).replace(/^https?:\/\//,''))+'</small></span><span class="ed"><button type="button" data-e="'+i+'" title="수정(이름·주소·아이콘)">✎ 수정</button><button type="button" class="x" data-d="'+i+'" title="삭제">✕</button></span></a>'; }).join('')
       +'<div class="bk add" id="pg2Add">＋ 바로가기 추가</div>';
     if(!L.length) G.insertAdjacentHTML('beforebegin',''); }
-  function form(i){ var L=load(), b=i>=0?L[i]:{n:'',u:'',ic:''};
-    F.innerHTML='<form><input name="ic" maxlength="2" placeholder="아이콘(이모지)" value="'+esc(b.ic||'')+'"><input name="n" placeholder="이름 (예: 국토교통부)" required value="'+esc(b.n)+'"><input name="u" placeholder="주소 (예: www.molit.go.kr)" required value="'+esc(b.u)+'"><button type="submit">'+(i>=0?'수정':'추가')+'</button><button type="button" class="c">취소</button></form>';
-    var f=F.querySelector('form'); f.n.focus();
-    f.querySelector('.c').onclick=function(){ F.innerHTML=''; };
-    f.onsubmit=function(e){ e.preventDefault(); var o={n:f.n.value.trim(), u:fixU(f.u.value), ic:f.ic.value.trim()}; if(!o.n||!o.u) return; var L=load(); if(i>=0) L[i]=o; else L.push(o); save(L); F.innerHTML=''; draw(); }; }
+  function form(i){ var L=load(), b=i>=0?L[i]:{n:'',u:'',ic:'',img:''}, IMG=b.img||'';
+    F.innerHTML='<form><div class="icw"><span class="icp" id="pg2Ip"></span><input name="ic" maxlength="2" placeholder="이모지" style="width:64px" value="'+esc(b.ic||'')+'"><button type="button" class="sm" id="pg2If">이미지</button><button type="button" class="sm x" id="pg2Ix" title="아이콘 지우기">지움</button><input type="file" accept="image/*" id="pg2Fi" hidden></div><input name="n" placeholder="이름 (예: 국토교통부)" required value="'+esc(b.n)+'"><input name="u" placeholder="주소 (예: www.molit.go.kr)" required value="'+esc(b.u)+'"><button type="submit">'+(i>=0?'수정 저장':'추가')+'</button><button type="button" class="c">취소</button></form>';
+    var f=F.querySelector('form'), ip=f.querySelector('#pg2Ip'), fi=f.querySelector('#pg2Fi');
+    function pv(){ ip.innerHTML=IMG?'<img src="'+esc(IMG)+'" alt="">':esc(f.ic.value.trim()||String(f.n.value||'?').trim().charAt(0)||'?'); } pv();
+    f.ic.oninput=function(){ if(f.ic.value.trim()) IMG=''; pv(); }; f.n.oninput=pv;
+    f.querySelector('#pg2If').onclick=function(){ fi.click(); };
+    f.querySelector('#pg2Ix').onclick=function(){ IMG=''; f.ic.value=''; pv(); };
+    fi.onchange=function(){ var fl=fi.files&&fi.files[0]; if(!fl) return; var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var c=document.createElement('canvas'), z=64, k=Math.min(z/im.width,z/im.height,1); c.width=Math.max(1,Math.round(im.width*k)); c.height=Math.max(1,Math.round(im.height*k)); c.getContext('2d').drawImage(im,0,0,c.width,c.height); IMG=c.toDataURL('image/png'); f.ic.value=''; pv(); }; im.src=rd.result; }; rd.readAsDataURL(fl); };
+    f.n.focus(); f.querySelector('.c').onclick=function(){ F.innerHTML=''; };
+    f.onsubmit=function(e){ e.preventDefault(); var o={n:f.n.value.trim(), u:fixU(f.u.value), ic:f.ic.value.trim(), img:IMG}; if(!o.n||!o.u) return; var L=load(); if(i>=0) L[i]=o; else L.push(o); save(L); F.innerHTML=''; draw(); };
+    F.scrollIntoView({block:'nearest'}); }
   G.addEventListener('click',function(e){ var t=e.target;
     if(t.closest('#pg2Add')){ form(-1); return; }
     var ed=t.closest('[data-e]'), dl=t.closest('[data-d]');
