@@ -5489,7 +5489,11 @@ body.otOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!
 #otPop .okp i{font-style:normal;font-size:11.5px;color:#6b7280;font-weight:400}
 #otPop h3{font-size:14px;font-weight:800;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 #otPop h3 small{font-size:11.5px;font-weight:400;color:#6b7280}
-#otPop .ogr{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+#otPop .ogr{display:grid;grid-template-columns:1fr;gap:16px}
+#otPop tr.gs>td{border-top:2px solid #94a3b8}
+#otPop td.nm{white-space:normal;min-width:150px;text-align:left;font-size:12px;color:#334155}
+#otPop td.cj{white-space:normal;min-width:220px;text-align:left;font-size:12px;color:#334155}
+#otPop td.cj b{font-weight:700;color:#111827}
 #otPop .otw{overflow-x:auto;border:1px solid #cbd5e1;border-radius:6px}
 #otPop table{border-collapse:collapse;width:100%;font-size:12.5px;background:#fff}
 #otPop th,#otPop td{border:1px solid #e2e8f0;padding:5px 7px;text-align:center;white-space:nowrap}
@@ -5609,6 +5613,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
      한 사람 = 소속 | 파트(없으면 -) | 성명 | (비고) | «업체명 X작업 내역 Y계획 수량 N근무 시간 08:30~17:00» 한 칸 | -
      → 칸 이름(업체명·작업 내역·계획 수량·근무 시간)으로 나눔. 작업 종류·식사 칸은 HUB 에 없어 작업 내역·시간으로 추정(est) */
   var LBL_RE=/업체명|작업\s*내역|계획\s*수량|근무\s*시간/;
+  var ORG_ANY=/((?:부자재|PD)\s*(?:생산\s*\d\s*파트|공무\s*파트|금형\S*\s*파트|생산관리\s*팀)|물류\s*(?:파트|팀))/i;
   var ORG_HEAD=/^\s*((?:부자재|PD)?\s*(?:생산\s*\d\s*파트|공무\s*파트|금형\S*\s*파트|생산관리\s*팀|물류\s*(?:파트|팀)))/i;
   function sq(x){ return String(x==null?'':x).replace(/[\t\n\r]+/g,' ').replace(/\s{2,}/g,' ').trim(); }
   function detail(x){ x=sq(x); var o={}, m;
@@ -5624,7 +5629,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     if(r.est && r.s && r.e){ var x=mins(r.s), y=mins(r.e); if(y<=x) y+=1440; r.l=x<=720&&y>=780; r.d=y>=1140&&x<=1080; } }
   /* 저장된 줄도 고침: 한 칸에 칸 이름이 붙어 들어간 줄(12-19 첫 붙여넣기) → 나눔 */
   function fixRow(r){
-    if(!r||r._v===2) return r;
+    if(!r||r._v===3) return r;
     var all=[r.o,r.c,r.j,r.m,r.a].join('\t');
     if(LBL_RE.test(all)){
       var src=[r.c,r.j,r.m,r.a].filter(function(x){ return LBL_RE.test(x||''); }).join(' ');
@@ -5632,12 +5637,15 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
       var d=detail(src); r.c=d.c||''; r.j=d.j||''; r.q=d.q||r.q||0; if(d.s){ r.s=d.s; r.e=d.e; }
       if(LBL_RE.test(r.m||'')) r.m=''; var tl=(d.tail||'').replace(/^[-\s]+/,'').trim(); if(!r.m&&tl&&tl.length<=20) r.m=tl;
       r.k=[]; r.est=1; }
+    if(!ORG_HEAD.test(r.o||'')){ var mo2=ORG_ANY.exec(all); if(mo2) r.o=mo2[1]; }
     r.o=sq(r.o).replace(/(\s*-)+\s*$/,''); if(r.p==='-') r.p=''; if(r.m==='-') r.m=''; if(r.a==='-') r.a='';
     if(r.a && ATT.indexOf(r.a)<0){ r.m=r.m?r.a+' · '+r.m:r.a; r.a=''; }
     if(r.est||!r.k||!r.k.length) infer(r);
-    r._v=2; return r; }
+    /* 성명 칸에 라인 이름, 이름은 비고로 밀린 줄(HUB 미등록 인원) → 바로잡음 */
+    if(!r.p && r.n && isPartTok(r.n) && r.m && /^[가-힣A-Za-z][가-힣A-Za-z .()]{0,15}$/.test(r.m) && !isPartTok(r.m)){ r.p=r.n; r.n=r.m; r.m=''; }
+    r._v=3; return r; }
   function hubParse(text,date){
-    var t=text.replace(/\r/g,'').replace(/\u00a0/g,' '), re=/(^|[\t\n])[ ]*((?:부자재|PD)[ ]*(?:생산[ ]*\d[ ]*파트|공무[ ]*파트|금형\S*[ ]*파트|생산관리[ ]*팀|물류[ ]*(?:파트|팀))|생산[ ]*\d[ ]*파트)/g, idx=[], m;
+    var t=text.replace(/\r/g,'').replace(/\u00a0/g,' '), re=/(^|[\t\n])[ ]*((?:부자재|PD)[ ]*(?:생산[ ]*\d[ ]*파트|공무[ ]*파트|금형\S*[ ]*파트|생산관리[ ]*팀|물류[ ]*(?:파트|팀))|생산[ ]*\d[ ]*파트|물류[ ]*(?:파트|팀))/g, idx=[], m;
     while((m=re.exec(t))) idx.push({at:m.index+m[1].length, o:m[2]});
     var rows=[];
     idx.forEach(function(x,i){ var rec=t.slice(x.at+x.o.length, i+1<idx.length?idx[i+1].at:t.length), li=rec.search(LBL_RE); if(li<0) return;
@@ -5697,6 +5705,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
       (u.children||[]).forEach(function(x){ var o=pre+' '+x.name, lines=[{o:o,p:(x.children||[]).length?'파트장·직속':'—',hc:(x.members||[]).length,mem:(x.members||[]).slice()}];
         (x.children||[]).forEach(function(l){ var mem=[]; tw(l,function(z){ (z.members||[]).forEach(function(mm){ mem.push(mm); }); }); lines.push({o:o,p:l.name,hc:mem.length,mem:mem}); });
         G.push({o:o,pre:pre,on:ns(x.name),lines:lines}); }); });
+    tw(root,function(u){ if(u.type==='팀'&&/물류/.test(u.name)){ var mem=[]; tw(u,function(z){ (z.members||[]).forEach(function(mm){ mem.push(mm); }); }); G.push({o:u.name,pre:'물류',on:ns(u.name).replace(/팀$/,''),lines:[{o:u.name,p:'—',hc:mem.length,mem:mem}]}); } });
     G.forEach(function(g){ g.lines.forEach(function(l){ l.mem.forEach(function(mm){ if(mm.name) P[ns(mm.name)]={line:l,rank:mm.rank||''}; }); }); });
     if(G.length){ OC={G:G,P:P}; OCSRC=src; var r=$('otRow'); if(r) r.removeAttribute('data-sig'); var Pp=$('otPop'); if(Pp&&Pp.classList.contains('on')&&!PST) draw(); } }
   function ocLoad(){
@@ -5706,20 +5715,21 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
       var m=/<script type="application\/json" id="seed">([\s\S]*?)<\/script>/.exec(t); if(!m) throw 0; ocBuild(JSON.parse(m[1]).root,'전사 조직도'); })
       .catch(function(){ if(best) ocBuild(best.data.root,'전사 조직도(이 PC)'); }); }
   function ocLine(r){
-    if(!OC) return null; var o=sq(r.o), pre=/PD|피디/i.test(o)?'PD':'부자재', on=ns(o.replace(/부자재|PD|피디/ig,''));
+    if(!OC) return null; var o=sq(r.o), pre=/물류/.test(o)&&!/PD|피디|부자재/i.test(o)?'물류':/PD|피디/i.test(o)?'PD':'부자재', on=ns(o.replace(/부자재|PD|피디/ig,''));
     var g=OC.G.filter(function(x){ return x.pre===pre&&on&&(x.on===on||x.on.indexOf(on)===0||on.indexOf(x.on)===0); })[0];
-    var bn=OC.P[ns(r.n)]; if(bn&&(!g||bn.line.o===g.o)) return bn.line;
+    var bn=pN(r.n); if(bn&&(!g||bn.line.o===g.o)) return bn.line;
     if(!g) return null;
     var p=nz2(r.p); if(!p) return g.lines[0];
     var c=g.lines.slice(1).filter(function(l){ var q=nz2(l.p); return q===p||q.indexOf(p)===0||p.indexOf(q)===0; });
     return c[0]||g.lines[0]; }
+  function pN(n){ return OC?(OC.P[ns(n)]||OC.P[ns(String(n||'').replace(/\(.*?\)/g,''))]||null):null; }
   function shortO(o){ return String(o||'').replace(/^부자재\s*/,'').replace(/생산\s*/,'').replace(/\s+/g,''); }
 
   /* ── 집계 ── */
   function stat(day){
     var R=(day?day.rows:[]).map(fixRow).filter(Boolean), full=false, G=[], noOC=!OC;
     if(OC){ var mp=new Map(); OC.G.forEach(function(g){ g.lines.forEach(function(l){ var x={o:l.o,p:l.p,hc0:l.hc,rows:[]}; mp.set(l,x); G.push(x); }); });
-      var ET=null; R.forEach(function(r){ var l=ocLine(r), x=l?mp.get(l):null; r._p=l?(l.p==='파트장·직속'||l.p==='—'?(r.p||'직속'):l.p):r.p; var bn=OC.P[ns(r.n)]; r._rk=bn?bn.rank:'';
+      var ET=null; R.forEach(function(r){ var l=ocLine(r), x=l?mp.get(l):null; if(l&&!sq(r.o)) r.o=l.o; r._p=l?(l.p==='파트장·직속'||l.p==='—'?(r.p||'직속'):l.p):r.p; var bn=pN(r.n); r._rk=bn?bn.rank:'';
         if(!x){ x=G.filter(function(z){ return z.o==='기타'&&z.p===(r.o||'')+' '+(r.p||''); })[0]; if(!x){ x={o:'기타',p:sq((r.o||'')+' '+(r.p||'')),hc0:0,rows:[]}; G.push(x); } } x.rows.push(r); }); }
     else { R.forEach(function(r){ r._p=r.p; var x=G.filter(function(z){ return z.o===(r.o||'기타')&&z.p===(r.p||'직속'); })[0]; if(!x){ x={o:r.o||'기타',p:r.p||'직속',hc0:0,rows:[]}; G.push(x); } x.rows.push(r); }); }
     var T={o:'총 계',p:'총원',hc:0,ot:[],h:0,k:{},l:0,d:0,att:{},abs:0,q:0};
@@ -5741,7 +5751,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     return {G:G,T:T,R:R,full:full,noOC:noOC}; }
   function weekOf(v,d){ var x=dt(d), w=(x.getDay()+6)%7, a=new Date(x); a.setDate(x.getDate()-w); var out=[]; for(var i=0;i<7;i++){ var y=new Date(a); y.setDate(a.getDate()+i); out.push(ymd(y)); } return out; }
   function weekSum(v,d){ var ds=weekOf(v,d).filter(function(x){ return x<=d && dayOf(v,x); }), P={};
-    ds.forEach(function(x){ dayOf(v,x).rows.forEach(function(r){ var h=hrs(r); if(!h) return; var k=r.p+'|'+r.n, o=P[k]||(P[k]={n:r.n,p:r.p,h:0,c:0}); o.h+=h; o.c++; }); });
+    ds.forEach(function(x){ dayOf(v,x).rows.map(fixRow).filter(Boolean).forEach(function(r){ var h=hrs(r); if(!h) return; var l=ocLine(r), pp=l?(l.p==='파트장·직속'||l.p==='—'?shortO(l.o)+(l.p==='—'?'':' 직속'):l.p):r.p, k=ns(r.n), o=P[k]||(P[k]={n:r.n,p:pp,h:0,c:0}); o.h+=h; o.c++; }); });
     return {days:ds, list:Object.keys(P).map(function(k){ return P[k]; }).sort(function(a,b){ return b.h-a.h; })}; }
 
   /* ── 홈 카드 ── */
@@ -5795,13 +5805,15 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
         (function(){ var lim=isWE(CUR)?5:2, sh=T.ot.filter(function(r){ var x=hrs(r); return x>0&&x<lim; }).length; return '<div><span>'+(isWE(CUR)?'반일 근무(5h 미만)':'단시간(2h 미만)')+'</span><b>'+sh+'<i> 명</i></b><i>나머지 '+(otN-sh)+'명 전일</i></div>'; })())+'</div>';
     /* 표 1·2 (첨부 양식) */
     var orgSpan={}; G.forEach(function(g){ orgSpan[g.o]=(orgSpan[g.o]||0)+1; });
-    var t1='<table><thead><tr><th colspan="2" rowspan="2">구분</th><th rowspan="2">정원</th><th rowspan="2">'+typ(CUR)+'<br>인원</th><th rowspan="2">비율</th><th colspan="5">작업 종류</th><th colspan="2">식사</th><th rowspan="2">시간</th></tr><tr>'+KINDS.map(function(k){ return '<th>'+k+'</th>'; }).join('')+'<th>중식</th><th>석식</th></tr></thead><tbody>';
+    var t1='<table><thead><tr><th colspan="2" rowspan="2">구분</th><th rowspan="2">정원</th><th rowspan="2">'+typ(CUR)+'<br>인원</th><th rowspan="2">비율</th><th colspan="5">작업 종류</th><th colspan="2">식사</th><th rowspan="2">실근무</th><th rowspan="2">1인<br>평균</th><th rowspan="2">계획<br>수량</th><th rowspan="2" class="l">'+typ(CUR)+'자</th><th rowspan="2" class="l">업체 · 작업 내역</th></tr><tr>'+KINDS.map(function(k){ return '<th>'+k+'</th>'; }).join('')+'<th>중식</th><th>석식</th></tr></thead><tbody>';
     var t2='<table><thead><tr><th colspan="2">구분</th><th>정원</th><th>출근</th>'+ATT.map(function(a){ return '<th>'+a.replace('(','<br>(')+'</th>'; }).join('')+'</tr></thead><tbody>';
     var done={};
-    G.forEach(function(g){ var oc=done[g.o]?'':'<td class="org l" rowspan="'+orgSpan[g.o]+'">'+esc(g.o)+'</td>'; done[g.o]=1; var r=g.hc?Math.round(g.ot.length/g.hc*100):0;
-      t1+='<tr'+(g.ot.length?'':' style="color:#94a3b8"')+'>'+oc+'<td class="l">'+esc(g.p)+'</td><td class="n">'+(S.noOC?'—':g.hc)+'</td><td class="n"><b>'+nz(g.ot.length)+'</b></td><td class="l"><span class="bar" style="width:'+Math.round(r*0.5)+'px"></span>'+r+'%</td>'+KINDS.map(function(k){ return '<td class="n">'+nz(g.k[k])+'</td>'; }).join('')+'<td class="n">'+nz(g.l)+'</td><td class="n">'+nz(g.d)+'</td><td class="n">'+(g.h?hstr(g.h):'<span class="z">·</span>')+'</td></tr>';
-      t2+='<tr>'+oc+'<td class="l">'+esc(g.p)+'</td><td class="n">'+g.hc+'</td><td class="n"><b>'+(g.hc-g.abs)+'</b></td>'+ATT.map(function(a){ return '<td class="n">'+(g.att[a]?'<b style="color:#b91c1c">'+g.att[a]+'</b>':'<span class="z">·</span>')+'</td>'; }).join('')+'</tr>'; });
-    t1+='<tr class="tot"><td colspan="2" class="l">총 계</td><td class="n">'+T.hc+'</td><td class="n">'+otN+'</td><td class="l">'+rate+'%</td>'+KINDS.map(function(k){ return '<td class="n">'+(T.k[k]||0)+'</td>'; }).join('')+'<td class="n">'+T.l+'</td><td class="n">'+T.d+'</td><td class="n">'+hstr(T.h)+'</td></tr></tbody></table>';
+    var gi=0; G.forEach(function(g){ var gs=!done[g.o]&&gi++>0?' class="gs"':''; var oc=done[g.o]?'':'<td class="org l" rowspan="'+orgSpan[g.o]+'">'+esc(g.o)+'</td>'; done[g.o]=1; var r=g.hc?Math.round(g.ot.length/g.hc*100):0;
+      var cj=[]; g.ot.forEach(function(x){ var t=(x.c?'<b>'+esc(x.c)+'</b> ':'')+esc(x.j||''); if(t&&cj.indexOf(t)<0) cj.push(t); });
+      var xt='<td class="n">'+(g.ot.length?hstr(g.h/g.ot.length):'<span class="z">·</span>')+'</td><td class="n">'+(g.q?g.q.toLocaleString():'<span class="z">·</span>')+'</td><td class="nm">'+g.ot.map(function(x){ return esc(x.n); }).join(', ')+'</td><td class="cj">'+cj.join(' / ')+'</td>';
+      t1+='<tr'+gs+(g.ot.length?'':' style="color:#94a3b8"')+'>'+oc+'<td class="l">'+esc(g.p)+'</td><td class="n">'+(S.noOC?'—':g.hc)+'</td><td class="n"><b>'+nz(g.ot.length)+'</b></td><td class="l"><span class="bar" style="width:'+Math.round(r*0.5)+'px"></span>'+r+'%</td>'+KINDS.map(function(k){ return '<td class="n">'+nz(g.k[k])+'</td>'; }).join('')+'<td class="n">'+nz(g.l)+'</td><td class="n">'+nz(g.d)+'</td><td class="n">'+(g.h?hstr(g.h):'<span class="z">·</span>')+'</td>'+xt+'</tr>';
+      t2+='<tr'+gs+'>'+oc+'<td class="l">'+esc(g.p)+'</td><td class="n">'+g.hc+'</td><td class="n"><b>'+(g.hc-g.abs)+'</b></td>'+ATT.map(function(a){ return '<td class="n">'+(g.att[a]?'<b style="color:#b91c1c">'+g.att[a]+'</b>':'<span class="z">·</span>')+'</td>'; }).join('')+'</tr>'; });
+    t1+='<tr class="tot"><td colspan="2" class="l">총 계</td><td class="n">'+T.hc+'</td><td class="n">'+otN+'</td><td class="l">'+rate+'%</td>'+KINDS.map(function(k){ return '<td class="n">'+(T.k[k]||0)+'</td>'; }).join('')+'<td class="n">'+T.l+'</td><td class="n">'+T.d+'</td><td class="n">'+hstr(T.h)+'</td><td class="n">'+(otN?hstr(T.h/otN):'—')+'</td><td class="n">'+(T.q?T.q.toLocaleString():'—')+'</td><td class="l">'+otN+'명</td><td class="l">업체 '+T.cust.filter(function(c){ return c.c.charAt(0)!=='('; }).length+'곳</td></tr></tbody></table>';
     t2+='<tr class="tot"><td colspan="2" class="l">총 계</td><td class="n">'+T.hc+'</td><td class="n">'+(T.hc-T.abs)+'</td>'+ATT.map(function(a){ return '<td class="n">'+(T.att[a]||0)+'</td>'; }).join('')+'</tr></tbody></table>';
     h+='<div class="ogr"><div><h3>① 파트·라인별 '+typ(CUR)+' 현황 <small>정원 = '+(S.noOC?'조직도 못 읽음':'전사 조직도 현원')+' · 사람은 이름으로 조직도 라인에 맞춤'+(T.est?' · 작업 종류·식사는 추정':'')+'</small></h3><div class="otw">'+t1+'</div></div>'+
       (Object.keys(T.att).length?'<div><h3>② 인원(근태) 현황 <small>출근 = 정원 − 종일 부재(연차·결근·병가 등)</small></h3><div class="otw">'+t2+'</div></div>':'')+'</div>';
@@ -5825,8 +5837,8 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
   function rowsHtml(S){ var q=FQ.toLowerCase().replace(/\s/g,'');
     var R=S.R.filter(function(r){ if(FIL==='ot'&&!isOT(r)) return false; if(FIL==='att'&&!(r.a&&ATT.indexOf(r.a)>=0)) return false; if(q&&(r.n+r.c+r.j+r.p+(r._p||'')+r.o+r.m).toLowerCase().replace(/\s/g,'').indexOf(q)<0) return false; return true; });
     if(!R.length) return '<tr><td colspan="19" class="emp" style="padding:18px">해당 인원 없음</td></tr>';
-    return R.map(function(r){ var h=hrs(r), at=r.a?'<span class="att'+(/반차|지각|조퇴|외출/.test(r.a)?' h':'')+'">'+esc(r.a)+'</span>':'';
-      return '<tr><td class="l">'+esc(r.o)+'</td><td>'+esc(r._p||r.p)+'</td><td class="l"><b>'+esc(r.n)+'</b>'+(r._rk?' <span style="color:#94a3b8;font-size:11.5px">'+esc(r._rk)+'</span>':'')+'</td><td>'+at+'</td>'+KINDS.map(function(k){ return '<td>'+ck(r.k.indexOf(k)>=0)+'</td>'; }).join('')+
+    var po=null; return R.map(function(r,ri){ var gs=ri>0&&r.o!==po?' class="gs"':''; po=r.o; var h=hrs(r), at=r.a?'<span class="att'+(/반차|지각|조퇴|외출/.test(r.a)?' h':'')+'">'+esc(r.a)+'</span>':'';
+      return '<tr'+gs+'><td class="l">'+esc(r.o)+'</td><td>'+esc(r._p||r.p)+'</td><td class="l"><b>'+esc(r.n)+'</b>'+(r._rk?' <span style="color:#94a3b8;font-size:11.5px">'+esc(r._rk)+'</span>':'')+'</td><td>'+at+'</td>'+KINDS.map(function(k){ return '<td>'+ck(r.k.indexOf(k)>=0)+'</td>'; }).join('')+
         '<td class="l">'+esc(r.c)+'</td><td class="wr">'+esc(r.j)+'</td><td class="n">'+(r.q?r.q.toLocaleString():'')+'</td><td>'+esc(r.s)+'</td><td>'+esc(r.e)+'</td><td class="n">'+(h?hstr(h):'')+'</td><td>'+ck(r.l)+'</td><td>'+ck(r.d)+'</td><td class="l">'+esc(r.m)+'</td></tr>'; }).join(''); }
   function checks(v,S){ var T=S.T, G=S.G, out=[], li=function(c,tag,t){ out.push('<li class="'+c+'"><em>'+tag+'</em><span>'+t+'</span></li>'); };
     var hi=G.filter(function(g){ return g.hc>=3 && g.ot.length/g.hc>=0.7; }), lo=G.filter(function(g){ return g.hc>=3 && !g.ot.length; });
