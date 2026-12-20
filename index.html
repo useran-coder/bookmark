@@ -6218,5 +6218,30 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
 })();
 </script>
 
+<script id="hub-bm-recv">
+/* 12-21 사용자 «다른 PC에서도 버튼 하나로 HUB 읽어 홈에 반영»: HUB 화면에서 누르는 즐겨찾기 버튼(tools/hub-button)이 이 창을 #hubImport 로 열고
+   postMessage({hubImport:1, ot:[{date,text}], dp:[{date,text}]}) 로 HUB 글을 넘김 → 기존 window.otImport·dpImport 그대로 호출 · hub.dbang.co.kr 에서 온 메시지만 받음 */
+(function(){
+  var HUB='https://hub.dbang.co.kr', got=false, opener=window.opener;
+  function cmfOk(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return !!(w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db&&state.db.upload instanceof Map')); }catch(e){ return false; } }
+  var tb=null; function toast(t,keep){ if(!tb){ tb=document.createElement('div'); tb.style.cssText='position:fixed;right:16px;bottom:16px;z-index:2147483646;background:#1e293b;color:#fff;font:14px/1.55 sans-serif;padding:12px 16px;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);max-width:380px;white-space:pre-line;cursor:pointer'; tb.title='누르면 닫힘'; tb.onclick=function(){ tb.remove(); tb=null; }; document.body.appendChild(tb); } tb.textContent=t; if(!keep) setTimeout(function(){ if(tb){ tb.remove(); tb=null; } },15000); }
+  function clean(a){ return (Array.isArray(a)?a:[]).filter(function(x){ return x&&/^\d{4}-\d\d-\d\d$/.test(x.date||'')&&typeof x.text==='string'&&x.text.length<3e6; }).slice(0,10).map(function(x){ return {date:x.date,text:x.text}; }); }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  async function run(d){ var ot=clean(d.ot), dp=clean(d.dp), r={ot:[],dp:[],err:''};
+    toast('HUB 자료 받음 · 반영 준비 중…',true);
+    var t0=Date.now(); while(Date.now()-t0<25000&&!(typeof window.otImport==='function'&&typeof window.dpImport==='function'&&cmfOk())) await wait(500);
+    if(typeof window.otImport!=='function'||typeof window.dpImport!=='function'){ r.err='홈 반영 기능을 못 찾음(새로고침 필요)'; toast('⚠ '+r.err); return r; }
+    toast('홈에 반영 중…',true);
+    try{ if(ot.length) r.ot=await window.otImport(ot); }catch(e){ r.err+='잔/특근 '+(e&&e.message||e)+' '; }
+    try{ if(dp.length) r.dp=window.dpImport(dp)||[]; }catch(e){ r.err+='배차 '+(e&&e.message||e); }
+    toast('✅ HUB 반영 끝 · 잔/특근 '+r.ot.length+'일 · 배차 '+r.dp.length+'일'+(r.err?'\n문제: '+r.err:''));
+    return r; }
+  window.addEventListener('message', function(e){ if(e.origin!==HUB) return; var d=e.data; if(!d||d.hubImport!==1||got) return; got=true; var src=e.source;
+    run(d).then(function(r){ try{ src.postMessage({hubHome:'done',ot:r.ot,dp:r.dp,err:r.err},HUB); }catch(_e){} }); });
+  if(/hubImport/.test(location.hash)&&opener){ try{ history.replaceState(null,'',location.pathname); }catch(e){}
+    var n=0, iv=setInterval(function(){ if(got||++n>120||opener.closed){ clearInterval(iv); return; } try{ opener.postMessage({hubHome:'ready'},HUB); }catch(e){} },1000); }
+})();
+</script>
+
 </body>
 </html>
