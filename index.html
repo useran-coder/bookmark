@@ -203,40 +203,40 @@ html.thL #dpCal .dc-qr .r{border-top-color:#eef0f3}
 html.thL #dpCal .dc-qr .r:hover{background:#f8fafc}
 
 /* 12-06 오늘 배차 + 운행일정 변경 한 카드 */
-#list :is(#dspRow,#odRow) a.rb.dsp1{gap:6px}
-#list :is(#dspRow,#odRow) .dsp-b{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
-#list :is(#dspRow,#odRow) .dsp-l,#list :is(#dspRow,#odRow) .dsp-r{display:flex;flex-direction:column;gap:2px;min-width:0}
-#list :is(#dspRow,#odRow) .dsp-r{border-left:1px solid var(--line);padding-left:12px}
-#list :is(#dspRow,#odRow) .dsp-ct{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:5px;white-space:nowrap}
-#list :is(#dspRow,#odRow) .dsp-ct .rp{font-size:11px;padding:0 5px;border:1px solid;border-radius:6px;font-style:normal}
-#list :is(#dspRow,#odRow) .dsp-cx{font-size:13.5px;font-weight:400;line-height:1.4;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+#list :is(#dspRow,#odRow,#otRow) a.rb.dsp1{gap:6px}
+#list :is(#dspRow,#odRow,#otRow) .dsp-b{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+#list :is(#dspRow,#odRow,#otRow) .dsp-l,#list :is(#dspRow,#odRow,#otRow) .dsp-r{display:flex;flex-direction:column;gap:2px;min-width:0}
+#list :is(#dspRow,#odRow,#otRow) .dsp-r{border-left:1px solid var(--line);padding-left:12px}
+#list :is(#dspRow,#odRow,#otRow) .dsp-ct{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:5px;white-space:nowrap}
+#list :is(#dspRow,#odRow,#otRow) .dsp-ct .rp{font-size:11px;padding:0 5px;border:1px solid;border-radius:6px;font-style:normal}
+#list :is(#dspRow,#odRow,#otRow) .dsp-cx{font-size:13.5px;font-weight:400;line-height:1.4;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 #list #dspRow .dpCalTx{width:auto;height:26px;padding:0 10px;gap:4px;font-size:12.5px;font-weight:700;color:#fde68a;border-color:#713f12;background:#1f1a07;border-radius:8px;white-space:nowrap}
 #list #dspRow .dpCalTx:hover{border-color:#facc15;background:#2a2208}
 /* 12-06 사용자: 배차달력 버튼은 «오늘 배차» 바로 오른쪽 · 운행일정 변경 제목·내용 11px */
 #list #dspRow .dpCalTx{margin-left:8px;height:24px;font-size:12px}
-#list :is(#dspRow,#odRow) .dsp-ct,#list :is(#dspRow,#odRow) .dsp-cx,#list :is(#dspRow,#odRow) .dsp-r .rs{font-size:11px}
-#list :is(#dspRow,#odRow) .dsp-ct .rp{font-size:10.5px}
+#list :is(#dspRow,#odRow,#otRow) .dsp-ct,#list :is(#dspRow,#odRow,#otRow) .dsp-cx,#list :is(#dspRow,#odRow,#otRow) .dsp-r .rs{font-size:11px}
+#list :is(#dspRow,#odRow,#otRow) .dsp-ct .rp{font-size:10.5px}
 /* 12-06 사용자: 배차달력 배지 위아래 공백 없앰 · 카드 높이 줄임 */
 #list #dspRow .dpCalTx{height:auto;padding:1px 8px;line-height:1.35;border-radius:6px}
-#list :is(#dspRow,#odRow) .rpt{padding:6px 8px}
-#list :is(#dspRow,#odRow) a.rb.dsp1{padding:6px 10px;gap:3px}
-#list :is(#dspRow,#odRow) .rt{line-height:1.3}
-#list :is(#dspRow,#odRow) .dsp-b{gap:10px}
+#list :is(#dspRow,#odRow,#otRow) .rpt{padding:6px 8px}
+#list :is(#dspRow,#odRow,#otRow) a.rb.dsp1{padding:6px 10px;gap:3px}
+#list :is(#dspRow,#odRow,#otRow) .rt{line-height:1.3}
+#list :is(#dspRow,#odRow,#otRow) .dsp-b{gap:10px}
 /* 12-06 사용자: 왼쪽 아래·오른쪽 위 여백 없앰 → 오른쪽(운행일정 변경)이 카드 맨 위부터, 왼쪽 세 줄과 높이 맞춤 */
-#list :is(#dspRow,#odRow) .dsp-l{justify-content:space-between}
-#list :is(#dspRow,#odRow) .dsp-l .rt{margin-bottom:2px}
+#list :is(#dspRow,#odRow,#otRow) .dsp-l{justify-content:space-between}
+#list :is(#dspRow,#odRow,#otRow) .dsp-l .rt{margin-bottom:2px}
 /* 12-06 사용자: 카드 안 내용 위아래 가운데 */
-#list :is(#dspRow,#odRow) .rpt,#list :is(#dspRow,#odRow) .rbs{height:100%}
-#list :is(#dspRow,#odRow) a.rb.dsp1{justify-content:center;height:100%;box-sizing:border-box}
-#list :is(#dspRow,#odRow) .dsp-b{align-items:center}
-#list :is(#dspRow,#odRow) .dsp-l,#list :is(#dspRow,#odRow) .dsp-r{gap:1px}
-#list :is(#dspRow,#odRow) .ra{line-height:1.3}
-#list :is(#dspRow,#odRow) .dsp-cx{line-height:1.3}
-#list :is(#dspRow,#odRow) .dsp-r .rs,#list :is(#dspRow,#odRow) .dsp-l .rs{line-height:1.3}
+#list :is(#dspRow,#odRow,#otRow) .rpt,#list :is(#dspRow,#odRow,#otRow) .rbs{height:100%}
+#list :is(#dspRow,#odRow,#otRow) a.rb.dsp1{justify-content:center;height:100%;box-sizing:border-box}
+#list :is(#dspRow,#odRow,#otRow) .dsp-b{align-items:center}
+#list :is(#dspRow,#odRow,#otRow) .dsp-l,#list :is(#dspRow,#odRow,#otRow) .dsp-r{gap:1px}
+#list :is(#dspRow,#odRow,#otRow) .ra{line-height:1.3}
+#list :is(#dspRow,#odRow,#otRow) .dsp-cx{line-height:1.3}
+#list :is(#dspRow,#odRow,#otRow) .dsp-r .rs,#list :is(#dspRow,#odRow,#otRow) .dsp-l .rs{line-height:1.3}
 html.thL #list #dspRow .dpCalTx{color:#92400e;background:#fffbeb;border-color:#fcd34d}
 html.thL #list #dspRow .dpCalTx:hover{background:#fef3c7;border-color:#f59e0b}
 /* 12-06 사용자 요청: 오늘 배차·운행일정 변경 큰 글자 14px */
-#list :is(#dspRow,#odRow) .rpt .ra{font-size:14px}
+#list :is(#dspRow,#odRow,#otRow) .rpt .ra{font-size:14px}
 /* 12-06 사용자: 오늘 주문서 카드 오른쪽 = 오늘 받은 팩스 목록 */
 #list #odRow .od-fl{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:11px;line-height:1.35}
 #list #odRow .od-fl span{display:flex;gap:6px;min-width:0;white-space:nowrap}
@@ -4262,10 +4262,10 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
 #list #dspRow,#list #odRow{min-height:var(--tcH,0px);display:flex;flex-direction:column}
 #list #dspRow>.rpt,#list #odRow>.rpt{flex:1}
 /* 12-12 사용자: 오늘 배차·오늘 주문서 카드 안쪽 상자 없앰 → 바깥 카드 하나만 */
-#list :is(#dspRow,#odRow) .rpt{padding:0!important}
-#list :is(#dspRow,#odRow) .rpt a.rb{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px;padding:10px 16px!important;transform:none!important}
-#list :is(#dspRow,#odRow) .rpt:has(a.rb:hover){background:var(--card-h);border-color:#4b5563}
-html.thL #list :is(#dspRow,#odRow) .rpt:has(a.rb:hover){background:#f8fafc;border-color:#cbd5e1}
+#list :is(#dspRow,#odRow,#otRow) .rpt{padding:0!important}
+#list :is(#dspRow,#odRow,#otRow) .rpt a.rb{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px;padding:10px 16px!important;transform:none!important}
+#list :is(#dspRow,#odRow,#otRow) .rpt:has(a.rb:hover){background:var(--card-h);border-color:#4b5563}
+html.thL #list :is(#dspRow,#odRow,#otRow) .rpt:has(a.rb:hover){background:#f8fafc;border-color:#cbd5e1}
 </style>
 <script id="home-dsp-h-js">
 (function(){
@@ -5460,5 +5460,347 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
   addEventListener('dragstart',function(e){ if(on) e.preventDefault(); },true);
 })();
 </script>
+<style id="ot-card-css">
+/* 12-20 사용자 «잔/특근 현황 카드 + 생산관리 보고 팝업» — 팝업은 두 테마 모두 흰 보고서 */
+#otPop{position:fixed;inset:0;z-index:2147481000;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;padding:3vh 16px;overflow:auto}
+#otPop.on{display:flex}
+body.otOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#otPop .ob{width:min(1320px,100%);background:#fff;color:#111827;border-radius:12px;box-shadow:0 24px 64px -12px rgba(15,23,42,.45);font-size:13px;line-height:1.45;color-scheme:light;margin-bottom:3vh}
+#otPop .ohd{position:sticky;top:-3vh;z-index:3;background:#fff;border-bottom:1px solid #e5e7eb;border-radius:12px 12px 0 0;padding:14px 20px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#otPop .ohd h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.3px}
+#otPop .ohd .ty{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#eef2ff;color:#3730a3}
+#otPop .ohd .ty.we{background:#fff7ed;color:#c2410c}
+#otPop .ohd .sp{flex:1}
+#otPop .ob button,#otPop .ob select,#otPop .ob input[type=date]{font:inherit;font-size:12.5px;height:30px;padding:0 10px;border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:7px;cursor:pointer}
+#otPop .ob button:hover{border-color:#2563eb;color:#1d4ed8}
+#otPop .ob button.pr{background:#2563eb;border-color:#2563eb;color:#fff}
+#otPop .ob button.pr:hover{background:#1d4ed8;color:#fff}
+#otPop .ob .ox{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700}
+#otPop .ob .ox:hover{background:#b91c1c;color:#fff}
+#otPop .onav{display:inline-flex;gap:4px;align-items:center}
+#otPop .obd{padding:16px 20px 22px}
+#otPop .omt{font-size:12px;color:#6b7280;margin:-4px 0 12px}
+#otPop .osum{background:#f8fafc;border:1px solid #e5e7eb;border-left:3px solid #2563eb;border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.65}
+#otPop .osum b{color:#111827}
+#otPop .okp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 16px}
+#otPop .okp div{border:1px solid #e5e7eb;border-radius:9px;padding:9px 12px;background:#fff}
+#otPop .okp span{display:block;font-size:11.5px;color:#6b7280}
+#otPop .okp b{display:block;font-size:20px;font-weight:800;margin-top:2px;letter-spacing:-.4px}
+#otPop .okp i{font-style:normal;font-size:11.5px;color:#6b7280;font-weight:400}
+#otPop h3{font-size:14px;font-weight:800;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+#otPop h3 small{font-size:11.5px;font-weight:400;color:#6b7280}
+#otPop .ogr{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+#otPop .otw{overflow-x:auto;border:1px solid #cbd5e1;border-radius:6px}
+#otPop table{border-collapse:collapse;width:100%;font-size:12.5px;background:#fff}
+#otPop th,#otPop td{border:1px solid #e2e8f0;padding:5px 7px;text-align:center;white-space:nowrap}
+#otPop thead th{background:#f1f5f9;font-weight:700;color:#334155;font-size:12px}
+#otPop thead tr:first-child th{border-top:0}
+#otPop td.l,#otPop th.l{text-align:left}
+#otPop td.n{text-align:right;font-variant-numeric:tabular-nums}
+#otPop td.wr{white-space:normal;min-width:180px;text-align:left}
+#otPop tr.tot td{background:#f8fafc;font-weight:800;border-top:2px solid #94a3b8}
+#otPop td.org{background:#fafafa;font-weight:700}
+#otPop .ck{color:#2563eb;font-weight:800}
+#otPop .z{color:#cbd5e1}
+#otPop .bar{display:inline-block;height:6px;border-radius:3px;background:#3b82f6;vertical-align:middle;margin-right:5px}
+#otPop .att{display:inline-block;padding:0 6px;border-radius:5px;font-size:11.5px;background:#fef2f2;color:#b91c1c;font-weight:700}
+#otPop .att.h{background:#fffbeb;color:#b45309}
+#otPop .kd{display:inline-block;padding:0 5px;margin:0 1px;border-radius:4px;font-size:11px;font-weight:700;background:#eff6ff;color:#1d4ed8}
+#otPop .kd.u{background:#fef2f2;color:#b91c1c}
+#otPop .ochk{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#otPop .ochk li{border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;display:flex;gap:8px;align-items:flex-start}
+#otPop .ochk li em{font-style:normal;font-weight:800;font-size:11.5px;padding:1px 7px;border-radius:5px;white-space:nowrap}
+#otPop .ochk li.r em{background:#fef2f2;color:#b91c1c} #otPop .ochk li.o em{background:#fff7ed;color:#c2410c} #otPop .ochk li.b em{background:#eff6ff;color:#1d4ed8} #otPop .ochk li.g em{background:#f0fdf4;color:#15803d}
+#otPop .ofl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+#otPop .ofl button.on{background:#111827;border-color:#111827;color:#fff}
+#otPop .ofl input{height:30px;border:1px solid #d1d5db;border-radius:7px;padding:0 10px;font:inherit;font-size:12.5px;width:220px;margin-left:auto}
+#otPop .otr{display:flex;align-items:flex-end;gap:6px;height:86px;padding:6px 4px 0;border-bottom:1px solid #e5e7eb;overflow-x:auto}
+#otPop .otr div{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10.5px;color:#6b7280;cursor:pointer}
+#otPop .otr div i{display:block;width:22px;background:#93c5fd;border-radius:3px 3px 0 0}
+#otPop .otr div.we i{background:#fdba74}
+#otPop .otr div.cur i{background:#2563eb} #otPop .otr div.cur.we i{background:#ea580c}
+#otPop .otr div b{font-size:10.5px;color:#374151}
+#otPop .opst{border:1px dashed #94a3b8;border-radius:10px;padding:12px 14px;margin:0 0 14px;background:#f8fafc}
+#otPop .opst textarea{width:100%;height:150px;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;font:12px/1.4 Consolas,monospace;resize:vertical;box-sizing:border-box;margin:8px 0;background:#fff;color:#111827}
+#otPop .opst p{margin:0;font-size:12px;color:#475569}
+#otPop .opst .pv{font-size:12.5px;margin-top:6px}
+#otPop .emp{padding:40px 0;text-align:center;color:#6b7280}
+#otPop .ft{font-size:11.5px;color:#6b7280;margin-top:16px;border-top:1px solid #e5e7eb;padding-top:10px}
+#otPop .hint{font-size:11.5px;color:#64748b}
+@media (max-width:900px){#otPop .okp{grid-template-columns:repeat(3,1fr)} #otPop .ogr{grid-template-columns:1fr}}
+@media print{
+  body.otOpen > *:not(#otPop){display:none!important}
+  #otPop{position:static;display:block!important;background:#fff;padding:0;overflow:visible}
+  #otPop .ob{box-shadow:none;width:100%;border-radius:0}
+  #otPop .ohd{position:static}
+  #otPop .noPr{display:none!important}
+  #otPop .otw{overflow:visible}
+  #otPop table{font-size:10.5px}
+}
+#list #otRow .otPst{margin-left:8px;height:auto;padding:1px 8px;line-height:1.35;font-size:12px;font-weight:700;color:#c4b5fd;border:1px solid #4c1d95;background:#1a1030;border-radius:6px;white-space:nowrap;cursor:pointer}
+#list #otRow .otPst:hover{border-color:#a78bfa}
+html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3ff}
+</style>
+<div id="otPop" aria-hidden="true"><div class="ob" role="dialog" aria-label="잔/특근 현황"></div></div>
+<script id="ot-card">
+/* 12-20 사용자: HUB 잔/특근(approval/overtime-part/day) 내용으로 «잔/특근 현황» 카드 + 생산관리 보고 팝업
+   HUB 는 사내 로그인 사이트 → 홈이 직접 못 읽음. HUB 화면 전체 선택·복사 → 📋 붙여넣기(또는 JSON {date,rows})로 받음.
+   저장: LS dbfOvertimeV1 {days:{날짜:{t,src,rows,del?}}} + 출고매칭 서버 숨은 기록 kind 'otday'(id otday_날짜) 로 PC 간 공유 */
+(function(){
+  var KEY='dbfOvertimeV1', HUB='https://hub.dbang.co.kr/approval/overtime-part/day';
+  var ORG=[['생산 1파트','A동',10],['생산 1파트','탭실',3],['생산 2파트','B동',8],['생산 2파트','조립실',4],['생산 3파트','레이저',11],['물류 파트','물류',4],['공무/금형 파트','공무/금형',3]];
+  var KINDS=['재고','수주','긴급','지원','PD'];
+  var ATT=['산재','결근','반차(오전)','반차(오후)','연차','경조','조퇴','외출','지각','병가','공가','교육','훈련'];
+  var ABS={'산재':1,'결근':1,'연차':1,'경조':1,'병가':1,'공가':1,'교육':1,'훈련':1};
+  var PARTS=['A동','B동','C동','D동','탭실','조립실','레이저','물류','공무/금형','공무','금형'];
+  var CO_RE=/\(주\)|㈜|주식회사|산업|건설|도어|금속|테크|엔지|ENG|코리아|스틸|철강|상사|공업|건축|인테리어|시스템|지점|\(유\)/;
+  var WD='일월화수목금토', CUR='', FIL='all', FQ='', PST=false, PV=null;
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function p2(n){ return ('0'+n).slice(-2); }
+  function ymd(d){ d=d||new Date(); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
+  function dt(s){ return new Date(s+'T00:00:00'); }
+  function md(s){ var d=dt(s); return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'; }
+  function isWE(s){ var g=dt(s).getDay(); return g===0||g===6; }
+  function typ(s){ return isWE(s)?'특근':'잔업'; }
+  function hm(t){ var d=new Date(+t); return (d.getMonth()+1)+'/'+d.getDate()+' '+p2(d.getHours())+':'+p2(d.getMinutes()); }
+  function rd(){ try{ var v=JSON.parse(localStorage.getItem(KEY)||'null'); return v&&v.days?v:{days:{}}; }catch(e){ return {days:{}}; } }
+  function wr(v){ try{ localStorage.setItem(KEY,JSON.stringify(v)); }catch(e){} }
+  function dayOf(v,d){ var x=v.days[d]; return x&&!x.del&&x.rows&&x.rows.length?x:null; }
+  function dates(v){ return Object.keys(v.days).filter(function(d){ return dayOf(v,d); }).sort(); }
+  function n1(x){ return Math.round(x*10)/10; }
+  function hstr(x){ x=n1(x); return x?(x%1?x.toFixed(1):String(x))+'h':'—'; }
+
+  /* ── 값 정리 ── */
+  function normPart(p){ var c=String(p||'').replace(/\s/g,''); if(!c) return ''; if(/공무|금형/.test(c)) return '공무/금형'; if(/^[a-d]동$/i.test(c)) return c.toUpperCase().replace('동','')+'동';
+    for(var i=0;i<PARTS.length;i++) if(c===PARTS[i]) return c; if(/레이저/.test(c)) return '레이저'; if(/물류/.test(c)) return '물류'; if(/탭/.test(c)) return '탭실'; if(/조립/.test(c)) return '조립실'; return String(p).trim(); }
+  function orgOf(p){ for(var i=0;i<ORG.length;i++) if(ORG[i][1]===p) return ORG[i][0]; return ''; }
+  function normAtt(a){ var c=String(a||'').replace(/\s/g,''); if(!c||c==='-') return ''; if(/반차/.test(c)) return /오후|PM/i.test(c)?'반차(오후)':'반차(오전)'; if(/^(정상|출근|근무|잔업|특근|연장|휴일)/.test(c)) return ''; return c; }
+  function tm(s){ var m=/(\d{1,2})\s*[:시]\s*(\d{2})?/.exec(String(s||'')); return m?p2(+m[1])+':'+(m[2]||'00'):''; }
+  function hrs(r){ if(!r.s||!r.e) return 0; var a=r.s.split(':'), b=r.e.split(':'), x=(+a[0])*60+(+a[1]), y=(+b[0])*60+(+b[1]); if(y<=x) y+=1440; return (y-x)/60; }
+  function isOT(r){ return hrs(r)>0 || (r.k&&r.k.length) || !!r.c || !!r.j || r.q>0; }
+  function truthy(v,name){ v=String(v==null?'':v).trim(); if(!v) return false; if(v===name) return true; return /^(v|o|y|1|✓|✔|☑|■|●|○|◯|true|yes|체크|예|있음)$/i.test(v); }
+  function blank(){ return {o:'',p:'',n:'',a:'',k:[],c:'',j:'',q:0,s:'',e:'',l:false,d:false,m:''}; }
+  function fin(r){ r.p=normPart(r.p); r.o=String(r.o||'').trim()||orgOf(r.p); r.a=normAtt(r.a); r.s=tm(r.s); r.e=tm(r.e); r.q=+String(r.q||0).replace(/[^\d.]/g,'')||0;
+    r.k=(r.k||[]).map(function(k){ return /^pd$/i.test(k)?'PD':k; }).filter(function(k,i,a){ return KINDS.indexOf(k)>=0&&a.indexOf(k)===i; }); r.n=String(r.n||'').trim(); return r.n?r : null; }
+  function fromObj(o){ if(!o) return null; var r=blank(), g=function(){ for(var i=0;i<arguments.length;i++){ var v=o[arguments[i]]; if(v!=null&&v!=='') return v; } return ''; };
+    r.o=g('o','org','소속'); r.p=g('p','part','파트'); r.n=g('n','name','성명','이름'); r.a=g('a','att','근태'); var k=g('k','kinds','작업종류'); r.k=Array.isArray(k)?k:String(k||'').split(/[,\s·\/]+/).filter(Boolean);
+    KINDS.forEach(function(x){ if(truthy(o[x],x)) r.k.push(x); });
+    r.c=g('c','cust','업체명','업체'); r.j=g('j','job','작업내역','작업'); r.q=g('q','plan','계획수량'); r.s=g('s','start','시작','시작시간'); r.e=g('e','end','종료','종료시간');
+    r.l=truthy(g('l','lunch','중식'),'중식'); r.d=truthy(g('d','dinner','석식'),'석식'); r.m=g('m','memo','비고'); return fin(r); }
+  function heur(cs){ var r=blank(), rest=[];
+    cs.forEach(function(c){ if(!c) return; var cc=c.replace(/\s/g,'');
+      if(!r.o && /^(생산\d파트|물류파트|공무\/?금형파트|공무파트)$/.test(cc)){ r.o=c; return; }
+      if(!r.p && (PARTS.indexOf(cc)>=0||/^[A-D]동$/i.test(cc))){ r.p=cc; return; }
+      var mm=/^(\d{1,2}:\d{2})[~\-](\d{1,2}:\d{2})$/.exec(cc); if(mm){ r.s=mm[1]; r.e=mm[2]; return; }
+      if(/^\d{1,2}:\d{2}$/.test(cc)){ if(!r.s) r.s=cc; else if(!r.e) r.e=cc; return; }
+      var kk=/^pd$/i.test(cc)?'PD':cc; if(KINDS.indexOf(kk)>=0){ r.k.push(kk); return; }
+      if(cc==='중식'){ r.l=true; return; } if(cc==='석식'){ r.d=true; return; }
+      if(/^(중식|석식)[,\/·]?(중식|석식)$/.test(cc)){ r.l=true; r.d=true; return; }
+      var at=normAtt(cc); if(!r.a && ATT.indexOf(at)>=0){ r.a=at; return; } if(/^(정상|출근|근무|잔업|특근)$/.test(cc)) return;
+      if(/^[\d,]+(ea|개|매|본|set)?$/i.test(cc) && !r.q){ r.q=+cc.replace(/[^\d]/g,''); return; }
+      rest.push(c.trim()); });
+    for(var i=0;i<rest.length;i++){ var x=rest[i]; if((/^[가-힣]{2,4}$/.test(x)||/^[가-힣]{2,5}\s[가-힣]{1,3}$/.test(x)||/^[A-Za-z][A-Za-z .]{1,20}$/.test(x)) && !CO_RE.test(x)){ r.n=rest.splice(i,1)[0]; break; } }
+    rest.forEach(function(c){ if(!r.c && CO_RE.test(c)) r.c=c; else if(!r.j) r.j=c; else if(!r.m) r.m=c; else r.j+=' '+c; });
+    return r; }
+  function parse(text, defDate){
+    text=String(text||'').replace(/\r/g,''); var t=text.trim();
+    if(/^[\[{]/.test(t)){ try{ var j=JSON.parse(t), arr=Array.isArray(j)?j:(j.rows||[]); return {date:j.date||defDate, rows:arr.map(fromObj).filter(Boolean)}; }catch(e){} }
+    var dm=/(20\d\d)\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})/.exec(text), date=dm?dm[1]+'-'+p2(+dm[2])+'-'+p2(+dm[3]):defDate;
+    var L=text.split('\n').map(function(l){ l=l.replace(/\u00a0/g,' '); var cs=l.split('\t'); if(cs.length<2) cs=l.split(/ {2,}/); return cs.map(function(c){ return c.trim(); }); });
+    var hi=-1, H=null, i;
+    for(i=0;i<L.length;i++){ if(L[i].some(function(c){ return /^(성\s*명|이\s*름|사원명|직원명)$/.test(c); })){ hi=i; break; } }
+    if(hi>=0){ var top=L[hi], sub=L[hi+1]||[], hasSub=sub.some(function(c){ return /^(재고|시작\s*시간|시작|중식)$/.test(c); });
+      if(hasSub){ var subs=sub.filter(Boolean), si=0; H=[]; top.forEach(function(c){ var cc=c.replace(/\s/g,''), n=/작업종류/.test(cc)?5:/근무시간/.test(cc)?2:/식사/.test(cc)?2:0; if(n){ for(var k=0;k<n;k++) H.push(subs[si++]||''); } else H.push(c); }); }
+      else H=top.slice();
+      H=H.map(function(c){ return c.replace(/\s/g,''); }); }
+    var ix=function(re){ if(!H) return -1; for(var q=0;q<H.length;q++) if(re.test(H[q])) return q; return -1; };
+    var C=H?{o:ix(/^(소속|부서)/),p:ix(/^(파트|조|라인|동|작업장)$/),n:ix(/^(성명|이름|사원명|직원명)$/),a:ix(/근태/),c:ix(/업체|거래처/),j:ix(/작업내역|작업내용|^내역|^내용/),q:ix(/계획|수량/),s:ix(/시작/),e:ix(/종료/),l:ix(/^중식/),d:ix(/^석식/),m:ix(/비고|사유/)}:null;
+    var rows=[], lastO='', start=hi>=0?hi+1+(H&&L[hi+1]&&L[hi+1].some(function(c){ return /^(재고|시작|중식)/.test(c); })?1:0):0;
+    for(i=start;i<L.length;i++){ var cs=L[i]; if(!cs.some(Boolean)) continue; var joined=cs.join(''); if(/총\s*계|합\s*계|총\s*원/.test(joined)) continue;
+      var r=null;
+      if(C && C.n>=0 && Math.abs(cs.length-H.length)<=1){
+        var row=cs.slice(); if(row.length===H.length-1 && C.o===0 && !/파트/.test(row[0])) row.unshift(lastO);
+        var g=function(k){ return C[k]>=0?(row[C[k]]||''):''; };
+        r=blank(); r.o=g('o'); r.p=g('p'); r.n=g('n'); r.a=g('a'); r.c=g('c'); r.j=g('j'); r.q=g('q'); r.s=g('s'); r.e=g('e'); r.m=g('m');
+        r.l=C.l>=0&&truthy(row[C.l],'중식'); r.d=C.d>=0&&truthy(row[C.d],'석식');
+        KINDS.forEach(function(k){ var q=H.indexOf(k); if(q>=0&&truthy(row[q],k)) r.k.push(k); });
+        var kq=ix(/^작업종류$/); if(kq>=0&&row[kq]) String(row[kq]).split(/[,\s·\/]+/).forEach(function(k){ r.k.push(k); });
+        if(!/^[가-힣A-Za-z][가-힣A-Za-z .]{0,15}$/.test(r.n)) r=null;
+      }
+      if(!r) r=heur(cs);
+      if(r.o) lastO=r.o;
+      r=fin(r); if(r) rows.push(r); }
+    var seen={}; rows=rows.filter(function(r){ var k=r.p+'|'+r.n; if(seen[k]) return false; seen[k]=1; return true; });
+    return {date:date, rows:rows}; }
+
+  /* ── 집계 ── */
+  function stat(day){
+    var R=day?day.rows:[], full=R.length>=30, G=ORG.map(function(o){ return {o:o[0],p:o[1],hc0:o[2],rows:[]}; });
+    R.forEach(function(r){ var g=null; for(var i=0;i<G.length;i++) if(G[i].p===r.p){ g=G[i]; break; } if(!g){ g={o:r.o||'기타',p:r.p||'기타',hc0:0,rows:[]}; G.push(g); } g.rows.push(r); });
+    var T={o:'총 계',p:'총원',hc:0,ot:[],h:0,k:{},l:0,d:0,att:{},abs:0,q:0};
+    G.forEach(function(g){ g.hc=full?g.rows.length:Math.max(g.hc0,g.rows.length); g.ot=g.rows.filter(isOT); g.h=0; g.k={}; g.att={}; g.l=0; g.d=0; g.abs=0; g.q=0;
+      g.ot.forEach(function(r){ g.h+=hrs(r); g.q+=r.q||0; (r.k||[]).forEach(function(k){ g.k[k]=(g.k[k]||0)+1; }); if(r.l) g.l++; if(r.d) g.d++; });
+      g.rows.forEach(function(r){ if(r.a&&ATT.indexOf(r.a)>=0){ g.att[r.a]=(g.att[r.a]||0)+1; if(ABS[r.a]) g.abs++; } });
+      T.hc+=g.hc; T.ot=T.ot.concat(g.ot); T.h+=g.h; T.l+=g.l; T.d+=g.d; T.abs+=g.abs; T.q+=g.q;
+      KINDS.forEach(function(k){ if(g.k[k]) T.k[k]=(T.k[k]||0)+g.k[k]; }); Object.keys(g.att).forEach(function(a){ T.att[a]=(T.att[a]||0)+g.att[a]; }); });
+    G=G.filter(function(g){ return g.hc0||g.rows.length; });
+    var cm={}; T.ot.forEach(function(r){ var c=r.c||'(업체 미입력)'; var o=cm[c]||(cm[c]={c:c,n:0,h:0,q:0,j:[],k:{},p:{}}); o.n++; o.h+=hrs(r); o.q+=r.q||0; if(r.j&&o.j.indexOf(r.j)<0) o.j.push(r.j); (r.k||[]).forEach(function(k){ o.k[k]=1; }); o.p[r.p||'기타']=1; });
+    T.cust=Object.keys(cm).map(function(k){ return cm[k]; }).sort(function(a,b){ return (a.c==='(업체 미입력)')-(b.c==='(업체 미입력)') || b.h-a.h || b.n-a.n; });
+    return {G:G,T:T,R:R,full:full}; }
+  function weekOf(v,d){ var x=dt(d), w=(x.getDay()+6)%7, a=new Date(x); a.setDate(x.getDate()-w); var out=[]; for(var i=0;i<7;i++){ var y=new Date(a); y.setDate(a.getDate()+i); out.push(ymd(y)); } return out; }
+  function weekSum(v,d){ var ds=weekOf(v,d).filter(function(x){ return x<=d && dayOf(v,x); }), P={};
+    ds.forEach(function(x){ dayOf(v,x).rows.forEach(function(r){ var h=hrs(r); if(!h) return; var k=r.p+'|'+r.n, o=P[k]||(P[k]={n:r.n,p:r.p,h:0,c:0}); o.h+=h; o.c++; }); });
+    return {days:ds, list:Object.keys(P).map(function(k){ return P[k]; }).sort(function(a,b){ return b.h-a.h; })}; }
+
+  /* ── 홈 카드 ── */
+  function pick(v){ var ds=dates(v), td=ymd(); if(dayOf(v,td)) return td; var p=ds.filter(function(d){ return d<=td; }); return p.length?p[p.length-1]:(ds[ds.length-1]||''); }
+  function card(){
+    var list=$('list'); if(!list) return; var row=$('otRow');
+    if(!row){ row=document.createElement('div'); row.className='row'; row.id='otRow'; list.appendChild(row); }
+    var ref=$('odRow')||$('dspRow'); if(ref&&ref.parentNode===list&&ref.nextSibling!==row) list.insertBefore(row,ref.nextSibling);
+    var v=rd(), d=pick(v), day=d?dayOf(v,d):null, S=day?stat(day):null, sig=d+'|'+(day?day.t:0);
+    if(row.getAttribute('data-sig')===sig) return; row.setAttribute('data-sig',sig);
+    var L, R;
+    if(!S){ L='<span class="ra">자료 없음</span><span class="rs">HUB 화면 복사 → 📋 붙여넣기</span>'; R='<span class="dsp-ct">파트별</span><span class="dsp-cx">—</span>'; }
+    else { var T=S.T, kt=KINDS.filter(function(k){ return T.k[k]; }).map(function(k){ return k+' '+T.k[k]; }).join(' · '), at=Object.keys(T.att).map(function(a){ return a+' '+T.att[a]; }).join(' · ');
+      L='<span class="ra">'+md(d)+' '+typ(d)+' '+T.ot.length+'명 · '+hstr(T.h)+'</span><span class="rs">'+(kt||'작업종류 미입력')+(T.d?' · 석식 '+T.d:'')+'</span>';
+      var po={}; S.G.forEach(function(g){ var k=g.o.replace(' 파트','').replace('생산 ',''); po[k]=(po[k]||0)+g.ot.length; });
+      R='<span class="dsp-ct">파트별 인원</span><span class="dsp-cx">'+Object.keys(po).filter(function(k){ return po[k]; }).map(function(k){ return k+' '+po[k]; }).join(' · ')+'</span><span class="rs">'+(at?'근태 '+at+' · ':'')+'입력 '+hm(day.t)+'</span>'; }
+    row.innerHTML='<div class="rpt"><div class="rbs" style="grid-template-columns:1fr"><a class="rb dsp1" href="'+HUB+'?date='+(d||ymd())+'" data-ot="1" title="눌러서 잔/특근 보고 보기">'+
+      '<span class="dsp-b"><span class="dsp-l"><span class="rt"><span class="rtt">🌙 잔/특근 현황</span><span class="otPst" role="button" tabindex="0" data-otp="1" title="HUB 잔/특근 화면을 복사해 붙여넣기">📋</span></span>'+L+'</span>'+
+      '<span class="dsp-r">'+R+'</span></span></a></div></div>'; }
+
+  /* ── 보고 팝업 ── */
+  function kd(k){ return '<span class="kd'+(k==='긴급'?' u':'')+'">'+k+'</span>'; }
+  function ck(b){ return b?'<span class="ck">✓</span>':''; }
+  function nz(x){ return x?x:'<span class="z">·</span>'; }
+  function draw(){
+    var box=$('otPop').querySelector('.ob'), v=rd(), ds=dates(v);
+    if(!CUR) CUR=pick(v)||ymd();
+    var day=dayOf(v,CUR), S=day?stat(day):null, i=ds.indexOf(CUR);
+    var prev=i>0?ds[i-1]:(i<0?ds.filter(function(d){ return d<CUR; }).pop():''), next=i>=0?ds[i+1]:ds.filter(function(d){ return d>CUR; })[0];
+    var h='<div class="ohd"><h2>잔/특근 현황 보고</h2><span class="ty'+(isWE(CUR)?' we':'')+'">'+md(CUR)+' '+typ(CUR)+'</span>'+
+      '<span class="onav noPr"><button type="button" data-go="'+(prev||'')+'"'+(prev?'':' disabled')+'>‹</button><select id="otSel">'+(ds.indexOf(CUR)<0?'<option value="'+CUR+'" selected>'+md(CUR)+' (자료 없음)</option>':'')+ds.slice().reverse().map(function(d){ return '<option value="'+d+'"'+(d===CUR?' selected':'')+'>'+md(d)+' '+typ(d)+'</option>'; }).join('')+'</select><button type="button" data-go="'+(next||'')+'"'+(next?'':' disabled')+'>›</button></span>'+
+      '<span class="sp"></span><span class="noPr" style="display:inline-flex;gap:6px"><button type="button" id="otPstB">📋 붙여넣기</button><a href="'+HUB+'?date='+CUR+'" target="_blank" rel="noopener"><button type="button">HUB 열기 ↗</button></a>'+(S?'<button type="button" id="otPrt">🖨 인쇄</button>':'')+'<button type="button" class="ox" id="otX">✕ 닫기</button></span></div><div class="obd">';
+    if(PST) h+=pasteHtml();
+    if(!S){ h+='<div class="emp">'+md(CUR)+' 잔/특근 자료 없음<br><span class="hint">HUB 잔/특근 화면에서 Ctrl+A → Ctrl+C 후 «📋 붙여넣기»에 Ctrl+V</span></div>'+trend(v)+'</div>'; box.innerHTML=h; bind(); return; }
+    var T=S.T, G=S.G, otN=T.ot.length, rate=T.hc?Math.round(otN/T.hc*100):0, avg=otN?T.h/otN:0;
+    var top=G.slice().sort(function(a,b){ return b.ot.length-a.ot.length; })[0];
+    var kt=KINDS.filter(function(k){ return T.k[k]; }).sort(function(a,b){ return T.k[b]-T.k[a]; });
+    var attS=Object.keys(T.att).map(function(a){ return a+' '+T.att[a]+'명'; }).join(', ');
+    h+='<div class="omt">자료: HUB 잔/특근 · '+(day.src==='json'?'자동 입력':'붙여넣기')+' '+hm(day.t)+' · 정원 '+(S.full?'붙여넣은 명단 기준':'기본 편성 기준')+' '+T.hc+'명</div>';
+    h+='<div class="osum">'+md(CUR)+' '+typ(CUR)+' <b>'+otN+'명</b>(정원 '+T.hc+'명 중 '+rate+'%), 총 <b>'+hstr(T.h)+'</b>(1인 평균 '+hstr(avg)+').'+
+      (top&&top.ot.length?' 인원은 <b>'+esc(top.o+' '+top.p)+' '+top.ot.length+'명</b>이 가장 많음.':'')+
+      (kt.length?' 작업은 '+kt.map(function(k){ return k+' '+T.k[k]+'명'; }).join(', ')+'.':'')+
+      (T.cust.length&&T.cust[0].c!=='(업체 미입력)'?' 주요 업체 <b>'+esc(T.cust[0].c)+'</b>('+T.cust[0].n+'명).':'')+
+      ' 식사 중식 '+T.l+' · 석식 '+T.d+'명.'+(attS?' 근태: '+attS+'.':'')+'</div>';
+    h+='<div class="okp"><div><span>'+typ(CUR)+' 인원</span><b>'+otN+'<i> / '+T.hc+'명</i></b><i>참여율 '+rate+'%</i></div><div><span>총 근무시간</span><b>'+hstr(T.h)+'</b><i>1인 평균 '+hstr(avg)+'</i></div>'+
+      '<div><span>수주 · 긴급</span><b>'+(T.k['수주']||0)+' · <em style="color:#dc2626;font-style:normal">'+(T.k['긴급']||0)+'</em></b><i>재고 '+(T.k['재고']||0)+' · 지원 '+(T.k['지원']||0)+' · PD '+(T.k['PD']||0)+'</i></div>'+
+      '<div><span>작업 업체</span><b>'+T.cust.filter(function(c){ return c.c!=='(업체 미입력)'; }).length+'<i> 곳</i></b><i>계획수량 '+(T.q?T.q.toLocaleString():'—')+'</i></div>'+
+      '<div><span>식수(중식 · 석식)</span><b>'+T.l+' · '+T.d+'</b><i>식당 준비 인원</i></div>'+
+      '<div><span>근태 이슈</span><b style="color:'+(Object.keys(T.att).length?'#b91c1c':'#111827')+'">'+Object.keys(T.att).reduce(function(a,k){ return a+T.att[k]; },0)+'<i> 명</i></b><i>부재 '+T.abs+'명</i></div></div>';
+    /* 표 1·2 (첨부 양식) */
+    var orgSpan={}; G.forEach(function(g){ orgSpan[g.o]=(orgSpan[g.o]||0)+1; });
+    var t1='<table><thead><tr><th colspan="2" rowspan="2">구분</th><th rowspan="2">정원</th><th rowspan="2">'+typ(CUR)+'<br>인원</th><th rowspan="2">비율</th><th colspan="5">작업 종류</th><th colspan="2">식사</th><th rowspan="2">시간</th></tr><tr>'+KINDS.map(function(k){ return '<th>'+k+'</th>'; }).join('')+'<th>중식</th><th>석식</th></tr></thead><tbody>';
+    var t2='<table class="t2"><thead><tr><th colspan="2">구분</th><th>정원</th><th>출근</th>'+ATT.map(function(a){ return '<th>'+a.replace('(','<br>(')+'</th>'; }).join('')+'</tr></thead><tbody>';
+    var done={};
+    G.forEach(function(g){ var oc=done[g.o]?'':'<td class="org l" rowspan="'+orgSpan[g.o]+'">'+esc(g.o)+'</td>'; done[g.o]=1; var r=g.hc?Math.round(g.ot.length/g.hc*100):0;
+      t1+='<tr>'+oc+'<td class="l">'+esc(g.p)+'</td><td class="n">'+g.hc+'</td><td class="n"><b>'+nz(g.ot.length)+'</b></td><td class="l"><span class="bar" style="width:'+Math.round(r*0.5)+'px"></span>'+r+'%</td>'+KINDS.map(function(k){ return '<td class="n">'+nz(g.k[k])+'</td>'; }).join('')+'<td class="n">'+nz(g.l)+'</td><td class="n">'+nz(g.d)+'</td><td class="n">'+(g.h?hstr(g.h):'<span class="z">·</span>')+'</td></tr>';
+      t2+='<tr>'+oc+'<td class="l">'+esc(g.p)+'</td><td class="n">'+g.hc+'</td><td class="n"><b>'+(g.hc-g.abs)+'</b></td>'+ATT.map(function(a){ return '<td class="n">'+(g.att[a]?'<b style="color:#b91c1c">'+g.att[a]+'</b>':'<span class="z">·</span>')+'</td>'; }).join('')+'</tr>'; });
+    t1+='<tr class="tot"><td colspan="2" class="l">총 계</td><td class="n">'+T.hc+'</td><td class="n">'+otN+'</td><td class="l">'+rate+'%</td>'+KINDS.map(function(k){ return '<td class="n">'+(T.k[k]||0)+'</td>'; }).join('')+'<td class="n">'+T.l+'</td><td class="n">'+T.d+'</td><td class="n">'+hstr(T.h)+'</td></tr></tbody></table>';
+    t2+='<tr class="tot"><td colspan="2" class="l">총 계</td><td class="n">'+T.hc+'</td><td class="n">'+(T.hc-T.abs)+'</td>'+ATT.map(function(a){ return '<td class="n">'+(T.att[a]||0)+'</td>'; }).join('')+'</tr></tbody></table>';
+    h+='<div class="ogr"><div><h3>① 파트별 '+typ(CUR)+' 현황</h3><div class="otw">'+t1+'</div></div><div><h3>② 인원(근태) 현황 <small>출근 = 정원 − 종일 부재(연차·결근·병가 등)</small></h3><div class="otw">'+t2+'</div></div></div>';
+    /* 점검 */
+    h+='<h3>③ 생산관리 점검</h3><ul class="ochk">'+checks(v,S).join('')+'</ul>';
+    /* 업체별 */
+    h+='<h3>④ 업체별 작업 <small>근무시간 많은 순</small></h3><div class="otw"><table><thead><tr><th class="l">업체</th><th>인원</th><th>시간</th><th>계획수량</th><th>작업 종류</th><th class="l">파트</th><th class="l">작업 내역</th></tr></thead><tbody>'+
+      T.cust.map(function(c){ return '<tr><td class="l"><b>'+esc(c.c)+'</b></td><td class="n">'+c.n+'</td><td class="n">'+hstr(c.h)+'</td><td class="n">'+(c.q?c.q.toLocaleString():'—')+'</td><td>'+Object.keys(c.k).map(kd).join('')+'</td><td class="l">'+esc(Object.keys(c.p).join(', '))+'</td><td class="wr">'+esc(c.j.join(' / '))+'</td></tr>'; }).join('')+'</tbody></table></div>';
+    /* 주간 누적 */
+    var W=weekSum(v,CUR);
+    if(W.list.length){ h+='<h3>⑤ 이번 주 누적 연장근로 <small>'+md(W.days[0])+' ~ '+md(W.days[W.days.length-1])+' 자료 '+W.days.length+'일 · 주 12시간 한도 대비</small></h3><div class="otw"><table><thead><tr><th class="l">성명</th><th class="l">파트</th><th>일수</th><th>누적</th><th class="l">한도(12h) 대비</th></tr></thead><tbody>'+
+      W.list.slice(0,12).map(function(o){ var r=Math.min(100,Math.round(o.h/12*100)), c=o.h>12?'#dc2626':o.h>=10?'#ea580c':'#3b82f6'; return '<tr><td class="l"><b>'+esc(o.n)+'</b></td><td class="l">'+esc(o.p)+'</td><td class="n">'+o.c+'</td><td class="n" style="color:'+c+';font-weight:700">'+hstr(o.h)+'</td><td class="l"><span class="bar" style="width:'+Math.round(r*1.6)+'px;background:'+c+'"></span>'+r+'%</td></tr>'; }).join('')+'</tbody></table></div>'; }
+    /* 개인별 */
+    h+='<h3>⑥ 개인별 상세</h3><div class="ofl noPr"><button type="button" data-fl="all"'+(FIL==='all'?' class="on"':'')+'>전체 '+S.R.length+'</button><button type="button" data-fl="ot"'+(FIL==='ot'?' class="on"':'')+'>'+typ(CUR)+'만 '+otN+'</button><button type="button" data-fl="att"'+(FIL==='att'?' class="on"':'')+'>근태 이슈만</button><input type="search" id="otQ" placeholder="이름 · 업체 · 작업내역 찾기" value="'+esc(FQ)+'"></div>'+
+      '<div class="otw"><table><thead><tr><th rowspan="2">소속</th><th rowspan="2">파트</th><th rowspan="2">성명</th><th rowspan="2">근태</th><th colspan="5">작업 종류</th><th rowspan="2" class="l">업체명</th><th rowspan="2" class="l">작업 내역</th><th rowspan="2">계획<br>수량</th><th colspan="3">근무 시간</th><th colspan="2">식사</th><th rowspan="2" class="l">비고</th></tr><tr>'+KINDS.map(function(k){ return '<th>'+k+'</th>'; }).join('')+'<th>시작</th><th>종료</th><th>시간</th><th>중식</th><th>석식</th></tr></thead><tbody id="otRows">'+rowsHtml(S)+'</tbody></table></div>';
+    h+=trend(v);
+    h+='<div class="ft">기준: '+typ(CUR)+' 인원 = 시작·종료 시간, 작업 종류, 업체, 작업 내역 중 하나라도 있는 사람. 시간 = 종료 − 시작(식사 시간 포함). 정원은 첨부 양식(생산1 A동10·탭실3, 생산2 B동8·조립실4, 생산3 레이저11, 물류4, 공무/금형3 = 43명) 기준이며, 붙여넣은 명단이 30명 이상이면 명단 인원으로 셈. 주말은 특근, 평일은 잔업으로 표시(공휴일 구분 없음).</div></div>';
+    box.innerHTML=h; bind(); }
+  function rowsHtml(S){ var q=FQ.toLowerCase().replace(/\s/g,'');
+    var R=S.R.filter(function(r){ if(FIL==='ot'&&!isOT(r)) return false; if(FIL==='att'&&!(r.a&&ATT.indexOf(r.a)>=0)) return false; if(q&&(r.n+r.c+r.j+r.p+r.o+r.m).toLowerCase().replace(/\s/g,'').indexOf(q)<0) return false; return true; });
+    if(!R.length) return '<tr><td colspan="19" class="emp" style="padding:18px">해당 인원 없음</td></tr>';
+    return R.map(function(r){ var h=hrs(r), at=r.a?'<span class="att'+(/반차|지각|조퇴|외출/.test(r.a)?' h':'')+'">'+esc(r.a)+'</span>':'';
+      return '<tr><td class="l">'+esc(r.o)+'</td><td>'+esc(r.p)+'</td><td><b>'+esc(r.n)+'</b></td><td>'+at+'</td>'+KINDS.map(function(k){ return '<td>'+ck(r.k.indexOf(k)>=0)+'</td>'; }).join('')+
+        '<td class="l">'+esc(r.c)+'</td><td class="wr">'+esc(r.j)+'</td><td class="n">'+(r.q?r.q.toLocaleString():'')+'</td><td>'+esc(r.s)+'</td><td>'+esc(r.e)+'</td><td class="n">'+(h?hstr(h):'')+'</td><td>'+ck(r.l)+'</td><td>'+ck(r.d)+'</td><td class="l">'+esc(r.m)+'</td></tr>'; }).join(''); }
+  function checks(v,S){ var T=S.T, G=S.G, out=[], li=function(c,tag,t){ out.push('<li class="'+c+'"><em>'+tag+'</em><span>'+t+'</span></li>'); };
+    var hi=G.filter(function(g){ return g.hc>=3 && g.ot.length/g.hc>=0.7; }), lo=G.filter(function(g){ return g.hc>=3 && !g.ot.length; });
+    if(hi.length) li('o','인원 쏠림',hi.map(function(g){ return esc(g.p)+' '+g.ot.length+'/'+g.hc+'명('+Math.round(g.ot.length/g.hc*100)+'%)'; }).join(', ')+' — 다른 파트 지원·작업 분산 검토'+(lo.length?' (미참여: '+lo.map(function(g){ return esc(g.p); }).join(', ')+')':''));
+    var otN=T.ot.length, ug=T.k['긴급']||0; if(otN && ug/otN>=0.3) li('r','긴급 비중',typ(CUR)+' 인원의 '+Math.round(ug/otN*100)+'%('+ug+'명)가 긴급 — 납기 계획·선행 생산 점검');
+    var lim=isWE(CUR)?10:4, lg=T.ot.filter(function(r){ return hrs(r)>lim; });
+    if(lg.length) li('r','장시간',lg.slice(0,8).map(function(r){ return esc(r.n)+' '+hstr(hrs(r)); }).join(', ')+(lg.length>8?' 외 '+(lg.length-8)+'명':'')+' — '+(isWE(CUR)?'특근 10시간':'잔업 4시간')+' 넘음, 피로·안전 관리');
+    var W=weekSum(v,CUR), ov=W.list.filter(function(o){ return o.h>12; }), nr=W.list.filter(function(o){ return o.h>=10&&o.h<=12; });
+    if(ov.length) li('r','주 12시간 초과',ov.map(function(o){ return esc(o.n)+' '+hstr(o.h); }).join(', ')+' — 이번 주 연장근로 한도 초과(저장된 자료 기준), 일정 조정 필요');
+    else if(nr.length) li('o','한도 근접',nr.map(function(o){ return esc(o.n)+' '+hstr(o.h); }).join(', ')+' — 이번 주 남은 연장 가능 시간 확인');
+    var nt=T.ot.filter(function(r){ return !hrs(r); }), nc=T.ot.filter(function(r){ return !r.c&&!r.j; }), nk=T.ot.filter(function(r){ return !r.k.length; });
+    if(nt.length||nc.length||nk.length) li('b','입력 누락',[nt.length?'근무시간 '+nt.length+'명':'',nk.length?'작업종류 '+nk.length+'명':'',nc.length?'업체·작업내역 '+nc.length+'명':''].filter(Boolean).join(' · ')+' — HUB 결재 전 보완 요청');
+    var late=T.ot.filter(function(r){ return !r.d && r.e && +r.e.slice(0,2)>=19 && +r.s.slice(0,2)<18 && !isWE(CUR); });
+    if(late.length) li('b','식수 확인',late.slice(0,8).map(function(r){ return esc(r.n); }).join(', ')+' — 19시 넘어 근무하는데 석식 미신청');
+    var ab=Object.keys(T.att); if(ab.length) li('o','근태',ab.map(function(a){ return a+' '+T.att[a]+'명'; }).join(', ')+(T.abs?' — 종일 부재 '+T.abs+'명, 출근 '+(T.hc-T.abs)+'명 기준 배치':''));
+    var nq=T.ot.filter(function(r){ return (r.k.indexOf('수주')>=0||r.k.indexOf('긴급')>=0) && !r.q; }); if(nq.length) li('b','계획수량',nq.length+'명 수주·긴급 작업에 계획수량 없음 — 실적 비교 불가');
+    if(!out.length) li('g','양호','특이사항 없음');
+    return out; }
+  function trend(v){ var ds=dates(v).filter(function(d){ return d<=CUR||!dayOf(v,CUR); }).slice(-21); if(ds.length<2) return '';
+    var S=ds.map(function(d){ var s=stat(dayOf(v,d)); return {d:d,n:s.T.ot.length,h:s.T.h}; }), mx=Math.max.apply(null,S.map(function(x){ return x.h; }))||1;
+    return '<h3>⑦ 최근 '+typ(CUR)+' 추이 <small>막대 = 근무시간 · 숫자 = 인원 · 누르면 그날 보고</small></h3><div class="otr">'+S.map(function(x){ return '<div class="'+(isWE(x.d)?'we':'')+(x.d===CUR?' cur':'')+'" data-go="'+x.d+'" title="'+md(x.d)+' '+x.n+'명 · '+hstr(x.h)+'"><b>'+x.n+'</b><i style="height:'+Math.max(3,Math.round(x.h/mx*52))+'px"></i>'+md(x.d).replace(/\(.\)/,'')+'</div>'; }).join('')+'</div>'; }
+  function pasteHtml(){ return '<div class="opst noPr"><p><b>HUB 잔/특근 화면</b>(<a href="'+HUB+'?date='+CUR+'" target="_blank" rel="noopener">열기 ↗</a>)에서 <b>Ctrl+A → Ctrl+C</b> 한 뒤 아래 칸에 <b>Ctrl+V</b>. 표 머리(소속·파트·성명·근태·작업 종류·업체명·작업 내역·계획수량·시작/종료·중식/석식·비고)를 읽어 칸을 맞춤.</p>'+
+      '<textarea id="otTx" placeholder="여기에 붙여넣기"></textarea><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">날짜 <input type="date" id="otDt" value="'+CUR+'"> <button type="button" class="pr" id="otRec">인식하기</button><button type="button" id="otSv" '+(PV?'':'disabled')+'>저장</button>'+(dayOf(rd(),CUR)?'<button type="button" id="otDel" style="margin-left:auto;color:#b91c1c">이 날 자료 지우기</button>':'')+'<button type="button" id="otPc">닫기</button></div><div class="pv" id="otPv">'+(PV?pvHtml():'')+'</div></div>'; }
+  function pvHtml(){ var ot=PV.rows.filter(isOT).length, nh=PV.rows.filter(function(r){ return isOT(r)&&!hrs(r); }).length;
+    return PV.rows.length?'✔ '+md(PV.date)+' · <b>'+PV.rows.length+'명</b> 인식 ('+typ(PV.date)+' '+ot+'명'+(nh?', 시간 없음 '+nh+'명':'')+') — 아래 미리보기 확인 후 «저장»<div class="otw" style="margin-top:6px;max-height:220px;overflow:auto"><table><thead><tr><th>파트</th><th>성명</th><th>근태</th><th>작업종류</th><th class="l">업체</th><th class="l">작업내역</th><th>수량</th><th>시작</th><th>종료</th><th>중식</th><th>석식</th></tr></thead><tbody>'+
+      PV.rows.map(function(r){ return '<tr><td>'+esc(r.p)+'</td><td><b>'+esc(r.n)+'</b></td><td>'+esc(r.a)+'</td><td>'+r.k.map(kd).join('')+'</td><td class="l">'+esc(r.c)+'</td><td class="l">'+esc(r.j)+'</td><td class="n">'+(r.q||'')+'</td><td>'+r.s+'</td><td>'+r.e+'</td><td>'+ck(r.l)+'</td><td>'+ck(r.d)+'</td></tr>'; }).join('')+'</tbody></table></div>'
+      :'<span style="color:#b91c1c">인식된 사람 없음 — 표 머리(성명 칸)가 함께 복사됐는지 확인</span>'; }
+  function bind(){ var P=$('otPop');
+    P.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ var d=b.getAttribute('data-go'); if(d){ CUR=d; draw(); } }); });
+    var s=$('otSel'); if(s) s.addEventListener('change',function(){ CUR=s.value; draw(); });
+    var x=$('otX'); if(x) x.addEventListener('click',close);
+    var pr=$('otPrt'); if(pr) pr.addEventListener('click',function(){ window.print(); });
+    var pb=$('otPstB'); if(pb) pb.addEventListener('click',function(){ PST=!PST; PV=null; draw(); if(PST) setTimeout(function(){ var t=$('otTx'); if(t) t.focus(); },50); });
+    P.querySelectorAll('[data-fl]').forEach(function(b){ b.addEventListener('click',function(){ FIL=b.getAttribute('data-fl'); draw(); }); });
+    var q=$('otQ'), qt=0; if(q) q.addEventListener('input',function(){ clearTimeout(qt); qt=setTimeout(function(){ FQ=q.value.trim(); var v=rd(), d=dayOf(v,CUR); if(d) $('otRows').innerHTML=rowsHtml(stat(d)); },120); });
+    var rc=$('otRec'); if(rc) rc.addEventListener('click',function(){ var t=$('otTx').value, dd=$('otDt').value||CUR; PV=parse(t,dd); if(PV.date!==dd && !/(20\d\d)\s*[-.\/년]/.test(t)) PV.date=dd; $('otDt').value=PV.date; $('otPv').innerHTML=pvHtml(); $('otSv').disabled=!PV.rows.length; });
+    var tx=$('otTx'); if(tx) tx.addEventListener('paste',function(){ setTimeout(function(){ var b=$('otRec'); if(b) b.click(); },30); });
+    var sv=$('otSv'); if(sv) sv.addEventListener('click',function(){ if(!PV||!PV.rows.length) return; var dd=$('otDt').value||PV.date; save(dd,PV.rows,'paste'); CUR=dd; PST=false; PV=null; draw(); });
+    var dl=$('otDel'); if(dl) dl.addEventListener('click',function(){ if(!confirm(md(CUR)+' 잔/특근 자료를 지울까요?')) return; var v=rd(); v.days[CUR]={t:Date.now(),del:1,rows:[]}; wr(v); push(CUR); PST=false; draw(); card(); });
+    var pc=$('otPc'); if(pc) pc.addEventListener('click',function(){ PST=false; PV=null; draw(); }); }
+  function save(d,rows,src){ var v=rd(); v.days[d]={t:Date.now(),src:src||'paste',rows:rows}; var ks=Object.keys(v.days).sort(); while(ks.length>120){ delete v.days[ks.shift()]; } wr(v); push(d); card(); }
+  function open(paste){ var P=$('otPop'); CUR=pick(rd())||ymd(); FIL='all'; FQ=''; PST=!!paste||!dayOf(rd(),CUR); PV=null; P.classList.add('on'); P.setAttribute('aria-hidden','false'); document.body.classList.add('otOpen'); draw(); }
+  function close(){ var P=$('otPop'); P.classList.remove('on'); P.setAttribute('aria-hidden','true'); document.body.classList.remove('otOpen'); }
+  window.otOpen=open;
+  /* 자동 루틴용: window.otPut({date:'YYYY-MM-DD', rows:[{소속,파트,성명,근태,작업종류,업체명,작업내역,계획수량,시작,종료,중식,석식,비고}]}) 또는 붙여넣기 글 */
+  window.otPut=function(x){ var p=typeof x==='string'?parse(x,ymd()):{date:x&&x.date||ymd(),rows:((x&&x.rows)||[]).map(fromObj).filter(Boolean)}; if(p.rows.length) save(p.date,p.rows,typeof x==='string'?'paste':'json'); return p.rows.length; };
+  window.__otParse=parse;
+
+  /* ── PC 간 공유: 출고매칭 서버 숨은 기록 kind 'otday' ── */
+  var PEND={};
+  function cmf(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db&&state.db.upload instanceof Map'))?w:null; }catch(e){ return null; } }
+  function push(d){ var w=cmf(), v=rd(), x=v.days[d]; if(!x) return; if(!w){ PEND[d]=1; return; }
+    try{ var u={id:'otday_'+d, kind:'otday', name:'잔/특근 '+d, rows:0, maxS:0, hidden:true, t:x.t, data:{date:d, t:x.t, src:x.src||'', del:x.del?1:0, rows:x.rows||[]}};
+      Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ delete PEND[d]; try{ w.eval('state.db.upload').set(u.id,u); }catch(e){} }).catch(function(){ PEND[d]=1; }); }catch(e){ PEND[d]=1; } }
+  function tick(){ var w=cmf(); if(!w) return; var v=rd(), ch=false, srv={};
+    try{ w.eval('state.db.upload').forEach(function(u){ if(!u||u.kind!=='otday'||!u.data||!u.data.date) return; var d=u.data.date; srv[d]=+u.data.t||0; var l=v.days[d];
+      if(!l||(+l.t||0)<(+u.data.t||0)){ v.days[d]={t:+u.data.t||Date.now(),src:u.data.src||'',del:u.data.del?1:0,rows:u.data.rows||[]}; if(!v.days[d].del) delete v.days[d].del; ch=true; } }); }catch(e){ return; }
+    if(ch){ wr(v); card(); var P=$('otPop'); if(P&&P.classList.contains('on')&&!PST) draw(); }
+    Object.keys(v.days).forEach(function(d){ if(PEND[d]||(srv[d]||0)<(+v.days[d].t||0)) push(d); }); }
+
+  function start(){ card(); setInterval(card,5000); setTimeout(tick,4000); setInterval(tick,20000); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+  window.addEventListener('storage',function(e){ if(!e.key||e.key===KEY){ var r=$('otRow'); if(r) r.removeAttribute('data-sig'); card(); } });
+  document.addEventListener('click',function(e){ var t=e.target; if(!t.closest) return;
+    var p=t.closest('#otRow [data-otp]'); if(p){ e.preventDefault(); e.stopPropagation(); open(true); return; }
+    var a=t.closest('#otRow a[data-ot]'); if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){ e.preventDefault(); e.stopPropagation(); open(false); return; }
+    if(t.id==='otPop') close(); },true);
+  document.addEventListener('keydown',function(e){ var P=$('otPop'); if(e.key==='Escape'&&P&&P.classList.contains('on')&&!(e.target&&e.target.id==='otQ'&&e.target.value)){ close(); } });
+})();
+</script>
+
 </body>
 </html>
