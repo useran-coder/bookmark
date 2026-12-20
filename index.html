@@ -320,6 +320,20 @@ html.thL #list #odRow .od-fl i.no{color:#c2410c}
   main#list{width:min(1300px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
   @media (max-width:1100px){ main#list{grid-template-columns:repeat(2,minmax(0,1fr))} }
   #list .row{display:block}
+  /* 2026-12-20 사용자 요청(상시): 모든 카드 높이 같게 = 가장 큰 줄(전사 조직도 카드) 높이. 새 카드도 자동으로 같은 높이 */
+  main#list{grid-auto-rows:1fr}
+  #list .row,#list .row>a.btn,#list .row>.rpt,#list .row>.rpt>.rbs,#list .row>.rpt>.rbs>a.rb{height:100%;box-sizing:border-box}
+  #list .row>.rpt{display:flex;flex-direction:column} #list .row>.rpt>.rbs{flex:1 1 auto;align-items:stretch}
+  /* 전사 조직도 카드: 오른쪽 반 = 전체·본부별 인원 */
+  #list a.btn.orgSplit{position:relative;padding-right:calc(50% + 4px)}
+  #list a.btn.orgSplit .arrow{display:none}
+  #list .orgR{position:absolute;top:10px;bottom:10px;right:14px;width:calc(50% - 22px);border-left:1px solid var(--line);padding-left:12px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:12px;color:var(--sub);overflow:hidden}
+  #list .orgR .oh{font-size:12px;color:var(--sub);white-space:nowrap}
+  #list .orgR .oh b{font-size:17px;color:var(--text);font-weight:800;margin:0 2px}
+  #list .orgR .og{display:grid;grid-template-columns:1fr 1fr;gap:1px 8px}
+  #list .orgR .og span{display:flex;justify-content:space-between;gap:4px;white-space:nowrap;overflow:hidden}
+  #list .orgR .og span i{font-style:normal;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+  #list .orgR .og span i small{font-weight:400;color:var(--sub);font-size:11px}
   #list a.btn{height:100%;flex-wrap:wrap;gap:7px 11px;padding:12px 15px;border-radius:12px}
   #list a.btn:hover{transform:translateY(-1px)}
   #list .ico{font-size:22px}
@@ -1163,7 +1177,21 @@ button,input,select,textarea{font-family:inherit}
         '<span class="dt">확인 중…</span><span class="meta"></span></span>' +
         '<span class="arrow">→</span></a>';
     list.appendChild(row);
+    if(t.key==='org') orgSplit(row.querySelector('a.btn'));
   });
+  /* 전사 조직도 카드 오른쪽: 전체·본부별 현원/정원(조직도 seed, 하위 포함 합계) */
+  function orgSplit(a){
+    if(!a) return; a.classList.add('orgSplit'); var r=document.createElement('span'); r.className='orgR'; r.innerHTML='<span class="oh">본부별 인원 불러오는 중…</span><span class="og"></span>'; a.appendChild(r);
+    var SH={'방화문부자재본부':'부자재본부','경영관리본부':'경영관리','윤리감사실':'윤리감사'};
+    fetch('https://useran-coder.github.io/org/index.html?_='+Math.floor(Date.now()/600000),{cache:'no-cache'}).then(function(x){ return x.text(); }).then(function(tx){
+      var m=/<script type="application\/json" id="seed">([\s\S]*?)<\/script>/.exec(tx), c=/name="org-count" content="(\d+)\/(\d+)"/.exec(tx); if(!m) throw 0;
+      var root=JSON.parse(m[1]).root, L=[], ex=0;
+      function cnt(u){ var n=(u.members||[]).length, q=+u.quota||0; (u.children||[]).forEach(function(k){ var z=cnt(k); n+=z[0]; q+=z[1]; }); return [n,q]; }
+      (function walk(u){ if(u.type==='임원'){ ex+=(u.members||[]).length; (u.children||[]).forEach(walk); } else { var z=cnt(u); L.push({n:u.name,c:z[0],q:z[1]}); } })(root);
+      L.sort(function(x,y){ return y.c-x.c; }); if(ex) L.push({n:'임원',c:ex,q:0});
+      if(c) r.querySelector('.oh').innerHTML='전체 현원<b>'+c[1]+'</b>명 / 정원 '+c[2]+'명';
+      r.querySelector('.og').innerHTML=L.map(function(x){ return '<span title="'+x.n+' 현원 '+x.c+'명'+(x.q?' / 정원 '+x.q+'명':'')+'">'+(SH[x.n]||x.n)+' <i>'+x.c+(x.q&&x.q!==x.c?'<small>/'+x.q+'</small>':'')+'</i></span>'; }).join('');
+    }).catch(function(){ r.querySelector('.oh').textContent='본부별 인원 못 읽음'; }); }
 
   // 2026-11-30 출고매칭 레포트 카드: 버튼 2개(금일 수주·일일 매출현황) → 출고매칭 ?rp=order|sales 로 레포트 창 바로 열기
   (function(){
@@ -1258,7 +1286,8 @@ button,input,select,textarea{font-family:inherit}
     var d = new Date(info.date), n = dayDiff(d);
     dt.innerHTML = fmtDate(d) + (n<=0 ? '<span class="badge">NEW</span>' : '');
     meta.textContent = fmtTime(d) + ' · ' + ago(n) + (info.ver ? ' · ' + info.ver : '')
-      + (info.cnt ? ' · 현원 ' + info.cnt.cur + '명 / 정원 ' + info.cnt.q + '명' : '');
+      + (info.cnt && t.key!=='org' ? ' · 현원 ' + info.cnt.cur + '명 / 정원 ' + info.cnt.q + '명' : '');
+    if(t.key==='org' && info.cnt){ var oh=document.querySelector('#list .orgR .oh'); if(oh) oh.innerHTML='전체 현원<b>'+info.cnt.cur+'</b>명 / 정원 '+info.cnt.q+'명'; }
   }
 
   // 파일 앞부분(약 40KB)만 읽고 끊기 → 버전 번호 찾기
@@ -5858,13 +5887,13 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var v=rd(), d=pick(v), day=d?dayOf(v,d):null, S=day?stat(day):null, sig=d+'|'+(day?day.t:0);
     if(row.getAttribute('data-sig')===sig) return; row.setAttribute('data-sig',sig);
     var L, R;
-    if(!S){ L='<span class="ra">자료 없음</span><span class="rs">HUB 화면 복사 → 📋 붙여넣기</span>'; R='<span class="dsp-ct">파트별</span><span class="dsp-cx">—</span>'; }
+    if(!S){ L='<span class="ra">자료 없음</span><span class="rs">HUB 화면 복사 → 카드 눌러 붙여넣기</span>'; R='<span class="dsp-ct">파트별</span><span class="dsp-cx">—</span>'; }
     else { var T=S.T, kt=KINDS.filter(function(k){ return T.k[k]; }).map(function(k){ return k+' '+T.k[k]; }).join(' · '), at=Object.keys(T.att).map(function(a){ return a+' '+T.att[a]; }).join(' · ');
       L='<span class="ra">'+md(d)+' '+typ(d)+' '+T.ot.length+'명 · '+hstr(T.h)+'</span><span class="rs">'+(kt||'작업종류 미입력')+(T.d?' · 석식 '+T.d:'')+'</span>';
       var po={}; S.G.forEach(function(g){ var k=shortO(g.o); po[k]=(po[k]||0)+g.ot.length; });
       R='<span class="dsp-ct">파트별 인원</span><span class="dsp-cx">'+Object.keys(po).filter(function(k){ return po[k]; }).map(function(k){ return k+' '+po[k]; }).join(' · ')+'</span><span class="rs">'+(at?'근태 '+at+' · ':'')+'입력 '+hm(day.t)+'</span>'; }
     row.innerHTML='<div class="rpt"><div class="rbs" style="grid-template-columns:1fr"><a class="rb dsp1" href="'+HUB+'?date='+(d||ymd())+'" data-ot="1" title="눌러서 잔/특근 보고 보기">'+
-      '<span class="dsp-b"><span class="dsp-l"><span class="rt"><span class="rtt">🌙 잔/특근 현황</span><span class="otPst" role="button" tabindex="0" data-otp="1" title="HUB 잔/특근 화면을 복사해 붙여넣기">📋 붙여넣기</span></span>'+L+'</span>'+
+      '<span class="dsp-b"><span class="dsp-l"><span class="rt"><span class="rtt">🌙 잔/특근 현황</span></span>'+L+'</span>'+
       '<span class="dsp-r">'+R+'</span></span></a></div></div>'; }
 
   /* ── 보고 팝업 ── */
