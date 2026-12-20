@@ -1257,7 +1257,8 @@ button,input,select,textarea{font-family:inherit}
     }
     var d = new Date(info.date), n = dayDiff(d);
     dt.innerHTML = fmtDate(d) + (n<=0 ? '<span class="badge">NEW</span>' : '');
-    meta.textContent = fmtTime(d) + ' · ' + ago(n) + (info.ver ? ' · ' + info.ver : '');
+    meta.textContent = fmtTime(d) + ' · ' + ago(n) + (info.ver ? ' · ' + info.ver : '')
+      + (info.cnt ? ' · 현원 ' + info.cnt.cur + '명 / 정원 ' + info.cnt.q + '명' : '');
   }
 
   // 파일 앞부분(약 40KB)만 읽고 끊기 → 버전 번호 찾기
@@ -1273,6 +1274,11 @@ button,input,select,textarea{font-family:inherit}
       });
     }
     return pump();
+  }
+  // 전사 조직도: 파일 머리의 <meta name="org-count" content="현원/정원"> 를 읽어 카드에 보여 줌
+  function findCnt(s){
+    var m = /name="org-count" content="(\d+)\/(\d+)"/.exec(s);
+    return m ? { cur:+m[1], q:+m[2] } : null;
   }
   function findVer(s){
     var m = /APP_BUILD\s*=\s*['"](v\d+)['"]/.exec(s) || /COIL_VER\s*=\s*['"](v\d+)['"]/.exec(s) || /SM_VER\s*=\s*['"](v\d+)['"]/.exec(s) || /MAT_VER\s*=\s*['"](v\d+)['"]/.exec(s) || /ORG_VER\s*=\s*['"](v\d+)['"]/.exec(s) || /name="su-ver" content="(v\d+)"/.exec(s) || /FLOW_VER\s*=\s*['"](v\d+)['"]/.exec(s) || /<title>[^<]*?(v\d+)\s*<\/title>/.exec(s);
@@ -1292,7 +1298,7 @@ button,input,select,textarea{font-family:inherit}
         if(ctl) ctl.abort();
         if(timer) clearTimeout(timer);
         if(!lm) throw new Error('no Last-Modified');
-        return { date:new Date(lm).toISOString(), ver:findVer(s) };
+        return { date:new Date(lm).toISOString(), ver:findVer(s), cnt:findCnt(s) };
       });
     }).catch(function(e){ if(timer) clearTimeout(timer); throw e; });
   }
@@ -1308,9 +1314,10 @@ button,input,select,textarea{font-family:inherit}
         return { date:(c.committer||c.author).date, verMsg: m ? m[0] : '' };
       });
     var ver = fetch(raw, {headers:{Range:'bytes=0-40000'}, cache:'no-store'})
-      .then(headText).then(findVer).catch(function(){ return ''; });
+      .then(headText).then(function(s){ return { ver:findVer(s), cnt:findCnt(s) }; })
+      .catch(function(){ return { ver:'', cnt:null }; });
     return Promise.all([commit, ver]).then(function(r){
-      return { date:r[0].date, ver: r[1] || r[0].verMsg };
+      return { date:r[0].date, ver: r[1].ver || r[0].verMsg, cnt: r[1].cnt };
     });
   }
   var ON_PAGES = /\.github\.io$/i.test(location.hostname);
@@ -1319,7 +1326,7 @@ button,input,select,textarea{font-family:inherit}
     return viaPages(t).then(function(info){
       if(info.ver) return info;
       // 파일 안에 버전이 없는 도구(영업팀 업무분석)는 커밋 메시지에서만 버전 보충
-      return viaApi(t).then(function(a){ return { date:info.date, ver:a.ver }; }, function(){ return info; });
+      return viaApi(t).then(function(a){ return { date:info.date, ver:a.ver, cnt:info.cnt||a.cnt }; }, function(){ return info; });
     }, function(){ return viaApi(t); });
   }
 
