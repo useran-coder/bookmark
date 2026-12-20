@@ -4545,6 +4545,10 @@ html.thL .hoTg:hover{filter:brightness(.96)}
   var t = sum(today), x = sum(next);
   var ch = (v.changes || []).filter(function (c) { return ymd(c.at) === today; });
   var last = (v.changes || [])[0];
+  /* 12-20 예약 작업 시각(사용자 PC 데스크톱 «HUB 배차 자동 반영») — 바꾸면 여기도 */
+  var DSCHED = ['08:05', '17:05'], nxt = '';
+  (function () { var n = new Date(); for (var i = 0; i < 8 && !nxt; i++) { var d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + i), w = d.getDay(); if (w === 0 || w === 6) continue;
+    for (var j = 0; j < DSCHED.length; j++) { var a = DSCHED[j].split(':'), t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +a[0], +a[1]); if (t > n) { nxt = (i === 0 ? '오늘 ' : i === 1 ? '내일 ' : (t.getMonth() + 1) + '/' + t.getDate() + ' ') + DSCHED[j]; break; } } } })();
   var row = document.getElementById('dspRow');
   if (!row) { row = document.createElement('div'); row.className = 'row'; row.id = 'dspRow'; list.appendChild(row); }
   var badge = ch.length ? '<i class="rp" style="color:#f87171;border-color:rgba(248,113,113,.6)">오늘 변경 ' + ch.length + '</i>' : '';
@@ -4558,7 +4562,7 @@ html.thL .hoTg:hover{filter:brightness(.96)}
         '<span class="rs">다음 ' + md(next) + ' ' + (x ? x.names.length + '명 · ' + x.n + '곳' : '미등록') + '</span></span>' +
       '<span class="dsp-r"><span class="dsp-ct">운행일정 변경' + badge + '</span>' +
         '<span class="dsp-cx">' + (last ? esc(last.text) : '변경 없음') + '</span>' +
-        '<span class="rs">' + (last ? '감지 ' + hm(last.at) + ' · ' : '') + (nov ? '자료 받는 중' : '확인 ' + hm(v.at)) + '</span></span></span></a>' +
+        '<span class="rs"' + (v.auto ? ' title="예약 작업 «HUB 배차 자동 반영» 평일 ' + DSCHED.join('·') + (last ? '\n마지막 변경 감지 ' + hm(last.at) : '') + '"' : '') + '>' + (v.auto ? '자동 ' + hm(new Date(+v.auto).toISOString()) + (nxt ? ' · 다음 ' + nxt : '') : (last ? '감지 ' + hm(last.at) + ' · ' : '') + (nov ? '자료 받는 중' : '확인 ' + hm(v.at))) + '</span></span></span></a>' +
   '</div></div>';
   return 'ok';
 };
@@ -5126,6 +5130,33 @@ body.dpOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!
   window.addEventListener('storage', function(e){ if(e.key===KEY){ hist(); var b=$('dpCal'); if(b&&b.classList.contains('on')) draw(); } });
   put(); setTimeout(put,1000);
   window.__dpCal={open:open, draw:draw, norm:norm};
+  /* 12-20 사용자 «오늘배차도 잔특근처럼 예약설정»: 사용자 PC 데스크톱 예약 작업 «HUB 배차 자동 반영»이 HUB 배차 화면 글을 넣음
+     window.dpImport([{date,text}]|text) → [{date,drv,n,same}] · 오늘 이후 날짜가 바뀌면 «운행일정 변경»에 남김 · 서버 dpday(고정 id)·dpsum 로 다른 PC 공유 */
+  function pushFix(x){ var w=cmf(); if(!w) return; try{ var u={id:'dpday_'+x.date, kind:'dpday', name:'배차 '+x.date, rows:0, maxS:0, hidden:true, t:Date.now(), date:x.date, drv:x.drv};
+      Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ try{ w.eval('state').db.upload.set(u.id,u); }catch(e){} }).catch(function(){}); }catch(e){} }
+  function cntOf(x){ return Array.isArray(x)?x.length:(x&&typeof x==='object')?(+x.n||(x.stops||x.list||[]).length):(+x||0); }
+  function namesOf(x){ return Array.isArray(x)?x.map(function(s){ return typeof s==='string'?s:(s&&(s.c||s.cust||s.name||s.업체))||''; }).filter(Boolean):null; }
+  function diffDay(d,o,n){ var out=[], ks={}; Object.keys(o||{}).concat(Object.keys(n||{})).forEach(function(k){ ks[k]=1; });
+    Object.keys(ks).forEach(function(k){ var a=o&&o[k], b=n&&n[k], ca=cntOf(a), cb=cntOf(b);
+      var na=namesOf(a), nb=namesOf(b), add=[], del=[];
+      if(na&&nb){ add=nb.filter(function(c){ return na.indexOf(c)<0; }); del=na.filter(function(c){ return nb.indexOf(c)<0; }); }
+      if(ca===cb&&!add.length&&!del.length) return;
+      out.push(k+' '+(ca===cb?ca+'곳':ca+'→'+cb+'곳')+(add.length?' +'+add.slice(0,3).join('·')+(add.length>3?' 외 '+(add.length-3):''):'')+(del.length?' −'+del.slice(0,3).join('·')+(del.length>3?' 외 '+(del.length-3):''):'')); });
+    return out.length?md(d)+' '+out.join(', '):''; }
+  window.dpImport=function(list){ list=Array.isArray(list)?list:[list]; var by={};
+    list.forEach(function(x){ var t=typeof x==='string'?x:String(x&&x.text||''); parseHub(t).forEach(function(r){ by[r.date]=r; }); });
+    var ds=Object.keys(by).sort(), out=[]; if(!ds.length) return out;
+    var v=rd(KEY)||{days:{},changes:[]}; v.days=v.days||{}; var H=rd(HK)||{days:{}}; H.days=H.days||{}; var td=kday(), now=new Date().toISOString(), ch=[];
+    ds.forEach(function(d){ var r=by[d], old=v.days[d], n=0; Object.keys(r.drv).forEach(function(k){ n+=r.drv[k].length; });
+      var same=!!(old&&JSON.stringify(old)===JSON.stringify(r.drv));
+      if(!same){ if(old&&d>=td){ var tx=diffDay(d,old,r.drv); if(tx) ch.push({at:now,date:d,text:tx}); }
+        v.days[d]=r.drv; H.days[d]=r.drv; pushFix(r); }
+      out.push({date:d, drv:Object.keys(r.drv).length, n:n, same:same}); });
+    var ks=Object.keys(v.days).sort(); while(ks.length>60) delete v.days[ks.shift()];
+    v.at=now; v.auto=Date.now(); v.changes=ch.concat(v.changes||[]).slice(0,40);
+    try{ localStorage.setItem(KEY, JSON.stringify(v)); localStorage.setItem(HK, JSON.stringify(H)); }catch(e){}
+    window.dispatchEvent(new Event('focus')); var b=$('dpCal'); if(b&&b.classList.contains('on')) draw();
+    return out; };
   /* 12-12 사용자: 카드 왼쪽(오늘 배차·날짜·다음) 누르면 홈 안 «오늘 배차» = 배차 달력을 오늘로 열고 그날 상세로 이동 (오른쪽 운행일정 변경은 HUB 그대로) */
   document.addEventListener('click', function(e){
     var l=e.target.closest&&e.target.closest('#dspRow .dsp-l'); if(!l||e.target.closest('.dpCalBtn,.hoTgs')) return;
