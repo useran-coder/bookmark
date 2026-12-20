@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="flow-ver" content="v5">
-<script>var FLOW_VER='v5';</script>
+<meta name="flow-ver" content="v6">
+<script>var FLOW_VER='v6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>홈페이지 데이터 흐름도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,6 +32,11 @@ h1{font-size:clamp(28px,3.4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:18px}
 .kpi div{background:var(--panel);padding:12px 14px}.kpi b{display:block;font-size:24px;line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
 .kpi .a b{color:var(--auto)}
+.kpi [data-kp]{cursor:pointer;transition:background .15s;position:relative}.kpi [data-kp]:hover{background:var(--card)}
+.kpi [data-kp]::after{content:'자세히 ›';position:absolute;top:12px;right:14px;font-size:12px;color:var(--mut)}
+.kpi [data-kp].on{background:var(--card);box-shadow:inset 0 -3px 0 var(--ink)}
+.kpi [data-kp]:focus-visible{outline:3px solid var(--up);outline-offset:-3px}
+.side .go{margin-top:12px;min-height:38px;font-size:13px}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin-top:16px}
 .board{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;position:relative}
 .board svg{display:block;width:100%;height:auto}
@@ -122,10 +127,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <h1>화면은 GitHub, 자료는 로그인 서버, 자동화는 4곳</h1>
 <p class="lead">업무분석도구 홈페이지로 모이는 자료의 위치와 흐름 · 선·점을 누르면 경로 설명 · 아래 시나리오로 실제 동작 재생</p>
 <div class="kpi">
-<div><b id="kGh">GitHub 14곳</b><span id="kGhS">저장 용량 190.1 MB / 1 GB · 19%</span></div>
-<div><b>서버 1곳</b><span>앱스스크립트 로그인 서버 · 모듈 7개</span></div>
-<div class="a"><b>자동 4곳</b><span>시장자료 07:07 · 배차 매시 · 생산일지 1분 · 팩스 폴더</span></div>
-<div><b>PC 저장소</b><span>브라우저마다 따로 · 서버로 맞춤</span></div>
+<div data-kp="gh" tabindex="0" role="button"><b id="kGh">GitHub 14곳</b><span id="kGhS">저장 용량 190.1 MB / 1 GB · 19%</span></div>
+<div data-kp="sv" tabindex="0" role="button"><b>서버 1곳</b><span>앱스스크립트 로그인 서버 · 모듈 7개</span></div>
+<div class="a" data-kp="auto" tabindex="0" role="button"><b>자동 4곳</b><span>시장자료 07:07 · 배차 매시 · 생산일지 1분 · 팩스 폴더</span></div>
+<div data-kp="pc" tabindex="0" role="button"><b>PC 저장소</b><span>브라우저마다 따로 · 서버로 맞춤</span></div>
 </div>
 </div></header>
 
@@ -419,6 +424,28 @@ document.getElementById('ghList').addEventListener('click',ev=>{const r=ev.targe
  const m=GHM[r.dataset.r];side.insertAdjacentHTML('afterbegin',`<p class="k" style="margin-bottom:8px"><span class="chip" style="color:var(--dep)">GitHub</span><b>${esc(r.dataset.r)}</b> → ${esc(m?m[0]:'분류 안 됨')}${r.dataset.n?'':' · 계통도에 없는 화면'}</p>`);
  document.getElementById('board').scrollIntoView({behavior:'smooth',block:'start'})});
 ghLoad(false);
+/* ---------- 위 요약 카드 4개 ---------- */
+const KP={
+ gh:{e:['d1','a6','g1','g2','g3'],n:['gh'],h:()=>{const c=(()=>{try{return JSON.parse(localStorage.getItem(GHK)||'null')}catch(e){return null}})()||GH0;const rs=c.repos.slice().sort((a,b)=>b.kb-a.kb),tot=rs.reduce((a,r)=>a+r.kb,0);
+  return `<h3>GitHub 저장소 ${rs.length}곳</h3><p class="k">화면 파일(HTML)만 · 공개 저장소 · 업무 자료는 없음</p><dl><dt>용량</dt><dd>${gsz(tot)} / 1 GB · ${(tot/GLIM*100).toFixed(1)}%</dd><dt>하는 일</dt><dd>GitHub Pages 로 각 도구 화면 제공 · 커밋 일자 = 홈 «마지막 업데이트»</dd></dl>
+  <ul>${rs.slice(0,6).map(r=>`<li><b>${esc(r.name)}</b> ${esc((GHM[r.name]||['분류 안 됨'])[0])} · ${gsz(r.kb)}</li>`).join('')}</ul><button class="go" data-go="ghList">저장소 14곳 전체 보기 ↓</button>`}},
+ sv:{e:['s1','s2','s3','s4','s5','s6','s7','s8','s9','i1','a5','h1','h2','h3','h4','h5','m1','a1','a2'],n:['gas'],h:()=>`<h3>앱스스크립트 로그인 서버</h3><p class="k">구글 앱스스크립트 1곳 · 자료는 구글 시트·드라이브</p><dl><dt>하는 일</dt><dd>모든 도구 로그인·권한 · PC 사이 자료 맞춤</dd><dt>모듈</dt><dd>7개 (한 서버 안)</dd></dl>
+  <ul>${GR.map(g=>`<li><b>${g[0]}</b> ${g[1]}</li>`).join('')}</ul><p class="note">비밀키·주소는 표시 안 함 · 로그인해야 자료 받음</p>`},
+ auto:{e:['a1','a2','a3','a4','a5','a6','i1'],n:['bot1','bot2'],h:()=>`<h3>자동으로 도는 곳 4곳</h3><p class="k">사람이 누르지 않아도 정해진 때 실행</p>
+  <ul><li><b>시장자료 · 매일 07:07</b><br>Claude 예약 작업 → 시세·뉴스 수집 → market_feed.json 커밋 → 홈 3시간마다 받음</li>
+  <li><b>배차 · 매시</b><br>배차 요약 루틴 → HUB 읽어 dispatch.gs → 홈 «오늘 배차» 20초마다</li>
+  <li><b>생산일지 · 1분</b><br>시트 수정 → rawuse.gs → 원자재 사용현황 1분마다</li>
+  <li><b>팩스 폴더 · 60초</b><br>드라이브 «주문서 팩스» 새 파일 → 주문서 매칭 대기열 (서버 om-v2 설치 확인 전)</li></ul>
+  <p class="note">+ Code Match 수주·출고 → 수불관리 자동 전달</p><button class="go" data-go="scBtns">▶ 시나리오로 재생</button>`},
+ pc:{e:['d2','p1'],n:['pc','home'],h:()=>`<h3>이 PC 브라우저 저장소</h3><p class="k">크롬 IndexedDB·localStorage · PC·브라우저마다 따로</p>
+  <dl><dt>공유 범위</dt><dd>같은 useran-coder.github.io 주소의 도구끼리 서로 읽음</dd><dt>주의</dt><dd>브라우저 기록·사이트 데이터 지우면 사라짐 → 서버에 올린 자료는 다시 받음</dd></dl>
+  <ul><li>매출·미수 자료 (IndexedDB)</li><li>매입 자료 (IndexedDB)</li><li>로그인 정보 — 도구끼리 공유</li><li>레포트 요약·시세·생산일지 캐시</li><li>«이 PC만» 자료: 매입의 매출·PD 파일, 품목분류</li></ul><button class="go" data-go="upL">파일 올리기 → 저장 위치 보기 ↓</button>`}};
+function kpOpen(k){stopPlay();const d=KP[k];document.querySelectorAll('.kpi [data-kp]').forEach(x=>x.classList.toggle('on',x.dataset.kp===k));
+ document.querySelectorAll('#sv .nd.sel').forEach(x=>x.classList.remove('sel'));setFocus(d.e,new Set(d.n));side.innerHTML=d.h();
+ if(innerWidth<1100)side.scrollIntoView({behavior:'smooth',block:'start'});else document.getElementById('board').scrollIntoView({behavior:'smooth',block:'start'})}
+document.querySelector('.kpi').addEventListener('click',ev=>{const c=ev.target.closest('[data-kp]');if(c)kpOpen(c.dataset.kp)});
+document.querySelector('.kpi').addEventListener('keydown',ev=>{const c=ev.target.closest('[data-kp]');if(c&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();kpOpen(c.dataset.kp)}});
+side.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 setTimeout(()=>{if(cur<0&&!S.classList.contains('dim'))play(0,true)},2500);
 }
 </script>
