@@ -6295,10 +6295,33 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
       out.push({month:String(m.month||''), days:m.days.length, n:tot, same:ch===0}); });
     var ks=Object.keys(v.days).sort(); while(ks.length>KEEP) delete v.days[ks.shift()];
     v.at=new Date().toISOString(); v.auto=Date.now();
+    /* 12-21 다른 PC·브라우저 공유: 들어온 달마다 서버 시각 기록 → push */
+    v.mt=v.mt||{}; list.forEach(function(m){ var mo=String(m&&m.month||''); if(/^\d{4}-\d\d$/.test(mo)){ v.mt[mo]=v.auto; MP[mo]=1; } });
+    (function(){ var ms={}; list.forEach(function(m){ (m&&m.days||[]).forEach(function(x){ var d=String(x&&x.date||''); if(/^\d{4}-\d\d-\d\d$/.test(d)&&!(m.month)){ ms[d.slice(0,7)]=1; } }); }); Object.keys(ms).forEach(function(mo){ v.mt[mo]=v.auto; MP[mo]=1; }); })();
     try{ (window.dbfLS&&window.dbfLS.set?window.dbfLS.set(KEY,JSON.stringify(v)):localStorage.setItem(KEY,JSON.stringify(v))); }
     catch(e){ out.push({month:'', days:0, n:0, same:false, err:'저장 실패 '+(e&&e.message||e)}); }
     try{ if(window.__homeCalRefresh) window.__homeCalRefresh(); }catch(e){}
+    if(any||Object.keys(MP).length) setTimeout(tick,50);
     return out; };
+  /* 12-21 사용자 «근태 자동 반영 요청했는데 안 보임»: 예약 작업이 넣은 자료가 그 브라우저 localStorage 에만 있었음
+     → 출고매칭 서버 숨은 기록 kind 'hrcal' id hrcal_YYYY-MM {month,t,days} 로 올리고, 다른 PC·브라우저는 20초마다 받아 그림 */
+  var MP={}, INF={};
+  function cmf(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db&&state.db.upload instanceof Map'))?w:null; }catch(e){ return null; } }
+  function wrv(v){ try{ (window.dbfLS&&window.dbfLS.set?window.dbfLS.set(KEY,JSON.stringify(v)):localStorage.setItem(KEY,JSON.stringify(v))); }catch(e){} }
+  function pushM(w,v,mo){ var days={}; Object.keys(v.days||{}).forEach(function(d){ if(d.slice(0,7)===mo) days[d]=v.days[d]; });
+    var t=+(v.mt&&v.mt[mo])||Date.now(), u={id:'hrcal_'+mo, kind:'hrcal', name:'근태 '+mo, rows:0, maxS:0, hidden:true, t:t, data:{month:mo, t:t, at:v.at||'', days:days}};
+    INF[mo]=1; try{ Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ delete MP[mo]; delete INF[mo]; try{ w.eval('state.db.upload').set(u.id,u); }catch(e){} }).catch(function(){ MP[mo]=1; delete INF[mo]; }); }catch(e){ MP[mo]=1; delete INF[mo]; } }
+  function tick(){ var w=cmf(); if(!w) return; var v=rd()||{days:{}}; v.days=v.days||{}; v.mt=v.mt||{}; var ch=false, srv={};
+    try{ w.eval('state.db.upload').forEach(function(u){ if(!u||u.kind!=='hrcal'||!u.data||!/^\d{4}-\d\d$/.test(u.data.month||'')) return; var mo=u.data.month, t=+u.data.t||0; srv[mo]=t;
+      if(t>(+v.mt[mo]||0)){ Object.keys(v.days).forEach(function(d){ if(d.slice(0,7)===mo) delete v.days[d]; }); var D=u.data.days||{}; Object.keys(D).forEach(function(d){ v.days[d]=D[d]; });
+        v.mt[mo]=t; if(!v.at||String(u.data.at||'')>String(v.at)){ v.at=u.data.at||v.at; v.auto=Math.max(+v.auto||0,t); } ch=true; } }); }catch(e){ return; }
+    if(ch){ wrv(v); try{ if(window.__homeCalRefresh) window.__homeCalRefresh(); }catch(e){} }
+    Object.keys(v.mt).forEach(function(mo){ if(!INF[mo]&&(MP[mo]||(srv[mo]||0)<(+v.mt[mo]||0))) pushM(w,v,mo); });
+    /* 옛 자료(달 시각 없음)도 한 번 올림 */
+    if(!Object.keys(v.mt).length&&Object.keys(v.days).length){ var ms={}; Object.keys(v.days).forEach(function(d){ ms[d.slice(0,7)]=1; }); Object.keys(ms).forEach(function(mo){ if(!srv[mo]){ v.mt[mo]=+v.auto||Date.now(); } }); wrv(v); } }
+  setTimeout(tick,4500); setInterval(tick,20000);
+  window.addEventListener('focus',function(){ setTimeout(tick,1500); });
+  window.__hrShareTick=tick;
 })();
 </script>
 
