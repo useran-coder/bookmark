@@ -5494,7 +5494,7 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
     document.getElementById('p0M').textContent=C.v==='m'?sd.getFullYear()+'년 '+(sd.getMonth()+1)+'월':C.v==='w'?(dOf(A).getMonth()+1)+'월 '+dOf(A).getDate()+'일 ~ '+(dOf(B).getMonth()+1)+'월 '+dOf(B).getDate()+'일':sd.getFullYear()+'년 '+(sd.getMonth()+1)+'월 '+sd.getDate()+'일 ('+WD[sd.getDay()]+')';
     document.querySelectorAll('#p0V button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===C.v); });
     document.getElementById('p0Src').textContent=C.src||'';
-    document.getElementById('p0Ly').innerHTML=LY.map(function(l){ return '<button type="button" data-ly="'+l[0]+'" class="'+(C.ly[l[0]]?'on':'')+'" style="--c:'+l[2]+'"><i></i>'+l[1]+'</button>'; }).join('')+'<button type="button" data-ly="h" class="'+(C.ly.h?'on':'')+'" style="--c:'+HRC+'"><i></i>근태</button>';
+    document.getElementById('p0Ly').innerHTML=LY.map(function(l){ return '<button type="button" data-ly="'+l[0]+'" title="클릭: 켜기/끄기 · Shift+클릭: 이것만 보기" class="'+(C.ly[l[0]]?'on':'')+'" style="--c:'+l[2]+'"><i></i>'+l[1]+'</button>'; }).join('')+'<button type="button" data-ly="h" title="클릭: 켜기/끄기 · Shift+클릭: 이것만 보기" class="'+(C.ly.h?'on':'')+'" style="--c:'+HRC+'"><i></i>근태</button>';
     var T={}, N={}, cs={}; LY.forEach(function(l){ T[l[0]]=0; N[l[0]]=0; cs[l[0]]={}; });
     Object.keys(M).forEach(function(d){ LY.forEach(function(l){ var k=l[0]; M[d][k].forEach(function(x){ T[k]+=+x.a||0; N[k]++; cs[k][x.c]=1; }); }); });
     var bRem=0, pRem=0, pLate=0; Object.keys(M).forEach(function(d){ if(d>=today){ bRem+=sum(M[d].b); pRem+=sum(M[d].p); } else pLate+=sum(M[d].p.filter(function(x){ return x.late; })); });
@@ -5549,12 +5549,17 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
     else C.sel=addD(C.sel,C.v==='w'?7*mv:mv);
     refresh(); }
   function setV(v){ C.v=v; try{ localStorage.setItem('dbf_home_cal_v',v); }catch(e){} refresh(); }
+  P0.addEventListener('mousedown',function(e){ if(e.shiftKey&&e.target.closest&&e.target.closest('[data-ly]')) e.preventDefault(); });
   P0.addEventListener('click',function(e){ var t=e.target, b;
     if((b=t.closest('[data-mv]'))){ move(+b.dataset.mv); return; }
     if((b=t.closest('#p0V [data-v]'))){ setV(b.dataset.v); return; }
     if((b=t.closest('[data-go]'))){ setV(b.dataset.go); return; }
     if((b=t.closest('#p0Qx'))){ var q=document.getElementById('p0Q'); q.value=''; C.q=''; render(); q.focus(); return; }
-    if((b=t.closest('[data-ly]'))){ var k=b.dataset.ly; C.ly[k]=C.ly[k]?0:1; try{ localStorage.setItem('dbf_home_cal_ly',JSON.stringify(C.ly)); }catch(_e){} render(); return; }
+    if((b=t.closest('[data-ly]'))){ var k=b.dataset.ly;
+      /* 12-21 사용자: Shift+클릭 = 이것만 보기 (이미 이것만 켜져 있으면 모두 켬) */
+      if(e.shiftKey){ var all=LY.map(function(l){ return l[0]; }).concat('h'), solo=all.every(function(x){ return x===k?C.ly[x]:!C.ly[x]; });
+        all.forEach(function(x){ C.ly[x]=solo?1:(x===k?1:0); }); try{ window.getSelection().removeAllRanges(); }catch(_e){} }
+      else C.ly[k]=C.ly[k]?0:1; try{ localStorage.setItem('dbf_home_cal_ly',JSON.stringify(C.ly)); }catch(_e){} render(); return; }
     if((b=t.closest('.c[data-d]'))){ var nd=b.dataset.d; if(nd!==C.sel){ C.sel=nd; render(); } } });
   P0.addEventListener('dblclick',function(e){ var b=e.target.closest('.c[data-d]'); if(b){ C.sel=b.dataset.d; setV('d'); } });
   var qT=0; document.getElementById('p0Q').addEventListener('input',function(e){ clearTimeout(qT); var v=e.target.value; qT=setTimeout(function(){ C.q=v; render(); },150); });
