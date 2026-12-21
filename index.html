@@ -6319,7 +6319,18 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     Object.keys(v.mt).forEach(function(mo){ if(!INF[mo]&&(MP[mo]||(srv[mo]||0)<(+v.mt[mo]||0))) pushM(w,v,mo); });
     /* 옛 자료(달 시각 없음)도 한 번 올림 */
     if(!Object.keys(v.mt).length&&Object.keys(v.days).length){ var ms={}; Object.keys(v.days).forEach(function(d){ ms[d.slice(0,7)]=1; }); Object.keys(ms).forEach(function(mo){ if(!srv[mo]){ v.mt[mo]=+v.auto||Date.now(); } }); wrv(v); } }
-  setTimeout(tick,4500); setInterval(tick,20000);
+  /* 12-21 사용자 «근태표시가 안됨»: 예약 작업이 자료를 넣자마자 탭을 닫아 출고매칭 서버로 올리기 전에 끝나 다른 PC에서 안 보였음
+     → ① 출고매칭 칸이 준비될 때까지 1.5초마다 다시 보고 ② window.__hrShareDone() 으로 «다 올렸는지» 기다릴 수 있게 함 */
+  function srvT(w){ var srv={}; try{ w.eval('state.db.upload').forEach(function(u){ if(u&&u.kind==='hrcal'&&u.data&&/^\d{4}-\d\d$/.test(u.data.month||'')) srv[u.data.month]=+u.data.t||0; }); }catch(e){ return null; } return srv; }
+  function need(){ var w=cmf(); if(!w) return -1; var srv=srvT(w); if(!srv) return -1; var mt=(rd()||{}).mt||{};
+    return Object.keys(mt).filter(function(mo){ return (srv[mo]||0)<(+mt[mo]||0); }).length; }
+  window.__hrShareDone=function(ms){ ms=+ms||90000; var t0=Date.now();
+    return new Promise(function(res){ (function loop(){ try{ tick(); }catch(e){} var n=need();
+      if(n===0) return res({ok:true, waited:Date.now()-t0});
+      if(Date.now()-t0>ms) return res({ok:false, pending:n<0?'출고매칭 로그인 안 됨':n, waited:Date.now()-t0});
+      setTimeout(loop,2000); })(); }); };
+  (function boot(n){ if(cmf()) return tick(); if((n||0)<60) return setTimeout(function(){ boot((n||0)+1); },1500); })(0);
+  setInterval(tick,20000);
   window.addEventListener('focus',function(){ setTimeout(tick,1500); });
   window.__hrShareTick=tick;
 })();
