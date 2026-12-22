@@ -4752,6 +4752,8 @@ html.thL .hoTg:hover{filter:brightness(.96)}
 html.thL #dpCal .dc-hd{background:#fff;border-bottom-color:#e5e7eb}
 #dpCal .dc-x{position:relative;z-index:31}
 body.dpOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* 12-22 사용자: 배차 달력 열면 오른쪽 스크롤바 2개 → 뒤 홈 화면 스크롤 잠금(달력 창 스크롤 1개만) */
+html:has(body.dpOpen),body.dpOpen{overflow:hidden!important}
 #dpCal .dc-hd b.t{font-size:17px}
 #dpCal .dc-nav{display:inline-flex;align-items:center;gap:6px}
 #dpCal .dc-nav button,#dpCal .dc-x{background:#15171b;border:1px solid var(--line);color:var(--text);border-radius:8px;height:30px;min-width:30px;padding:0 10px;font:inherit;font-size:13px;cursor:pointer}
