@@ -5812,6 +5812,7 @@ body.otOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!
 #otPop .ofl button.on{background:#111827;border-color:#111827;color:#fff}
 #otPop .ofl input{height:30px;border:1px solid #d1d5db;border-radius:7px;padding:0 10px;font:inherit;font-size:12.5px;width:220px;margin-left:auto}
 #otPop .otr{display:flex;align-items:flex-end;gap:6px;height:86px;padding:6px 4px 0;border-bottom:1px solid #e5e7eb;overflow-x:auto}
+#otPop .otr{margin-bottom:14px}
 #otPop .otr div{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10.5px;color:#6b7280;cursor:pointer}
 #otPop .otr div i{display:block;width:22px;background:#93c5fd;border-radius:3px 3px 0 0}
 #otPop .otr div.we i{background:#fdba74}
@@ -6155,6 +6156,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
       (T.cust.length&&T.cust[0].c.charAt(0)!=='('?' 주요 업체 <b>'+esc(T.cust[0].c)+'</b>('+T.cust[0].n+'명·'+hstr(T.cust[0].h)+').':'')+
       (T.proc.length?' 공정은 '+T.proc.slice(0,3).map(function(x){ return esc(x.p)+' '+x.n+'명'; }).join(', ')+' 순.':'')+
       ' 식사 중식 '+T.l+' · 석식 '+T.d+'명.'+(attS?' 근태: '+attS+'.':'')+'</div>';
+    h+=trend(v);
     h+='<div class="okp"><div data-kp="ot"><span>'+typ(CUR)+' 인원</span><b>'+otN+'<i> / '+T.hc+'명</i></b><i>참여율 '+rate+'%</i></div><div data-kp="h"><span>총 근무시간</span><b>'+hstr(T.h)+'</b><i>1인 평균 '+hstr(avg)+'</i></div>'+
       '<div data-kp="k"><span>수주 · 긴급'+(T.est?' (추정)':'')+'</span><b>'+(T.k['수주']||0)+' · <em style="color:#dc2626;font-style:normal">'+(T.k['긴급']||0)+'</em></b><i>재고 '+(T.k['재고']||0)+' · 지원 '+(T.k['지원']||0)+' · PD '+(T.k['PD']||0)+'</i></div>'+
       '<div data-kp="c"><span>작업 업체</span><b>'+T.cust.filter(function(c){ return c.c.charAt(0)!=='('; }).length+'<i> 곳</i></b><i>계획수량 '+(T.q?T.q.toLocaleString():'—')+'</i></div>'+
@@ -6191,7 +6193,6 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     /* 개인별 */
     h+='<h3>⑥ 개인별 상세</h3><div class="ofl noPr"><button type="button" data-fl="all"'+(FIL==='all'?' class="on"':'')+'>전체 '+S.R.length+'</button><button type="button" data-fl="ot"'+(FIL==='ot'?' class="on"':'')+'>'+typ(CUR)+'만 '+otN+'</button>'+(Object.keys(S.T.att).length?'<button type="button" data-fl="att"'+(FIL==='att'?' class="on"':'')+'>근태 이슈만</button>':'')+'<input type="search" id="otQ" placeholder="이름 · 업체 · 작업내역 찾기" value="'+esc(FQ)+'"></div>'+
       '<div class="otw"><table><thead><tr><th rowspan="2">소속</th><th rowspan="2">파트</th><th rowspan="2">성명</th><th rowspan="2">근태</th><th colspan="5">작업 종류'+(S.T.est?' (추정)':'')+'</th><th rowspan="2" class="l">업체명</th><th rowspan="2" class="l">작업 내역</th><th rowspan="2">계획<br>수량</th><th colspan="3">근무 시간</th><th colspan="2">식사'+(S.T.est?' (추정)':'')+'</th><th rowspan="2" class="l">비고</th></tr><tr>'+KINDS.map(function(k){ return '<th>'+k+'</th>'; }).join('')+'<th>시작</th><th>종료</th><th>실근무</th><th>중식</th><th>석식</th></tr></thead><tbody id="otRows">'+rowsHtml(S)+'</tbody></table></div>';
-    h+=trend(v);
     h+='<div class="ft">기준: '+typ(CUR)+' 인원 = HUB 잔/특근에 올라온 사람. 실근무 = 종료 − 시작 − 점심(12:00~13:00 겹친 시간). 정원 = 전사 조직도(방화문부자재·PD커버 부문)의 파트·라인 현원, 사람은 이름으로 조직도 라인에 맞추고 없으면 HUB 파트명으로 맞춤. HUB 에 작업 종류·식사 칸이 없으면 작업 내역(지원·긴급·재고 낱말, 업체 있으면 수주)과 근무시간(12~13시 포함 = 중식, 19시 넘김 = 석식)으로 추정. 업체가 여럿이면 시간·수량을 업체 수로 나눔. 주말 = 특근, 평일 = 잔업(공휴일 구분 없음).</div></div>';
     box.innerHTML=h; bind(); }
   function rowsHtml(S){ var q=FQ.toLowerCase().replace(/\s/g,'');
@@ -6217,9 +6218,10 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var nq=T.ot.filter(function(r){ return (r.k.indexOf('수주')>=0||r.k.indexOf('긴급')>=0) && !r.q; }); if(nq.length) li('b','계획수량',nq.length+'명 수주·긴급 작업에 계획수량 없음 — 실적 비교 불가');
     if(!out.length) li('g','양호','특이사항 없음');
     return out; }
-  function trend(v){ var ds=dates(v).filter(function(d){ return d<=CUR||!dayOf(v,CUR); }).slice(-21); if(ds.length<2) return '';
+  /* 12-22 사용자: 지난 날짜를 골라도 그 뒤 날짜까지 다 보이게(고른 날 이후를 자르지 않음) · 맨 위 KPI 카드 위로 옮김 */
+  function trend(v){ var all=dates(v), N=28, ci=all.indexOf(CUR), st=Math.max(0,all.length-N); if(ci>=0&&ci<st) st=Math.max(0,Math.min(ci-Math.floor(N/2),all.length-N)); var ds=all.slice(st,st+N); if(ds.length<2) return '';
     var S=ds.map(function(d){ var s=stat(dayOf(v,d)); return {d:d,n:s.T.ot.length,h:s.T.h}; }), mx=Math.max.apply(null,S.map(function(x){ return x.h; }))||1;
-    return '<h3>⑦ 최근 '+typ(CUR)+' 추이 <small>막대 = 근무시간 · 숫자 = 인원 · 누르면 그날 보고</small></h3><div class="otr">'+S.map(function(x){ return '<div class="'+(isWE(x.d)?'we':'')+(x.d===CUR?' cur':'')+'" data-go="'+x.d+'" title="'+md(x.d)+' '+x.n+'명 · '+hstr(x.h)+'"><b>'+x.n+'</b><i style="height:'+Math.max(3,Math.round(x.h/mx*52))+'px"></i>'+md(x.d).replace(/\(.\)/,'')+'</div>'; }).join('')+'</div>'; }
+    return '<h3>📈 최근 잔/특근 추이 <small>막대 = 근무시간 · 숫자 = 인원 · 누르면 그날 보고</small></h3><div class="otr">'+S.map(function(x){ return '<div class="'+(isWE(x.d)?'we':'')+(x.d===CUR?' cur':'')+'" data-go="'+x.d+'" title="'+md(x.d)+' '+x.n+'명 · '+hstr(x.h)+'"><b>'+x.n+'</b><i style="height:'+Math.max(3,Math.round(x.h/mx*52))+'px"></i>'+md(x.d).replace(/\(.\)/,'')+'</div>'; }).join('')+'</div>'; }
   function pasteHtml(){ return '<div class="opst noPr"><p><b>HUB 잔/특근 화면</b>(<a href="'+HUB+'?date='+CUR+'" target="_blank" rel="noopener">열기 ↗</a>)에서 <b>Ctrl+A → Ctrl+C</b> 한 뒤 아래 칸에 <b>Ctrl+V</b>. 표 머리(소속·파트·성명·근태·작업 종류·업체명·작업 내역·계획수량·시작/종료·중식/석식·비고)를 읽어 칸을 맞춤.</p>'+
       '<textarea id="otTx" placeholder="여기에 붙여넣기"></textarea><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">날짜 <input type="date" id="otDt" value="'+CUR+'"> <button type="button" class="pr" id="otRec">인식하기</button><button type="button" id="otSv" '+(PV?'':'disabled')+'>저장</button>'+(dayOf(rd(),CUR)?'<button type="button" id="otDel" style="margin-left:auto;color:#b91c1c">이 날 자료 지우기</button>':'')+'<button type="button" id="otPc">닫기</button></div><div class="pv" id="otPv">'+(PV?pvHtml():'')+'</div></div>'; }
   function pvHtml(){ var ot=PV.rows.filter(isOT).length, nh=PV.rows.filter(function(r){ return isOT(r)&&!hrs(r); }).length;
