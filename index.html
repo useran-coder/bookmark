@@ -5176,7 +5176,7 @@ body.dpOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!
     return out; };
   /* 12-12 사용자: 카드 왼쪽(오늘 배차·날짜·다음) 누르면 홈 안 «오늘 배차» = 배차 달력을 오늘로 열고 그날 상세로 이동 (오른쪽 운행일정 변경은 HUB 그대로) */
   document.addEventListener('click', function(e){
-    var l=e.target.closest&&e.target.closest('#dspRow .dsp-l'); if(!l||e.target.closest('.dpCalBtn,.hoTgs')) return;
+    var l=e.target.closest&&e.target.closest('#dspRow a.rb'); if(!l||e.target.closest('.dpCalBtn,.hoTgs')) return; /* 12-22 사용자: 오른쪽 운행일정 변경도 HUB 대신 배차 달력 (Ctrl+클릭 = HUB) */
     if(e.ctrlKey||e.metaKey||e.shiftKey) return;
     e.preventDefault(); e.stopPropagation(); open(); var bx=document.getElementById('dpCal'); if(bx) bx.scrollTop=0;
   }, true);
