@@ -5626,6 +5626,13 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
 /* 12-20 사용자 «잔/특근 현황 카드 + 생산관리 보고 팝업» — 팝업은 두 테마 모두 흰 보고서 */
 #otPop{position:fixed;inset:0;z-index:2147481000;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;padding:3vh 16px;overflow:auto}
 #otPop.on{display:flex}
+#otPop.ldg .ob{display:none}
+#otPop .otLd{display:none}
+#otPop.ldg .otLd{display:block;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--card,#16181d);border:1px solid var(--line,#2a2f37);border-radius:12px;padding:18px 22px;text-align:center;font-size:14px;color:var(--text,#e5e7eb);min-width:260px;box-shadow:0 18px 48px -12px rgba(0,0,0,.6)}
+#otPop .otLd .sp{width:26px;height:26px;margin:0 auto 10px;border:3px solid var(--line,#2a2f37);border-top-color:#facc15;border-radius:50%;animation:rpvSp .8s linear infinite}
+#otPop .otLd .tt{font-weight:700}
+#otPop .otLd .sm{font-size:12px;color:var(--sub,#94a3b8);margin-top:8px;min-height:16px}
+#otPop .otLd button{margin-top:10px;background:none;border:1px solid var(--line,#2a2f37);color:var(--sub,#94a3b8);border-radius:8px;padding:4px 12px;cursor:pointer;font:inherit;font-size:12px}
 body.otOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #otPop .ob{width:min(1320px,100%);background:#fff;color:#111827;border-radius:12px;box-shadow:0 24px 64px -12px rgba(15,23,42,.45);font-size:13px;line-height:1.45;color-scheme:light;margin-bottom:3vh}
 #otPop .ohd{position:sticky;top:-3vh;z-index:3;background:#fff;border-bottom:1px solid #e5e7eb;border-radius:12px 12px 0 0;padding:14px 20px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
@@ -6296,7 +6303,17 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var dl=$('otDel'); if(dl) dl.addEventListener('click',function(){ if(!confirm(md(CUR)+' 잔/특근 자료를 지울까요?')) return; var v=rd(); v.days[CUR]={t:Date.now(),del:1,rows:[]}; wr(v); push(CUR); PST=false; draw(); card(); });
     var pc=$('otPc'); if(pc) pc.addEventListener('click',function(){ PST=false; PV=null; draw(); }); }
   function save(d,rows,src){ var v=rd(); v.days[d]={t:Math.max(Date.now(),(+((v.days[d]||{}).t)||0)+1),src:src||'paste',rows:rows}; var ks=Object.keys(v.days).sort(); while(ks.length>120){ delete v.days[ks.shift()]; } wr(v); push(d); card(); }
-  function open(paste){ ocLoad(); var P=$('otPop'); CUR=pick(rd())||ymd(); FIL='all'; FQ=''; KSEL=''; MODE='d'; DVF=''; PST=!!paste||!dayOf(rd(),CUR); PV=null; P.classList.add('on'); P.setAttribute('aria-hidden','false'); document.body.classList.add('otOpen'); draw(); }
+  /* 12-22 사용자 «처음 열 때 자료 없는 상태로 오래 기다림 → 일일 수주현황처럼 로딩 화면»: 서버 자료(숨은 출고매칭)·조직도 준비될 때까지 로딩 상자, 준비되면 그때 날짜 골라 그림 */
+  var LDT=null, OPEN0=0;
+  function ready(){ var c=window.__homeCmState; var cm=!!(c&&(c.ok&&c.at)) || !!(c&&/로그인|오류/.test(c.why||'')); return {cm:cm, oc:!!OC||(OCT&&Date.now()-OCT>8000)}; }
+  function ldBox(){ var P=$('otPop'), b=P.querySelector('.otLd'); if(!b){ b=document.createElement('div'); b.className='otLd'; b.innerHTML='<div class="sp"></div><div class="tt">잔/특근 보고 준비 중…</div><div class="sm"></div><button type="button">닫기</button>'; b.querySelector('button').onclick=function(){ clearInterval(LDT); LDT=null; P.classList.remove('ldg'); close(); }; P.appendChild(b); } return b; }
+  function open(paste){ ocLoad(); var P=$('otPop'); FIL='all'; FQ=''; KSEL=''; MODE='d'; DVF=''; PV=null; P.classList.add('on'); P.setAttribute('aria-hidden','false'); document.body.classList.add('otOpen');
+    function go(){ clearInterval(LDT); LDT=null; P.classList.remove('ldg'); try{ tick(); }catch(e){} CUR=pick(rd())||ymd(); PST=!!paste||!dayOf(rd(),CUR); draw(); }
+    var r=ready(); if(paste||(r.cm&&r.oc)){ go(); return; }
+    try{ window.__homeCmFresh&&window.__homeCmFresh(true); }catch(e){}
+    var b=ldBox(), sm=b.querySelector('.sm'); OPEN0=Date.now(); P.classList.add('ldg'); clearInterval(LDT);
+    LDT=setInterval(function(){ var r2=ready(), el=Date.now()-OPEN0; sm.textContent=!r2.cm?'최신 자료 받는 중'+(el>6000?' ('+Math.round(el/1000)+'초)':''):!r2.oc?'전사 조직도 읽는 중':'그리는 중';
+      if((r2.cm&&r2.oc)||el>25000){ if(r2.cm) setTimeout(go,400); else go(); clearInterval(LDT); LDT=null; } },300); }
   function close(){ var P=$('otPop'); P.classList.remove('on'); P.setAttribute('aria-hidden','true'); document.body.classList.remove('otOpen'); }
   window.otOpen=open;
   /* 자동 루틴용: window.otPut({date:'YYYY-MM-DD', rows:[{소속,파트,성명,근태,작업종류,업체명,작업내역,계획수량,시작,종료,중식,석식,비고}]}) 또는 붙여넣기 글 */
