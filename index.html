@@ -6052,7 +6052,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var tn=0, th=0; P.forEach(function(x){ tn+=x.n; th+=x.h; });
     var dv={}; (DVF?statAll(dayOf(rd(),CUR)).G:S.G).forEach(function(g){ var k=dvOf(g.o||'기타'), d=dv[k]||(dv[k]={n:0,hc:0,h:0}); d.n+=g.ot.length; d.hc+=+g.hc||0; d.h+=+g.h||0; });
     return '<h3>📊 파트별 합계 <small>막대 = '+typ(CUR)+' 인원(연한 칸 = 정원) · 실근무 시간 · 색 = 본부</small></h3><div class="opc">'+
-      '<div class="opl">'+DVS.filter(function(k){ return dv[k]; }).map(function(k){ var d=dv[k]; return '<span class="dvk'+(DVF===k?' on':DVF?' dim':'')+'" data-dvf="'+k+'" title="눌러서 '+DVN[k]+'만 보기 · 다시 누르면 전체"><i style="background:'+DVC[k]+'"></i>'+DVN[k]+' <b>'+d.n+'</b>/'+d.hc+'명 · <b>'+hstr(d.h)+'</b></span>'; }).join('')+'<span class="t">합계 <b>'+tn+'</b>명 · <b>'+hstr(th)+'</b></span></div>'+
+      '<div class="opl">'+DVS.filter(function(k){ return dv[k]&&(!DVF||k===DVF); }).map(function(k){ var d=dv[k]; return '<span class="dvk'+(DVF===k?' on':DVF?' dim':'')+'" data-dvf="'+k+'" title="눌러서 '+DVN[k]+'만 보기 · 다시 누르면 전체"><i style="background:'+DVC[k]+'"></i>'+DVN[k]+' <b>'+d.n+'</b>/'+d.hc+'명 · <b>'+hstr(d.h)+'</b></span>'; }).join('')+'<span class="t">합계 <b>'+tn+'</b>명 · <b>'+hstr(th)+'</b></span></div>'+
       '<div class="opg"><div class="oph"><span></span><span>인원 / 정원</span><span>실근무 시간</span></div>'+
       P.map(function(x){ var c=DVC[x.dv]||'#64748b', r=x.hc?Math.round(x.n/x.hc*100):0, off=!x.n;
         return '<div class="opr'+(off?' off':'')+'"><span class="pn"><i style="background:'+c+'"></i>'+esc(x.o)+'</span>'+
@@ -6067,7 +6067,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var tn=0, tp=0, th=0; P.forEach(function(x){ tn+=x.np; tp+=x.pd; th+=x.h; });
     var dv={}; A0.Lo.forEach(function(l){ var k=dvOf(l.o||'기타'), d=dv[k]||(dv[k]={hc:0,P:{},pd:0,h:0}); d.hc+=+l.hc||0; d.pd+=l.pd; d.h+=l.h; Object.keys(l.P).forEach(function(n){ d.P[n]=1; }); });
     return '<h3>📊 파트별 합계 <small>막대 = 실인원(연한 칸 = 정원) · 총 실근무 · 색 = 본부 · 본부 이름 누르면 그 본부만</small></h3><div class="opc">'+
-      '<div class="opl">'+DVS.filter(function(k){ return dv[k]&&(dv[k].hc||dv[k].pd); }).map(function(k){ var d=dv[k]; return '<span class="dvk'+(DVF===k?' on':DVF?' dim':'')+'" data-dvf="'+k+'" title="눌러서 '+DVN[k]+'만 보기 · 다시 누르면 전체"><i style="background:'+DVC[k]+'"></i>'+DVN[k]+' 실인원 <b>'+Object.keys(d.P).length+'</b>/'+d.hc+'명 · 연인원 '+d.pd+' · <b>'+hstr(d.h)+'</b></span>'; }).join('')+'<span class="t">합계 실인원 <b>'+tn+'</b>명 · 연인원 '+tp+' · <b>'+hstr(th)+'</b></span></div>'+
+      '<div class="opl">'+DVS.filter(function(k){ return dv[k]&&(dv[k].hc||dv[k].pd)&&(!DVF||k===DVF); }).map(function(k){ var d=dv[k]; return '<span class="dvk'+(DVF===k?' on':DVF?' dim':'')+'" data-dvf="'+k+'" title="눌러서 '+DVN[k]+'만 보기 · 다시 누르면 전체"><i style="background:'+DVC[k]+'"></i>'+DVN[k]+' 실인원 <b>'+Object.keys(d.P).length+'</b>/'+d.hc+'명 · 연인원 '+d.pd+' · <b>'+hstr(d.h)+'</b></span>'; }).join('')+'<span class="t">합계 실인원 <b>'+tn+'</b>명 · 연인원 '+tp+' · <b>'+hstr(th)+'</b></span></div>'+
       '<div class="opg"><div class="oph"><span></span><span>실인원 / 정원</span><span>총 실근무 시간</span></div>'+
       P.map(function(x){ var c=DVC[x.dv]||'#64748b', r=x.hc?Math.round(x.np/x.hc*100):0, off=!x.pd;
         return '<div class="opr'+(off?' off':'')+'"><span class="pn"><i style="background:'+c+'"></i>'+esc(x.o)+'</span>'+
@@ -6102,18 +6102,20 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var h='<h3>🧩 작업 종류별 통계 <small>'+(per?'연인원 기준 · ':'')+'작업 종류는 작업 내역으로 추정 · 한 사람이 여러 종류면 시간·수량을 나눔</small></h3><div class="oksc">'+
       '<div class="okl"><span class="lb">시간 비중</span>'+kStack(sh,'h')+'</div><div class="okl"><span class="lb">'+(per?'연인원':'인원')+' 비중</span>'+kStack(sn,'n')+'</div>'+
       '<div class="okg">'+KA.L.map(function(o){ return '<span><i style="background:'+KC[o.k]+'"></i>'+o.k+' <b>'+o.n+'</b>'+(per?'':'명')+' · <b>'+hstr(o.h)+'</b> ('+(T.h?Math.round(o.h/T.h*100):0)+'%)</span>'; }).join('')+'</div></div>';
-    h+='<div class="otw"><table><thead><tr><th class="l">작업 종류</th>'+(per?'<th>일수</th><th>연인원</th><th>실인원</th>':'<th>인원</th>')+'<th>인원 비중</th><th>실근무</th><th>시간 비중</th><th>1인당</th><th>계획수량</th>'+DVS.map(function(d){ return '<th>'+DVN[d].replace(/본부|\(SCM\)/g,'')+'</th>'; }).join('')+'<th class="l">주요 업체</th></tr></thead><tbody>'+
+    h+='<div class="otw"><table><thead><tr><th class="l">작업 종류</th>'+(per?'<th>일수</th><th>연인원</th><th>실인원</th>':'<th>인원</th>')+'<th>인원 비중</th><th>실근무</th><th>시간 비중</th><th>1인당</th><th>계획수량</th>'+DVX().map(function(d){ return '<th>'+DVN[d].replace(/본부|\(SCM\)/g,'')+'</th>'; }).join('')+'<th class="l">주요 업체</th></tr></thead><tbody>'+
       KA.L.map(function(o){ var np=Object.keys(o.P).length, cl=Object.keys(o.c).sort(function(a,b){ return o.c[b]-o.c[a]; });
         return '<tr><td class="l"><i class="okdt" style="background:'+KC[o.k]+'"></i><b>'+o.k+'</b></td>'+(per?'<td>'+Object.keys(o.d).length+'</td><td>'+o.n+'</td><td>'+np+'</td>':'<td>'+o.n+'</td>')+
           '<td>'+(T.n?Math.round(o.n/T.n*100):0)+'%</td><td>'+hstr(o.h)+'</td><td>'+(T.h?Math.round(o.h/T.h*100):0)+'%</td><td>'+hstr(np?o.h/np:0)+'</td><td>'+(o.q?Math.round(o.q).toLocaleString():'·')+'</td>'+
-          DVS.map(function(d){ return '<td>'+(o.dv[d]||'·')+'</td>'; }).join('')+'<td class="l">'+esc(cl.slice(0,3).join(', '))+(cl.length>3?' 외 '+(cl.length-3):'')+'</td></tr>'; }).join('')+
-      '<tr class="tot"><td class="l">합계</td>'+(per?'<td>'+KA.nd+'</td><td>'+T.n+'</td><td></td>':'<td>'+T.n+'</td>')+'<td>100%</td><td>'+hstr(T.h)+'</td><td>100%</td><td></td><td></td>'+DVS.map(function(){ return '<td></td>'; }).join('')+'<td></td></tr></tbody></table></div>';
+          DVX().map(function(d){ return '<td>'+(o.dv[d]||'·')+'</td>'; }).join('')+'<td class="l">'+esc(cl.slice(0,3).join(', '))+(cl.length>3?' 외 '+(cl.length-3):'')+'</td></tr>'; }).join('')+
+      '<tr class="tot"><td class="l">합계</td>'+(per?'<td>'+KA.nd+'</td><td>'+T.n+'</td><td></td>':'<td>'+T.n+'</td>')+'<td>100%</td><td>'+hstr(T.h)+'</td><td>100%</td><td></td><td></td>'+DVX().map(function(){ return '<td></td>'; }).join('')+'<td></td></tr></tbody></table></div>';
     if(per){ var rows=KA.per;
       if(per===2){ var mm={}; rows.forEach(function(x){ var m=x.d.slice(0,7), o=mm[m]||(mm[m]={d:m,k:{},n:0,days:0}); o.n+=x.n; if(x.n) o.days++; Object.keys(x.k).forEach(function(k){ o.k[k]=(o.k[k]||0)+x.k[k]; }); }); rows=Object.keys(mm).sort().map(function(m){ return mm[m]; }); }
       else rows=rows.filter(function(x){ return x.n; });
       h+='<div class="otw" style="margin-top:8px"><table><thead><tr><th class="l">'+(per===2?'월':'날짜')+'</th>'+KINDS.map(function(k){ return '<th><i class="okdt" style="background:'+KC[k]+'"></i>'+k+'</th>'; }).join('')+(KA.L.some(function(o){ return o.k==='미분류'; })?'<th>미분류</th>':'')+'<th>합계</th><th class="l" style="width:36%">구성</th></tr></thead><tbody>'+
         rows.map(function(x){ return '<tr'+(per===2?' data-gm="1" data-gd="'+x.d+'-01"':' data-gd="'+x.d+'"')+'><td class="l">'+(per===2?(+x.d.slice(5))+'월':md(x.d))+'</td>'+KINDS.map(function(k){ return '<td>'+(x.k[k]||'·')+'</td>'; }).join('')+(KA.L.some(function(o){ return o.k==='미분류'; })?'<td>'+(x.k['미분류']||'·')+'</td>':'')+'<td><b>'+x.n+'</b></td><td class="l">'+kStack(x.k,'n')+'</td></tr>'; }).join('')+'</tbody></table></div>'; }
     return h; }
+  function dvTag(){ return DVF?'<b style="color:'+DVC[DVF]+'">['+DVN[DVF]+']</b> ':''; }
+  function DVX(){ return DVF?[DVF]:DVS; } /* 12-23 본부 고르면 본부별 열도 그 본부만 */
   function statAll(day){ var k=DVF; DVF=''; try{ return stat(day); } finally{ DVF=k; } }
   function dvfBar(){ return DVF?'<div class="odvf noPr" style="--dc:'+DVC[DVF]+'"><b>🔎 '+DVN[DVF]+'만 보는 중</b><span>숫자·표·그래프 모두 이 본부 자료 · 본부 카드를 다시 누르면 전체</span><button type="button" data-dvf="">✕ 전체 보기</button></div>':''; }
   function stat(day){
@@ -6143,7 +6145,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     return {G:G,T:T,R:R,full:full,noOC:noOC}; }
   function weekOf(v,d){ var x=dt(d), w=(x.getDay()+6)%7, a=new Date(x); a.setDate(x.getDate()-w); var out=[]; for(var i=0;i<7;i++){ var y=new Date(a); y.setDate(a.getDate()+i); out.push(ymd(y)); } return out; }
   function weekSum(v,d){ var ds=weekOf(v,d).filter(function(x){ return x<=d && dayOf(v,x); }), P={};
-    ds.forEach(function(x){ dayOf(v,x).rows.map(fixRow).filter(Boolean).forEach(function(r){ var h=hrs(r); if(!h) return; var l=ocLine(r), pp=l?(l.p==='파트장·직속'||l.p==='—'?shortO(l.o)+(l.p==='—'?'':' 직속'):l.p):r.p, k=ns(r.n), o=P[k]||(P[k]={n:r.n,p:pp,h:0,c:0}); o.h+=h; o.c++; }); });
+    ds.forEach(function(x){ dayOf(v,x).rows.map(fixRow).filter(Boolean).forEach(function(r){ var h=hrs(r); if(!h) return; var l=ocLine(r); if(DVF&&dvOf(l?l.o:r.o)!==DVF) return; /* 12-23 본부 고르면 그 본부 사람만 */ var pp=l?(l.p==='파트장·직속'||l.p==='—'?shortO(l.o)+(l.p==='—'?'':' 직속'):l.p):r.p, k=ns(r.n), o=P[k]||(P[k]={n:r.n,p:pp,h:0,c:0}); o.h+=h; o.c++; }); });
     return {days:ds, list:Object.keys(P).map(function(k){ return P[k]; }).sort(function(a,b){ return b.h-a.h; })}; }
 
   /* ── 홈 카드 ── */
@@ -6193,7 +6195,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var kt=KINDS.filter(function(k){ return T.k[k]; }).sort(function(a,b){ return T.k[b]-T.k[a]; });
     var attS=Object.keys(T.att).map(function(a){ return a+' '+T.att[a]+'명'; }).join(', ');
     h+='<div class="omt">자료: HUB 잔/특근 · '+(day.src==='auto'?'HUB 자동 반영':day.src==='json'?'자동 입력':'붙여넣기')+' '+hm(day.t)+' · 예약 평일 '+SCHED.join('·')+(rd().auto?' (마지막 자동 '+hm(rd().auto)+')':'')+(function(){ var c=window.__homeCmState; return !c?'':c.ok?' · 서버 받음 '+hm(c.at):' · <b style="color:#dc2626">⚠ '+esc(c.why||'서버 연결 안 됨')+' — 다른 PC 와 다를 수 있음</b>'; })()+' · 정원 '+(S.noOC?'조직도를 못 읽어 '+typ(CUR)+' 인원 기준':esc(OCSRC)+' 생산 부문 현원 '+T.hc+'명')+(T.est?' · 작업종류·식사는 작업 내역·시간으로 추정':'')+'</div>';
-    h+='<div class="osum">'+md(CUR)+' '+typ(CUR)+' <b>'+otN+'명</b>(정원 '+T.hc+'명 중 '+rate+'%), 총 <b>'+hstr(T.h)+'</b>(1인 평균 '+hstr(avg)+').'+
+    h+='<div class="osum">'+dvTag()+md(CUR)+' '+typ(CUR)+' <b>'+otN+'명</b>(정원 '+T.hc+'명 중 '+rate+'%), 총 <b>'+hstr(T.h)+'</b>(1인 평균 '+hstr(avg)+').'+
       (top&&top.ot.length?' 인원은 <b>'+esc(top.o+' '+top.p)+' '+top.ot.length+'명</b>이 가장 많음.':'')+
       (kt.length?' 작업은 '+kt.map(function(k){ return k+' '+T.k[k]+'명'; }).join(', ')+'.':'')+
       (T.cust.length&&T.cust[0].c.charAt(0)!=='('?' 주요 업체 <b>'+esc(T.cust[0].c)+'</b>('+T.cust[0].n+'명·'+hstr(T.cust[0].h)+').':'')+
@@ -6303,7 +6305,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var nd=A.ds.length, top=A.pl[0], tl=A.Lo.slice().sort(function(a,b){ return b.h-a.h; })[0], tc=A.cl.filter(function(c){ return c.c.charAt(0)!=='('; })[0];
     var w12=A.pl.reduce(function(a,p){ return a+p.w12; },0), w12p=A.pl.filter(function(p){ return p.w12; }).length;
     h+='<div class="omt">기간 '+Rg.a+' ~ '+Rg.b+' · 자료 '+nd+'일(잔업 '+A.dOT+'일 · 특근 '+A.dWE+'일) · 연인원 = 날마다 인원 합 · 실인원 = 한 번 이상 나온 사람 수 · 정원 = 전사 조직도 현원</div>';
-    h+='<div class="osum">'+Rg.lb+' 잔/특근 <b>'+nd+'일</b>, 연인원 <b>'+A.pd+'명</b>(실인원 '+A.np+'명), 총 <b>'+hstr(A.h)+'</b>(잔업 '+hstr(A.hOT)+' · 특근 '+hstr(A.hWE)+'). 1인당 평균 '+hstr(A.np?A.h/A.np:0)+', 하루 평균 '+(Math.round(A.pd/nd*10)/10)+'명.'+
+    h+='<div class="osum">'+dvTag()+Rg.lb+' 잔/특근 <b>'+nd+'일</b>, 연인원 <b>'+A.pd+'명</b>(실인원 '+A.np+'명), 총 <b>'+hstr(A.h)+'</b>(잔업 '+hstr(A.hOT)+' · 특근 '+hstr(A.hWE)+'). 1인당 평균 '+hstr(A.np?A.h/A.np:0)+', 하루 평균 '+(Math.round(A.pd/nd*10)/10)+'명.'+
       (top?' 가장 많은 사람 <b>'+esc(top.n)+'</b>('+hstr(top.h)+', '+top.d+'일).':'')+(tl&&tl.h?' 가장 많은 라인 <b>'+esc(tl.o+' '+(tl.p==='—'?'':tl.p))+'</b>('+hstr(tl.h)+').':'')+(tc?' 주요 업체 <b>'+esc(tc.c)+'</b>('+hstr(tc.h)+').':'')+
       (w12?' <b style="color:#dc2626">주 12시간 초과 '+w12p+'명('+w12+'주)</b> — 연장근로 한도 확인 필요.':' 주 12시간 초과 없음.')+'</div>';
     h+='<div class="okp"><div><span>자료 일수</span><b>'+nd+'<i> 일</i></b><i>잔업 '+A.dOT+' · 특근 '+A.dWE+'</i></div><div><span>연인원</span><b>'+A.pd+'<i> 명</i></b><i>실인원 '+A.np+'명 / 정원 '+A.hc+'</i></div>'+
@@ -6321,10 +6323,10 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     else { var dl=[]; if(MODE==='w'){ for(var di=0;di<7;di++) dl.push(addD(Rg.a,di)); } else dl=A.ds.map(function(x){ return x.d; });
       dl.forEach(function(d){ var x=A.ds.filter(function(y){ return y.d===d; })[0]; B.push({lb:md(d),t:typ(d),n:x?x.n:0,h:x?x.h:0,dv:x?x.dv:{},go:x?d:'',we:isWE(d)}); }); }
     var mx=Math.max.apply(null,B.map(function(b){ return b.h; }).concat([1]));
-    h+='<h3>① '+(MODE==='y'?'월별':'일자별')+' 추이 <small>'+(MODE==='y'?'누르면 그 달 월간 통계':'누르면 그날 보고')+'</small></h3><div class="otw"><table><thead><tr><th rowspan="2">'+(MODE==='y'?'월':'날짜')+'</th><th rowspan="2">'+(MODE==='y'?'자료':'구분')+'</th><th rowspan="2">'+(MODE==='y'?'연인원':'인원')+'</th><th rowspan="2" colspan="2">실근무</th>'+DVS.map(function(d){ return '<th colspan="2" style="color:'+DVC[d]+'">'+DVN[d]+'</th>'; }).join('')+'</tr><tr>'+DVS.map(function(){ return '<th>인원</th><th>시간</th>'; }).join('')+'</tr></thead><tbody>'+
+    h+='<h3>① '+(MODE==='y'?'월별':'일자별')+' 추이 <small>'+(MODE==='y'?'누르면 그 달 월간 통계':'누르면 그날 보고')+'</small></h3><div class="otw"><table><thead><tr><th rowspan="2">'+(MODE==='y'?'월':'날짜')+'</th><th rowspan="2">'+(MODE==='y'?'자료':'구분')+'</th><th rowspan="2">'+(MODE==='y'?'연인원':'인원')+'</th><th rowspan="2" colspan="2">실근무</th>'+DVX().map(function(d){ return '<th colspan="2" style="color:'+DVC[d]+'">'+DVN[d]+'</th>'; }).join('')+'</tr><tr>'+DVX().map(function(){ return '<th>인원</th><th>시간</th>'; }).join('')+'</tr></thead><tbody>'+
       B.map(function(b){ return '<tr'+(b.go?' data-gd="'+b.go+'"'+(b.gm?' data-gm="1"':''):' class="emp0"')+'><td'+(b.we?' style="color:#c2410c;font-weight:700"':'')+'>'+b.lb+'</td><td>'+(b.go?b.t:'')+'</td><td class="n"><b>'+(b.n||z)+'</b></td><td class="n">'+(b.h?hstr(b.h):z)+'</td><td class="l" style="width:150px">'+(b.h?'<span class="bar" style="width:'+Math.round(b.h/mx*140)+'px;background:'+(b.we?'#f97316':'#3b82f6')+'"></span>':'')+'</td>'+
-        DVS.map(function(d){ var q=b.dv[d]; return '<td class="n">'+(q?q.n:z)+'</td><td class="n">'+(q?hstr(q.h):z)+'</td>'; }).join('')+'</tr>'; }).join('')+
-      '<tr class="tot"><td>합계</td><td>'+nd+'일</td><td class="n">'+A.pd+'</td><td class="n">'+hstr(A.h)+'</td><td></td>'+DVS.map(function(d){ var y=A.dv[d]; return '<td class="n">'+(y?y.pd:0)+'</td><td class="n">'+(y?hstr(y.h):'—')+'</td>'; }).join('')+'</tr></tbody></table></div>';
+        DVX().map(function(d){ var q=b.dv[d]; return '<td class="n">'+(q?q.n:z)+'</td><td class="n">'+(q?hstr(q.h):z)+'</td>'; }).join('')+'</tr>'; }).join('')+
+      '<tr class="tot"><td>합계</td><td>'+nd+'일</td><td class="n">'+A.pd+'</td><td class="n">'+hstr(A.h)+'</td><td></td>'+DVX().map(function(d){ var y=A.dv[d]; return '<td class="n">'+(y?y.pd:0)+'</td><td class="n">'+(y?hstr(y.h):'—')+'</td>'; }).join('')+'</tr></tbody></table></div>';
     h+=kSec(kAgg(v,A.ds.map(function(x){ return x.d; })),MODE==='y'?2:1);
     /* ② 라인별 누계 */
     var oSp={}; A.Lo.forEach(function(l){ oSp[l.o]=(oSp[l.o]||0)+1; }); var dn={}, gi=0, mxl=Math.max.apply(null,A.Lo.map(function(l){ return l.h; }).concat([1]));
