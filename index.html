@@ -2589,10 +2589,12 @@ button,input,select,textarea{font-family:inherit}
       if(cs.display==='none'){ B[i].setAttribute('style','display:none'); continue; }
       var fl=arRgb(cs.fill), sk=arRgb(cs.stroke);
       var fill=cs.fill, stroke=cs.stroke;
-      if(fl && fl[3]>0){ var L=arLum(fl); if(t==='text'||t==='tspan'){ if(L<0.45) fill=L<0.3?'#d1d5db':'#9aa0a8'; } else if(L>0.93) fill='#0b0c0e'; }
+      if(fl && fl[3]>0){ var L=arLum(fl); if(t==='text'||t==='tspan'){ if(L<0.45){ var ch=Math.max(fl[0],fl[1],fl[2])-Math.min(fl[0],fl[1],fl[2]); fill=ch>60?'rgb('+fl.slice(0,3).map(function(v){ return Math.round(v+(255-v)*0.55); }).join(',')+')':(L<0.3?'#d1d5db':'#9aa0a8'); } } else if(L>0.93) fill='#0b0c0e'; }
       if(sk && sk[3]>0){ var L2=arLum(sk); if(L2>0.85) stroke=(t==='line'||t==='path')?'#2a2f37':'#0b0c0e'; }
       if(t!=='svg' && t!=='g'){ st.push('fill:'+fill, 'stroke:'+stroke); if(cs.strokeWidth) st.push('stroke-width:'+cs.strokeWidth); if(cs.strokeDasharray && cs.strokeDasharray!=='none') st.push('stroke-dasharray:'+cs.strokeDasharray); }
-      if(t==='text'||t==='tspan'){ st.push('font-size:'+cs.fontSize, 'font-weight:'+cs.fontWeight); }
+      if(t==='text'||t==='tspan'){ st.push('font-size:'+cs.fontSize, 'font-weight:'+cs.fontWeight);
+        /* 12-22 사용자 «수금예상·결제일 기준 미수 고르면 금액 안 보이고 뭉개짐»: 부각 글자의 흰 테두리(paint-order:stroke)가 복제 때 빠져 검은 테두리가 글자 위에 그려졌음 → 순서·모서리도 옮김 */
+        if(cs.paintOrder&&cs.paintOrder!=='normal') st.push('paint-order:'+cs.paintOrder); if(cs.strokeLinejoin&&cs.strokeLinejoin!=='miter') st.push('stroke-linejoin:'+cs.strokeLinejoin); }
       if(cs.opacity!=='1') st.push('opacity:'+cs.opacity);
       B[i].setAttribute('style', st.join(';'));
       B[i].removeAttribute('class');
