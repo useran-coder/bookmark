@@ -5945,7 +5945,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
   var SCHED=['08:00','17:00'];
   function nextRun(){ var n=new Date(); for(var i=0;i<8;i++){ var d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i), w=d.getDay(); if(w===0||w===6) continue;
       for(var j=0;j<SCHED.length;j++){ var a=SCHED[j].split(':'), t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+a[0],+a[1]); if(t>n) return t; } } return null; }
-  function cmBad(){ var c=window.__homeCmState; return c&&!c.ok&&/로그인|오류/.test(c.why||'')?c.why:''; }
+  function cmBad(){ if(SHARE_ERR) return SHARE_ERR; var c=window.__homeCmState; return c&&!c.ok&&/로그인|오류/.test(c.why||'')?c.why:''; }
   function updTxt(v,day){ var bad=cmBad(); if(bad) return '<span class="otBad" title="이 PC 는 서버에서 새 자료를 못 받는 중 — 홈 위 «일일 수주현황» 카드를 눌러 출고매칭 로그인">⚠ '+bad+' · 다른 PC 와 다를 수 있음</span>';
     var a=+v.auto||0, nx=nextRun(), td=ymd(), nd=nx?ymd(nx):'';
     var nt=nx?(nd===td?'오늘 ':nd===ymd(new Date(Date.now()+864e5))?'내일 ':(nx.getMonth()+1)+'/'+nx.getDate()+' ')+p2(nx.getHours())+':'+p2(nx.getMinutes()):'';
@@ -6202,7 +6202,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var sv=$('otSv'); if(sv) sv.addEventListener('click',function(){ if(!PV||!PV.rows.length) return; var dd=$('otDt').value||PV.date; save(dd,PV.rows,'paste'); CUR=dd; PST=false; PV=null; draw(); });
     var dl=$('otDel'); if(dl) dl.addEventListener('click',function(){ if(!confirm(md(CUR)+' 잔/특근 자료를 지울까요?')) return; var v=rd(); v.days[CUR]={t:Date.now(),del:1,rows:[]}; wr(v); push(CUR); PST=false; draw(); card(); });
     var pc=$('otPc'); if(pc) pc.addEventListener('click',function(){ PST=false; PV=null; draw(); }); }
-  function save(d,rows,src){ var v=rd(); v.days[d]={t:Date.now(),src:src||'paste',rows:rows}; var ks=Object.keys(v.days).sort(); while(ks.length>120){ delete v.days[ks.shift()]; } wr(v); push(d); card(); }
+  function save(d,rows,src){ var v=rd(); v.days[d]={t:Math.max(Date.now(),(+((v.days[d]||{}).t)||0)+1),src:src||'paste',rows:rows}; var ks=Object.keys(v.days).sort(); while(ks.length>120){ delete v.days[ks.shift()]; } wr(v); push(d); card(); }
   function open(paste){ ocLoad(); var P=$('otPop'); CUR=pick(rd())||ymd(); FIL='all'; FQ=''; KSEL=''; MODE='d'; PST=!!paste||!dayOf(rd(),CUR); PV=null; P.classList.add('on'); P.setAttribute('aria-hidden','false'); document.body.classList.add('otOpen'); draw(); }
   function close(){ var P=$('otPop'); P.classList.remove('on'); P.setAttribute('aria-hidden','true'); document.body.classList.remove('otOpen'); }
   window.otOpen=open;
@@ -6215,29 +6215,56 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
       var v=rd(), old=v.days[d], same=!!(old&&!old.del&&JSON.stringify(old.rows)===JSON.stringify(rows));
       if(!same) save(d,rows,'auto'); out.push({date:d,n:rows.length,same:same}); });
     if(out.some(function(o){ return o.n; })){ var va=rd(); va.auto=Date.now(); wr(va); pushAuto(); card(); }
-    return new Promise(function(res){ var k=0; (function w(){ var pend=out.some(function(o){ return o.n&&!o.same&&(PEND[o.date]||INFL[o.date]); });
-      if(pend&&k++<15){ setTimeout(w,2000); return; } out.forEach(function(o){ if(o.n) o.server=o.same||!(PEND[o.date]||INFL[o.date]); }); res(out); })(); }); };
+    return new Promise(function(res){ var k=0; (function waitShared(){ tick(); var w=cmf(), v=rd();
+      var pend=out.some(function(o){ return o.n&&(!w||!v.days[o.date]||!sharedDay(w,o.date,v.days[o.date])||!sharedAuto(w,+v.auto)); });
+      if(pend&&k++<22){ setTimeout(waitShared,2000); return; }
+      out.forEach(function(o){ if(o.n){ o.server=!!(w&&v.days[o.date]&&sharedDay(w,o.date,v.days[o.date])&&sharedAuto(w,+v.auto)); if(!o.server) o.error=SHARE_ERR||'서버 공유 대기 중'; } }); res(out); })(); }); };
   window.otPut=function(x){ var p=typeof x==='string'?parse(x,ymd()):{date:x&&x.date||ymd(),rows:((x&&x.rows)||[]).map(fromObj).filter(Boolean)}; if(p.rows.length) save(p.date,p.rows,typeof x==='string'?'paste':'json'); return p.rows.length; };
   window.__otParse=parse;
 
-  /* ── PC 간 공유: 출고매칭 서버 숨은 기록 kind 'otday' ── */
-  var PEND={}, INFL={};
-  function cmf(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db&&state.db.upload instanceof Map'))?w:null; }catch(e){ return null; } }
-  function push(d){ var w=cmf(), v=rd(), x=v.days[d]; if(!x) return; if(!w){ PEND[d]=1; return; }
-    try{ var u={id:'otday_'+d, kind:'otday', name:'잔/특근 '+d, rows:0, maxS:0, hidden:true, t:x.t, data:{date:d, t:x.t, src:x.src||'', del:x.del?1:0, rows:x.rows||[]}};
-      INFL[d]=1; Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ delete PEND[d]; delete INFL[d]; try{ w.eval('state.db.upload').set(u.id,u); }catch(e){} }).catch(function(){ PEND[d]=1; delete INFL[d]; }); }catch(e){ PEND[d]=1; } }
-  var AUP=0;
-  function pushAuto(){ var w=cmf(), a=+rd().auto||0; if(!a) return; if(!w){ AUP=1; return; }
-    try{ var u={id:'otday_auto', kind:'otauto', name:'잔/특근 자동 반영', rows:0, maxS:0, hidden:true, t:a, data:{t:a}};
-      Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ AUP=0; try{ w.eval('state.db.upload').set(u.id,u); }catch(e){} }).catch(function(){ AUP=1; }); }catch(e){ AUP=1; } }
-  function tick(){ var w=cmf(); if(!w) return; var v=rd(), ch=false, srv={};
-    try{ w.eval('state.db.upload').forEach(function(u){ if(u&&u.kind==='otauto'&&u.data){ var at=+u.data.t||0; if(at>(+v.auto||0)){ v.auto=at; ch=true; } else if(at<(+v.auto||0)) AUP=1; return; }
-      if(!u||u.kind!=='otday'||!u.data||!u.data.date) return; var d=u.data.date; srv[d]=+u.data.t||0; var l=v.days[d];
-      if(!l||(+l.t||0)<(+u.data.t||0)){ v.days[d]={t:+u.data.t||Date.now(),src:u.data.src||'',del:u.data.del?1:0,rows:u.data.rows||[]}; if(!v.days[d].del) delete v.days[d].del; ch=true; } }); }catch(e){ return; }
+  /* PC 간 공유 v2: upload는 같은 ID를 갱신하지 않으므로 날짜+수정시각별 불변 기록을 보냄.
+     서버에서 동일 기록을 다시 읽어 확인하기 전에는 성공으로 표시하거나 캐시에 끼워 넣지 않음. */
+  var PEND={}, INFL={}, AUP=0, AINF=0, SHARE_ERR='';
+  function cmf(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof backendCall==="function"&&typeof mergeRes==="function"&&typeof state!=="undefined"&&!!state.db&&state.db.upload instanceof Map'))?w:null; }catch(e){ return null; } }
+  function dayId(d,x){ return 'otday_'+d+'_'+(+x.t||0); }
+  function autoId(a){ return 'otday_auto_'+a; }
+  function dayEqual(u,d,x){ var a=u&&u.data; return !!(u&&u.kind==='otday'&&a&&a.date===d&&+a.t===+x.t&&!!a.del===!!x.del&&String(a.src||'')===String(x.src||'')&&JSON.stringify(a.rows||[])===JSON.stringify(x.rows||[])); }
+  function sharedDay(w,d,x){ try{ return dayEqual(w.eval('state.db.upload').get(dayId(d,x)),d,x); }catch(e){ return false; } }
+  function sharedAuto(w,a){ try{ var u=w.eval('state.db.upload').get(autoId(a)); return !!(u&&u.kind==='otauto'&&u.data&&+u.data.t===a); }catch(e){ return false; } }
+  function shareError(e){ SHARE_ERR='서버 저장 확인 오류'; window.__otShareState={ok:false,why:SHARE_ERR,detail:String(e&&e.message||e||'')}; card(); }
+  async function sendVerified(w,u,check){
+    var result=await w.eval('sync')({payload:{upload:u}});
+    if(!result||!Number.isFinite(+result.rev)) throw new Error('서버 저장 응답 없음');
+    var reply=await w.eval('backendCall')({action:'get',since:Math.max(0,+result.rev-1),epoch:w.eval('state.db.epoch')||''});
+    var saved=(reply&&reply.upload||[]).find(function(r){ return r&&r.id===u.id; });
+    /* 재시도한 기존 ID는 그 rev 범위에 없을 수 있어 전체 읽기로 한 번 확인한다. */
+    if(!saved){ reply=await w.eval('backendCall')({action:'get',since:0}); saved=(reply&&reply.upload||[]).find(function(r){ return r&&r.id===u.id; }); }
+    if(!check(saved)) throw new Error('서버에서 수정본을 확인하지 못함');
+    w.eval('mergeRes')(reply); w.eval('saveCache')();
+    SHARE_ERR=''; window.__otShareState={ok:true,at:Date.now(),why:''};
+  }
+  function push(d){ var v=rd(), x=v.days[d]; if(!x||INFL[d]) return; var w=cmf(); PEND[d]=1; if(!w) return;
+    var u={id:dayId(d,x),kind:'otday',name:'잔/특근 '+d,rows:0,maxS:0,hidden:true,t:x.t,data:{date:d,t:x.t,src:x.src||'',del:x.del?1:0,rows:x.rows||[]}};
+    INFL[d]=1; sendVerified(w,u,function(r){ return dayEqual(r,d,x); }).then(function(){
+      var now=rd().days[d]; if(now&&dayEqual(u,d,now)) delete PEND[d];
+    }).catch(shareError).finally(function(){ delete INFL[d]; card(); }); }
+  function pushAuto(){ var a=+rd().auto||0; if(!a||AINF) return; var w=cmf(); AUP=1; if(!w) return;
+    var u={id:autoId(a),kind:'otauto',name:'잔/특근 자동 반영',rows:0,maxS:0,hidden:true,t:a,data:{t:a}};
+    AINF=1; sendVerified(w,u,function(r){ return !!(r&&r.kind==='otauto'&&r.data&&+r.data.t===a); }).then(function(){ if(+rd().auto===a) AUP=0; }).catch(shareError).finally(function(){ AINF=0; card(); }); }
+  function tick(){ var w=cmf(); if(!w) return; var v=rd(), ch=false, srv={}, sa=0;
+    try{ w.eval('state.db.upload').forEach(function(u){
+      if(u&&u.kind==='otauto'&&u.data){ sa=Math.max(sa,+u.data.t||0); return; }
+      if(!u||u.kind!=='otday'||!u.data||!/^\d{4}-\d\d-\d\d$/.test(u.data.date||'')) return;
+      var d=u.data.date, t=+u.data.t||0; if(!srv[d]||t>+srv[d].data.t) srv[d]=u;
+    }); }catch(e){ return; }
+    Object.keys(srv).forEach(function(d){ var u=srv[d], l=v.days[d]; if(!l||(+l.t||0)<(+u.data.t||0)){
+      v.days[d]={t:+u.data.t,src:u.data.src||'',rows:u.data.rows||[]}; if(u.data.del) v.days[d].del=1; ch=true; } });
+    if(sa>(+v.auto||0)){ v.auto=sa; ch=true; }
     if(ch){ wr(v); card(); var P=$('otPop'); if(P&&P.classList.contains('on')&&!PST) draw(); }
-    Object.keys(v.days).forEach(function(d){ if(PEND[d]||(srv[d]||0)<(+v.days[d].t||0)) push(d); }); if(AUP) pushAuto(); }
-
-  window.__otTick=function(){ try{ tick(); }catch(e){} };
+    Object.keys(v.days).forEach(function(d){ if(!sharedDay(w,d,v.days[d])) push(d); else delete PEND[d]; });
+    if(v.auto&&!sharedAuto(w,+v.auto)) pushAuto(); else if(!AINF) AUP=0;
+  }
+  window.__otTick=function(){ try{ tick(); }catch(e){ shareError(e); } };
   window.addEventListener('homecmstate',function(){ try{ card(); }catch(e){} });
   function start(){ ocLoad(); card(); setInterval(card,5000); setTimeout(tick,4000); setInterval(tick,20000); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
