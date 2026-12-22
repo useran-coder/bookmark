@@ -5740,7 +5740,8 @@ body.otOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!
 #otPop .dvb{display:grid;gap:8px;margin:0 0 8px}
 #otPop .oksc{border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin:0 0 8px;background:#fff}
 #otPop .okl{display:flex;align-items:center;gap:10px;margin-bottom:6px}#otPop .okl .lb{flex:0 0 64px;font-size:12px;color:#64748b}
-#otPop .oks{display:flex;flex:1;height:16px;border-radius:5px;overflow:hidden;background:#f1f5f9;min-width:80px}#otPop .oks i{display:block;height:100%}
+#otPop .oks{display:flex;flex:1;height:16px;border-radius:5px;overflow:hidden;background:#f1f5f9;min-width:80px}#otPop .oks i{display:flex;align-items:center;justify-content:center;height:100%;overflow:hidden;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;line-height:1;white-space:nowrap}
+#otPop .okp2{margin-left:4px;font-size:10.5px;color:#64748b;font-weight:400}
 #otPop .oks0{color:#94a3b8}
 #otPop .okg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:#334155;margin-top:4px}
 #otPop .okg i,#otPop .okdt{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -6096,23 +6097,24 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var L=KINDS.concat(['미분류']).filter(function(k){ return K[k]; }).map(function(k){ return K[k]; });
     return {L:L, tot:tot, per:per, nd:per.filter(function(x){ return x.n; }).length}; }
   function kStack(o,by){ var t=0; KINDS.concat(['미분류']).forEach(function(k){ t+=o[k]||0; }); if(!t) return '<span class="oks0">—</span>';
-    return '<span class="oks">'+KINDS.concat(['미분류']).filter(function(k){ return o[k]; }).map(function(k){ return '<i style="flex:'+o[k]+';background:'+KC[k]+'" title="'+k+' '+(by==='h'?hstr(o[k]):o[k]+'명')+' ('+Math.round(o[k]/t*100)+'%)"></i>'; }).join('')+'</span>'; }
+    return '<span class="oks">'+KINDS.concat(['미분류']).filter(function(k){ return o[k]; }).map(function(k){ return (function(){ var pc=Math.round(o[k]/t*100); return '<i style="flex:'+o[k]+';background:'+KC[k]+(k==='미분류'?';color:#475569':'')+'" title="'+k+' '+(by==='h'?hstr(o[k]):o[k]+'명')+' ('+pc+'%)">'+(pc>=7?pc+'%':'')+'</i>'; })(); }).join('')+'</span>'; }
   function kSec(KA,per){ if(!KA.tot.n) return '';
-    var T=KA.tot, sh={}, sn={}; KA.L.forEach(function(o){ sh[o.k]=o.h; sn[o.k]=o.n; });
+    var T=KA.tot, sh={}, sn={}, SK=0; KA.L.forEach(function(o){ sh[o.k]=o.h; sn[o.k]=o.n; SK+=o.n; }); /* 인원 비중 = 종류별 인원 ÷ 종류별 인원 합(한 사람 여러 종류면 각각 셈 → 합 100%) */
     var h='<h3>🧩 작업 종류별 통계 <small>'+(per?'연인원 기준 · ':'')+'작업 종류는 작업 내역으로 추정 · 한 사람이 여러 종류면 시간·수량을 나눔</small></h3><div class="oksc">'+
       '<div class="okl"><span class="lb">시간 비중</span>'+kStack(sh,'h')+'</div><div class="okl"><span class="lb">'+(per?'연인원':'인원')+' 비중</span>'+kStack(sn,'n')+'</div>'+
       '<div class="okg">'+KA.L.map(function(o){ return '<span><i style="background:'+KC[o.k]+'"></i>'+o.k+' <b>'+o.n+'</b>'+(per?'':'명')+' · <b>'+hstr(o.h)+'</b> ('+(T.h?Math.round(o.h/T.h*100):0)+'%)</span>'; }).join('')+'</div></div>';
     h+='<div class="otw"><table><thead><tr><th class="l">작업 종류</th>'+(per?'<th>일수</th><th>연인원</th><th>실인원</th>':'<th>인원</th>')+'<th>인원 비중</th><th>실근무</th><th>시간 비중</th><th>1인당</th><th>계획수량</th>'+DVX().map(function(d){ return '<th>'+DVN[d].replace(/본부|\(SCM\)/g,'')+'</th>'; }).join('')+'<th class="l">주요 업체</th></tr></thead><tbody>'+
       KA.L.map(function(o){ var np=Object.keys(o.P).length, cl=Object.keys(o.c).sort(function(a,b){ return o.c[b]-o.c[a]; });
         return '<tr><td class="l"><i class="okdt" style="background:'+KC[o.k]+'"></i><b>'+o.k+'</b></td>'+(per?'<td>'+Object.keys(o.d).length+'</td><td>'+o.n+'</td><td>'+np+'</td>':'<td>'+o.n+'</td>')+
-          '<td>'+(T.n?Math.round(o.n/T.n*100):0)+'%</td><td>'+hstr(o.h)+'</td><td>'+(T.h?Math.round(o.h/T.h*100):0)+'%</td><td>'+hstr(np?o.h/np:0)+'</td><td>'+(o.q?Math.round(o.q).toLocaleString():'·')+'</td>'+
+          '<td>'+(SK?Math.round(o.n/SK*100):0)+'%</td><td>'+hstr(o.h)+'</td><td>'+(T.h?Math.round(o.h/T.h*100):0)+'%</td><td>'+hstr(np?o.h/np:0)+'</td><td>'+(o.q?Math.round(o.q).toLocaleString():'·')+'</td>'+
           DVX().map(function(d){ return '<td>'+(o.dv[d]||'·')+'</td>'; }).join('')+'<td class="l">'+esc(cl.slice(0,3).join(', '))+(cl.length>3?' 외 '+(cl.length-3):'')+'</td></tr>'; }).join('')+
       '<tr class="tot"><td class="l">합계</td>'+(per?'<td>'+KA.nd+'</td><td>'+T.n+'</td><td></td>':'<td>'+T.n+'</td>')+'<td>100%</td><td>'+hstr(T.h)+'</td><td>100%</td><td></td><td></td>'+DVX().map(function(){ return '<td></td>'; }).join('')+'<td></td></tr></tbody></table></div>';
     if(per){ var rows=KA.per;
       if(per===2){ var mm={}; rows.forEach(function(x){ var m=x.d.slice(0,7), o=mm[m]||(mm[m]={d:m,k:{},n:0,days:0}); o.n+=x.n; if(x.n) o.days++; Object.keys(x.k).forEach(function(k){ o.k[k]=(o.k[k]||0)+x.k[k]; }); }); rows=Object.keys(mm).sort().map(function(m){ return mm[m]; }); }
       else rows=rows.filter(function(x){ return x.n; });
       h+='<div class="otw" style="margin-top:8px"><table><thead><tr><th class="l">'+(per===2?'월':'날짜')+'</th>'+KINDS.map(function(k){ return '<th><i class="okdt" style="background:'+KC[k]+'"></i>'+k+'</th>'; }).join('')+(KA.L.some(function(o){ return o.k==='미분류'; })?'<th>미분류</th>':'')+'<th>합계</th><th class="l" style="width:36%">구성</th></tr></thead><tbody>'+
-        rows.map(function(x){ return '<tr'+(per===2?' data-gm="1" data-gd="'+x.d+'-01"':' data-gd="'+x.d+'"')+'><td class="l">'+(per===2?(+x.d.slice(5))+'월':md(x.d))+'</td>'+KINDS.map(function(k){ return '<td>'+(x.k[k]||'·')+'</td>'; }).join('')+(KA.L.some(function(o){ return o.k==='미분류'; })?'<td>'+(x.k['미분류']||'·')+'</td>':'')+'<td><b>'+x.n+'</b></td><td class="l">'+kStack(x.k,'n')+'</td></tr>'; }).join('')+'</tbody></table></div>'; }
+        rows.map(function(x){ return '<tr'+(per===2?' data-gm="1" data-gd="'+x.d+'-01"':' data-gd="'+x.d+'"')+'><td class="l">'+(per===2?(+x.d.slice(5))+'월':md(x.d))+'</td>'+(function(){ var t=0; KINDS.concat(['미분류']).forEach(function(k){ t+=x.k[k]||0; }); var c=function(k){ var n=x.k[k]||0; return '<td data-sv="'+n+'">'+(n?n+'<small class="okp2">'+Math.round(n/t*100)+'%</small>':'·')+'</td>'; };
+          return KINDS.map(c).join('')+(KA.L.some(function(o){ return o.k==='미분류'; })?c('미분류'):''); })()+'<td><b>'+x.n+'</b></td><td class="l">'+kStack(x.k,'n')+'</td></tr>'; }).join('')+'</tbody></table></div>'; }
     return h; }
   function dvTag(){ return DVF?'<b style="color:'+DVC[DVF]+'">['+DVN[DVF]+']</b> ':''; }
   function DVX(){ return DVF?[DVF]:DVS; } /* 12-23 본부 고르면 본부별 열도 그 본부만 */
