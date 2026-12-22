@@ -4793,6 +4793,26 @@ body.dpOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!
 #dpCal .dc-card h4 .dc-more:hover{border-color:#facc15;background:#1f2937}
 html.thL #dpCal .dc-card h4 .dc-more{color:#2563eb;border-color:#d9dde3}
 html.thL #dpCal .dc-card h4 .dc-more:hover{border-color:#2563eb;background:#eff6ff}
+#dcSlide{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35)}
+#dcSlide .dcs-pn{position:absolute;top:0;right:0;bottom:0;width:min(640px,100%);background:#0f1114;border-left:1px solid var(--line);box-shadow:-18px 0 50px #000a;display:flex;flex-direction:column;padding:14px 16px 12px;box-sizing:border-box}
+#dcSlide.anim{animation:dcsFade .22s ease}#dcSlide.anim .dcs-pn{animation:dcsIn .25s cubic-bezier(.2,.8,.2,1)}
+#dcSlide.out{animation:dcsFade .2s ease reverse forwards}#dcSlide.out .dcs-pn{animation:dcsIn .2s ease-in reverse forwards}
+@keyframes dcsIn{from{transform:translateX(100%)}to{transform:none}}@keyframes dcsFade{from{opacity:0}to{opacity:1}}
+#dcSlide .dcs-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}#dcSlide .dcs-hd b{font-size:15px}
+#dcSlide .dcs-sub{font-size:12px;color:var(--sub)}
+#dcSlide .dcs-x{margin-left:auto;align-self:center;width:30px;height:30px;border-radius:8px;border:1px solid #3a3f47;background:transparent;color:var(--text);font-size:15px;cursor:pointer}
+#dcSlide .dcs-x:hover{border-color:#facc15;color:#facc15}
+#dcSlide .dcs-q{height:32px;border-radius:8px;border:1px solid #30353d;background:#0b0c0e;color:var(--text);padding:0 10px;font:inherit;font-size:13px;margin-bottom:8px;outline:none}
+#dcSlide .dcs-q:focus{border-color:#facc15}
+#dcSlide .dcs-bd{flex:1;overflow:auto;min-height:0}
+#dcSlide .dcs-t thead th{position:sticky;top:0;background:#0f1114;z-index:1}
+#dcSlide .dcs-t td:nth-child(2),#dcSlide .dcs-t th:nth-child(2){text-align:left}
+#dcSlide .dcs-t td.rk,#dcSlide .dcs-t th.rk{width:28px;color:var(--sub);text-align:right;padding-right:8px}
+html.thL #dcSlide{background:rgba(15,23,42,.25)}
+html.thL #dcSlide .dcs-pn{background:#fff;border-left-color:#e5e7eb;box-shadow:-18px 0 50px rgba(15,23,42,.18)}
+html.thL #dcSlide .dcs-t thead th{background:#fff}
+html.thL #dcSlide .dcs-q{background:#fff;border-color:#d9dde3}html.thL #dcSlide .dcs-q:focus{border-color:#2563eb}
+html.thL #dcSlide .dcs-x{border-color:#d9dde3}html.thL #dcSlide .dcs-x:hover{border-color:#2563eb;color:#2563eb}
 #dpCal .dc-kps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #dpCal .dc-kp{background:#121418;border:1px solid #1f2329;border-radius:10px;padding:8px 10px}
 #dpCal .dc-kp span{display:block;font-size:11.5px;color:var(--sub)}
@@ -4948,9 +4968,9 @@ html.thL #dpCal .dc-card h4 .dc-more:hover{border-color:#2563eb;background:#eff6
       box.addEventListener('keydown', function(e){ if(e.target&&e.target.id==='dcQ'&&e.key==='Enter'&&!e.isComposing){ e.preventDefault(); qRun(e.target.value, true); } }); }
     box.classList.add('on'); document.body.classList.add('dpOpen'); draw();
   }
-  function close(){ var b=$('dpCal'); if(b) b.classList.remove('on'); document.body.classList.remove('dpOpen'); }
+  function close(){ ST.topAll=false; var b=$('dpCal'); if(b) b.classList.remove('on'); document.body.classList.remove('dpOpen'); }
   document.addEventListener('click', function(e){ var b=$('dpCal'); if(b&&b.classList.contains('on')&&e.target&&e.target.closest&&e.target.closest('#dpCal .dc-x')){ e.stopPropagation(); close(); } }, true);
-  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ var b=$('dpCal'); if(b&&b.classList.contains('on')){ close(); e.stopPropagation(); } } }, true);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ var b=$('dpCal'); if(b&&b.classList.contains('on')){ if($('dcSlide')&&ST.topAll) slClose(); else close(); e.stopPropagation(); } } }, true);
   function onClick(e){
     var t=e.target;
     if(t===e.currentTarget || t.closest('.dc-x')) return close();
@@ -4961,7 +4981,8 @@ html.thL #dpCal .dc-card h4 .dc-more:hover{border-color:#2563eb;background:#eff6
       r.forEach(pushSrv); ST.paste=false; ST.day=r[0].date; ST.y=+r[0].date.slice(0,4); ST.m=+r[0].date.slice(5,7)-1; draw();
       var m2=$('dcPM'); toastDc(r.map(function(x){ var n=0; Object.keys(x.drv).forEach(function(k){ n+=x.drv[k].length; }); return md(x.date)+' '+Object.keys(x.drv).length+'명 '+n+'곳'; }).join(', ')+' 반영'); return; }
     var nv=t.closest('[data-mv]'); if(nv){ var mv=+nv.getAttribute('data-mv'); if(mv===0){ var k=kday(); ST.y=+k.slice(0,4); ST.m=+k.slice(5,7)-1; ST.day=k; } else { ST.m+=mv; if(ST.m<0){ST.m=11;ST.y--;} if(ST.m>11){ST.m=0;ST.y++;} ST.day=''; } return draw(); }
-    if(t.closest('[data-topall]')){ var bxT=$('dpCal'), st0=bxT?bxT.scrollTop:0; ST.topAll=!ST.topAll; draw(); if(bxT) bxT.scrollTop=st0; return; }
+    if(t.closest('#dcSlide')){ if(t.closest('.dcs-x')||!t.closest('.dcs-pn')) slClose(); return; }
+    if(t.closest('[data-topall]')){ var bxT=$('dpCal'), st0=bxT?bxT.scrollTop:0; ST.topAll=true; ST.slAnim=true; draw(); if(bxT) bxT.scrollTop=st0; var qi=$('dcsQ'); if(qi) try{ qi.focus({preventScroll:true}); }catch(_){} return; }
     var cv=t.closest('[data-car]'); if(cv){ var cn=cv.getAttribute('data-car'); ST.car=(ST.car===cn?'':cn); if(ST.car) ST.drv=''; return draw(); }
     var dv=t.closest('[data-drv]'); if(dv){ var n=dv.getAttribute('data-drv'); ST.drv=(ST.drv===n?'':n); if(ST.drv) ST.car=''; return draw(); }
     if(t.closest('.dc-q')) return;
@@ -5067,9 +5088,16 @@ html.thL #dpCal .dc-card h4 .dc-more:hover{border-color:#2563eb;background:#eff6
     Object.keys(H.days||{}).forEach(function(d){ if(d<twS||d>twE) return; var x=dayInfo(H,d); if(!x) return; Object.keys(x.drv).forEach(function(k){ if(ST.drv&&k!==ST.drv) return; x.drv[k].stops.forEach(function(s){ if(cls(s.c).k==='base') return; twC[s.c]=(twC[s.c]||0)+1; }); }); });
     var wkNote='이번 주 = '+md(twS)+'~'+md(twE)+' 방문 횟수 · 주 평균 = '+(curM?'최근 4주':(ST.m+1)+'월')+' ('+md(aS)+'~'+md(aE)+') 방문 횟수 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일 ÷ 5)'+(curM&&aS===d0?' · 배차 기록이 '+md(d0)+'부터라 그날부터 계산':'');
     var top=Object.keys(cust).map(function(c){ return [c,cust[c]]; }).sort(function(a,b){ return b[1].n-a[1].n; }), topN=top.length; /* 12-22 사용자: 오른쪽 끝 더보기 → 전체 */
-    if(!ST.topAll) top=top.slice(0,12);
-    var t3='<div class="dc-card"><h4>🏢 많이 간 업체 TOP'+(ST.drv?' · '+esc(ST.drv):ST.car?' · 🚚 '+esc(CARLBL||ST.car):'')+(topN>12?'<button type="button" class="dc-more" data-topall="1">'+(ST.topAll?'접기 ▲':'더보기 (전체 '+topN+'곳) ▼')+'</button>':'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr><th>업체</th><th>횟수</th><th title="'+esc(wkNote)+'">이번 주</th><th title="'+esc(wkNote)+'">'+(curM?'주 평균(4주)':'주 평균')+'</th><th>주 기사</th><th>마지막</th></tr></thead><tbody>'+
-      top.map(function(r){ var by=Object.keys(r[1].by).sort(function(a,b){ return r[1].by[b]-r[1].by[a]; }); return '<tr><td>'+tag({c:r[0]})+'</td><td>'+r[1].n+'</td><td>'+(twC[r[0]]?twC[r[0]]+'회':'–')+'</td><td title="'+md(aS)+'~'+md(aE)+' '+(avgC[r[0]]||0)+'회 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일 ÷ 5)">'+(wkDen>=1?'주 '+((avgC[r[0]]||0)/wkDen).toFixed(1)+'회':'–')+'</td><td>'+esc(by[0]||'')+(by.length>1?' 외 '+(by.length-1):'')+'</td><td>'+md(r[1].last)+'</td></tr>'; }).join('')+'</tbody></table><div class="dc-note" style="margin-top:6px">'+esc(wkNote)+'</div>':'<div class="dc-note">업체명 자료가 들어오면 표시</div>');
+    var topAllL=top; top=top.slice(0,12);
+    var thH='<th>업체</th><th>횟수</th><th title="'+esc(wkNote)+'">이번 주</th><th title="'+esc(wkNote)+'">'+(curM?'주 평균(4주)':'주 평균')+'</th><th>주 기사</th><th>마지막</th>';
+    function topRow(r,i){ var by=Object.keys(r[1].by).sort(function(a,b){ return r[1].by[b]-r[1].by[a]; }); return '<tr data-nm="'+esc(String(r[0]).toLowerCase())+'">'+(i!=null?'<td class="rk">'+(i+1)+'</td>':'')+'<td>'+tag({c:r[0]})+'</td><td>'+r[1].n+'</td><td>'+(twC[r[0]]?twC[r[0]]+'회':'–')+'</td><td title="'+md(aS)+'~'+md(aE)+' '+(avgC[r[0]]||0)+'회 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일 ÷ 5)">'+(wkDen>=1?'주 '+((avgC[r[0]]||0)/wkDen).toFixed(1)+'회':'–')+'</td><td>'+esc(by[0]||'')+(by.length>1?' 외 '+(by.length-1):'')+'</td><td>'+md(r[1].last)+'</td></tr>'; }
+    var topTtl='🏢 많이 간 업체'+(ST.drv?' · '+esc(ST.drv):ST.car?' · 🚚 '+esc(CARLBL||ST.car):'');
+    var t3='<div class="dc-card"><h4>'+topTtl+' TOP'+(topN>12?'<button type="button" class="dc-more" data-topall="1">더보기 (전체 '+topN+'곳) ▶</button>':'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr>'+thH+'</tr></thead><tbody>'+
+      top.map(function(r){ return topRow(r); }).join('')+'</tbody></table><div class="dc-note" style="margin-top:6px">'+esc(wkNote)+'</div>':'<div class="dc-note">업체명 자료가 들어오면 표시</div>');
+    /* 12-22 사용자: 더보기 = 오른쪽 슬라이드 창(전체 순위·검색) */
+    var slH=(ST.topAll&&topN>12)?'<div id="dcSlide" class="'+(ST.slAnim?'anim':'')+'"><div class="dcs-pn" role="dialog" aria-label="많이 간 업체 전체"><div class="dcs-hd"><b>'+topTtl+' 전체 '+topN+'곳</b><span class="dcs-sub">'+(ST.m+1)+'월 · 횟수 많은 순</span><button type="button" class="dcs-x" title="닫기 (Esc)">✕</button></div>'+
+      '<input id="dcsQ" class="dcs-q" type="search" placeholder="업체명 찾기" autocomplete="off"><div class="dcs-bd"><table class="dc-t dcs-t"><thead><tr><th class="rk">#</th>'+thH+'</tr></thead><tbody>'+topAllL.map(function(r,i){ return topRow(r,i); }).join('')+'</tbody></table><div class="dc-note dcs-none" hidden>찾는 업체 없음</div><div class="dc-note" style="margin-top:8px">'+esc(wkNote)+'</div></div></div></div>':'';
+    ST.slAnim=false;
     /* 배차 점검(전문가 눈으로 보는 신호) */
     var tips=[];
     if(opDays){
@@ -5093,8 +5121,14 @@ html.thL #dpCal .dc-card h4 .dc-more:hover{border-color:#2563eb;background:#eff6
     } else tips.push(['','이 달 자료가 쌓이면 편차·요일 쏠림·변경 빈도 자동 점검']);
     t3+='</div>'; var t4='<div class="dc-card"><h4>🧭 배차 점검</h4><ul class="dc-tips">'+tips.map(function(x){ return '<li class="'+x[0]+'">'+esc(x[1])+'</li>'; }).join('')+'</ul></div>';
     o+='<div class="dc-row2"><div class="dc-col">'+t1+t4+'</div><div class="dc-col">'+t2+'</div><div class="dc-col">'+t3+'</div></div></div>';
-    $('dpCal').innerHTML=o;
+    var bxS=$('dpCal'), oS=$('dcSlide'), scS=oS?(oS.querySelector('.dcs-bd')||{}).scrollTop||0:0, qS=$('dcsQ')?$('dcsQ').value:'';
+    bxS.innerHTML=o+slH;
+    if(slH){ var bd=bxS.querySelector('#dcSlide .dcs-bd'); if(bd) bd.scrollTop=scS; if(qS){ $('dcsQ').value=qS; slFilter(qS); } }
   }
+  function slFilter(q){ q=String(q||'').trim().toLowerCase(); var sl=$('dcSlide'); if(!sl) return; var n=0;
+    sl.querySelectorAll('tbody tr').forEach(function(tr){ var ok=!q||(tr.getAttribute('data-nm')||'').indexOf(q)>=0; tr.hidden=!ok; if(ok) n++; });
+    var no=sl.querySelector('.dcs-none'); if(no) no.hidden=n>0; }
+  function slClose(){ ST.topAll=false; var sl=$('dcSlide'); if(!sl) return; sl.classList.add('out'); setTimeout(function(){ if(!ST.topAll&&sl.parentNode) sl.parentNode.removeChild(sl); }, 220); }
   /* HUB 화면 글 읽기: «2026-12-03 (목) · 22곳» 날짜, «김남용 5곳» 기사, «1⇥홍죽리⇥차량⇥비고⇥인수확인서» 줄 */
   function parseHub(txt){
     var L=String(txt||'').replace(/\r/g,'').split('\n'), out=[], cur=null, dv=null;
@@ -5138,7 +5172,7 @@ html.thL #dpCal .dc-card h4 .dc-more:hover{border-color:#2563eb;background:#eff6
   var QT=0;
   function qRun(v, now){ clearTimeout(QT); QT=setTimeout(function(){ var nv=String(v||'').trim(); if(nv===(ST.q||'')) return; ST.q=nv; ST.open='';
       draw(); var el=$('dcQ'); if(el){ el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(_e){} } }, now?0:350); }
-  function onInput(e){ var t=e.target; if(!t||t.id!=='dcQ') return; if(e.isComposing){ clearTimeout(QT); QT=setTimeout(function(){ qRun(t.value, true); }, 900); return; } qRun(t.value); }
+  function onInput(e){ var t=e.target; if(t&&t.id==='dcsQ'){ slFilter(t.value); return; } if(!t||t.id!=='dcQ') return; if(e.isComposing){ clearTimeout(QT); QT=setTimeout(function(){ qRun(t.value, true); }, 900); return; } qRun(t.value); }
   function kp(l,v,s){ return '<div class="dc-kp"><span>'+l+'</span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'; }
   function md(d){ return d?(+d.slice(5,7))+'/'+(+d.slice(8))+'('+WD[new Date(d+'T00:00:00Z').getUTCDay()]+')':''; }
   /* 카드에 📅 붙이기 (dp-card 가 카드를 다시 그릴 때마다) */
