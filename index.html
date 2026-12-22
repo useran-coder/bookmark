@@ -6071,6 +6071,12 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
 
   /* ── 집계 ── */
   var DVF='';
+  /* 12-23 사용자: 일간도 본부별 카드(주간·월간처럼) — 누르면 그 본부만(DVF) */
+  function dvbD(){ var A=statAll(dayOf(rd(),CUR)); if(!A) return ''; var dv={};
+    A.G.forEach(function(g){ var k=dvOf(g.o||'기타'), d=dv[k]||(dv[k]={n:0,hc:0,h:0}); d.n+=g.ot.length; d.hc+=+g.hc||0; d.h+=+g.h||0; });
+    var xs=DVS.filter(function(k){ return dv[k]&&(dv[k].n||dv[k].hc); }).map(function(k){ var d=dv[k];
+      return '<div'+dvSt(k)+' data-dvf="'+k+'" class="'+(DVF===k?'on':DVF?'dim':'')+'" title="눌러서 '+DVN[k]+'만 보기 · 다시 누르면 전체"><b>'+DVN[k]+'</b><span>'+typ(CUR)+' <em>'+d.n+'</em>'+(d.hc?' / '+d.hc+'명 ('+Math.round(d.n/d.hc*100)+'%)':'명')+' · <em>'+hstr(d.h)+'</em> · 1인당 '+hstr(d.n?d.h/d.n:0)+'</span></div>'; });
+    return xs.length?'<div class="dvb dvbk" style="grid-template-columns:repeat('+xs.length+',1fr)">'+xs.join('')+'</div>':''; }
   function statAll(day){ var k=DVF; DVF=''; try{ return stat(day); } finally{ DVF=k; } }
   function dvfBar(){ return DVF?'<div class="odvf noPr" style="--dc:'+DVC[DVF]+'"><b>🔎 '+DVN[DVF]+'만 보는 중</b><span>숫자·표·그래프 모두 이 본부 자료 · 본부 카드를 다시 누르면 전체</span><button type="button" data-dvf="">✕ 전체 보기</button></div>':''; }
   function stat(day){
@@ -6176,7 +6182,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
       t2+='<tr'+gs+'>'+oc+'<td class="l">'+esc(g.p)+'</td><td class="n">'+g.hc+'</td><td class="n"><b>'+(g.hc-g.abs)+'</b></td>'+ATT.map(function(a){ return '<td class="n">'+(g.att[a]?'<b style="color:#b91c1c">'+g.att[a]+'</b>':'<span class="z">·</span>')+'</td>'; }).join('')+'</tr>'; });
     t1+='<tr class="tot"><td colspan="2" class="l">총 계</td><td class="n">'+T.hc+'</td><td class="n">'+otN+'</td><td class="l">'+rate+'%</td>'+KINDS.map(function(k){ return '<td class="n">'+(T.k[k]||0)+'</td>'; }).join('')+'<td class="n">'+T.l+'</td><td class="n">'+T.d+'</td><td class="n">'+hstr(T.h)+'</td><td class="n">'+(otN?hstr(T.h/otN):'—')+'</td><td class="n">'+(T.q?T.q.toLocaleString():'—')+'</td><td class="l">'+otN+'명</td><td class="l">업체 '+T.cust.filter(function(c){ return c.c.charAt(0)!=='('; }).length+'곳</td></tr></tbody></table>';
     t2+='<tr class="tot"><td colspan="2" class="l">총 계</td><td class="n">'+T.hc+'</td><td class="n">'+(T.hc-T.abs)+'</td>'+ATT.map(function(a){ return '<td class="n">'+(T.att[a]||0)+'</td>'; }).join('')+'</tr></tbody></table>';
-    h+=dvfBar()+pchart(S);
+    h+=dvbD()+dvfBar()+pchart(S);
     h+='<div class="ogr"><div><h3>① 파트·라인별 '+typ(CUR)+' 현황 <small>정원 = '+(S.noOC?'조직도 못 읽음':'전사 조직도 현원')+' · 사람은 이름으로 조직도 라인에 맞춤'+(T.est?' · 작업 종류·식사는 추정':'')+'</small></h3><div class="otw">'+t1+'</div></div>'+
       (Object.keys(T.att).length?'<div><h3>② 인원(근태) 현황 <small>출근 = 정원 − 종일 부재(연차·결근·병가 등)</small></h3><div class="otw">'+t2+'</div></div>':'')+'</div>';
     /* 점검 */
