@@ -233,6 +233,7 @@ html.thL #dpCal .dc-qr .r:hover{background:#f8fafc}
 #list :is(#dspRow,#odRow,#otRow) .ra{line-height:1.3}
 #list :is(#dspRow,#odRow,#otRow) .dsp-cx{line-height:1.3}
 #list #otRow .dsp-cx i.nw{font-style:normal;white-space:nowrap}
+#list #otRow .otBad{color:#f87171;font-weight:700}
 #list :is(#dspRow,#odRow,#otRow) .dsp-r .rs,#list :is(#dspRow,#odRow,#otRow) .dsp-l .rs{line-height:1.3}
 html.thL #list #dspRow .dpCalTx{color:#92400e;background:#fffbeb;border-color:#fcd34d}
 html.thL #list #dspRow .dpCalTx:hover{background:#fef3c7;border-color:#f59e0b}
@@ -5944,7 +5945,9 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
   var SCHED=['08:00','17:00'];
   function nextRun(){ var n=new Date(); for(var i=0;i<8;i++){ var d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i), w=d.getDay(); if(w===0||w===6) continue;
       for(var j=0;j<SCHED.length;j++){ var a=SCHED[j].split(':'), t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+a[0],+a[1]); if(t>n) return t; } } return null; }
-  function updTxt(v,day){ var a=+v.auto||0, nx=nextRun(), td=ymd(), nd=nx?ymd(nx):'';
+  function cmBad(){ var c=window.__homeCmState; return c&&!c.ok&&/로그인|오류/.test(c.why||'')?c.why:''; }
+  function updTxt(v,day){ var bad=cmBad(); if(bad) return '<span class="otBad" title="이 PC 는 서버에서 새 자료를 못 받는 중 — 홈 위 «일일 수주현황» 카드를 눌러 출고매칭 로그인">⚠ '+bad+' · 다른 PC 와 다를 수 있음</span>';
+    var a=+v.auto||0, nx=nextRun(), td=ymd(), nd=nx?ymd(nx):'';
     var nt=nx?(nd===td?'오늘 ':nd===ymd(new Date(Date.now()+864e5))?'내일 ':(nx.getMonth()+1)+'/'+nx.getDate()+' ')+p2(nx.getHours())+':'+p2(nx.getMinutes()):'';
     return '<span title="예약 작업 평일 '+SCHED.join('·')+' 자동 반영'+(day?' · 이 날 자료 '+(day.src==='auto'?'자동 반영':'입력')+' '+hm(day.t):'')+'">'+(a?'자동 '+hm(a):day?'입력 '+hm(day.t):'자동 반영 전')+(nt?' · 다음 '+nt:'')+'</span>'; }
   function pick(v){ var ds=dates(v), td=ymd(); if(dayOf(v,td)) return td; var p=ds.filter(function(d){ return d<=td; }); return p.length?p[p.length-1]:(ds[ds.length-1]||''); }
@@ -5952,7 +5955,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var list=$('list'); if(!list) return; var row=$('otRow');
     if(!row){ row=document.createElement('div'); row.className='row'; row.id='otRow'; list.appendChild(row); }
     var ref=$('odRow')||$('dspRow'); if(ref&&ref.parentNode===list&&ref.nextSibling!==row) list.insertBefore(row,ref.nextSibling);
-    var v=rd(), d=pick(v), day=d?dayOf(v,d):null, S=day?stat(day):null, sig=d+'|'+(day?day.t:0)+'|'+(v.auto||0);
+    var v=rd(), d=pick(v), day=d?dayOf(v,d):null, S=day?stat(day):null, sig=d+'|'+(day?day.t:0)+'|'+(v.auto||0)+'|'+cmBad();
     if(row.getAttribute('data-sig')===sig) return; row.setAttribute('data-sig',sig);
     var L, R;
     if(!S){ L='<span class="ra">자료 없음</span><span class="rs">HUB 화면 복사 → 카드 눌러 붙여넣기</span>'; R='<span class="dsp-ct">파트별</span><span class="dsp-cx">—</span><span class="rs">'+updTxt(v,null)+'</span>'; }
@@ -5983,7 +5986,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     var top=G.slice().sort(function(a,b){ return b.ot.length-a.ot.length; })[0];
     var kt=KINDS.filter(function(k){ return T.k[k]; }).sort(function(a,b){ return T.k[b]-T.k[a]; });
     var attS=Object.keys(T.att).map(function(a){ return a+' '+T.att[a]+'명'; }).join(', ');
-    h+='<div class="omt">자료: HUB 잔/특근 · '+(day.src==='auto'?'HUB 자동 반영':day.src==='json'?'자동 입력':'붙여넣기')+' '+hm(day.t)+' · 예약 평일 '+SCHED.join('·')+(rd().auto?' (마지막 자동 '+hm(rd().auto)+')':'')+' · 정원 '+(S.noOC?'조직도를 못 읽어 '+typ(CUR)+' 인원 기준':esc(OCSRC)+' 생산 부문 현원 '+T.hc+'명')+(T.est?' · 작업종류·식사는 작업 내역·시간으로 추정':'')+'</div>';
+    h+='<div class="omt">자료: HUB 잔/특근 · '+(day.src==='auto'?'HUB 자동 반영':day.src==='json'?'자동 입력':'붙여넣기')+' '+hm(day.t)+' · 예약 평일 '+SCHED.join('·')+(rd().auto?' (마지막 자동 '+hm(rd().auto)+')':'')+(function(){ var c=window.__homeCmState; return !c?'':c.ok?' · 서버 받음 '+hm(c.at):' · <b style="color:#dc2626">⚠ '+esc(c.why||'서버 연결 안 됨')+' — 다른 PC 와 다를 수 있음</b>'; })()+' · 정원 '+(S.noOC?'조직도를 못 읽어 '+typ(CUR)+' 인원 기준':esc(OCSRC)+' 생산 부문 현원 '+T.hc+'명')+(T.est?' · 작업종류·식사는 작업 내역·시간으로 추정':'')+'</div>';
     h+='<div class="osum">'+md(CUR)+' '+typ(CUR)+' <b>'+otN+'명</b>(정원 '+T.hc+'명 중 '+rate+'%), 총 <b>'+hstr(T.h)+'</b>(1인 평균 '+hstr(avg)+').'+
       (top&&top.ot.length?' 인원은 <b>'+esc(top.o+' '+top.p)+' '+top.ot.length+'명</b>이 가장 많음.':'')+
       (kt.length?' 작업은 '+kt.map(function(k){ return k+' '+T.k[k]+'명'; }).join(', ')+'.':'')+
@@ -6235,6 +6238,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     Object.keys(v.days).forEach(function(d){ if(PEND[d]||(srv[d]||0)<(+v.days[d].t||0)) push(d); }); if(AUP) pushAuto(); }
 
   window.__otTick=function(){ try{ tick(); }catch(e){} };
+  window.addEventListener('homecmstate',function(){ try{ card(); }catch(e){} });
   function start(){ ocLoad(); card(); setInterval(card,5000); setTimeout(tick,4000); setInterval(tick,20000); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
   window.addEventListener('storage',function(e){ if(!e.key||e.key===KEY){ var r=$('otRow'); if(r) r.removeAttribute('data-sig'); card(); } });
@@ -6340,20 +6344,33 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
 <script id="home-cm-fresh">
 /* 12-22 사용자 «잔/특근 현황보고가 어느 PC 는 업데이트, 어느 PC 는 안 됨»:
    홈의 PC 간 공유(잔/특근 otday·근태 hrcal·배차 dpday·바로가기 등)는 숨은 출고매칭 iframe 의 state.db 를 읽는데,
-   그 iframe 은 출고매칭 «자동 동기화» 설정이 꺼졌거나 화면이 가려져 있으면 처음 연 뒤로 서버를 다시 받지 않았음
-   → 홈이 보이는 동안 1분마다, 창·탭으로 돌아올 때 바로 받기(sync quiet) 후 각 공유 tick 을 곧바로 돌림 */
+   ① 그 iframe 은 처음 연 뒤로 서버를 다시 받지 않았고(자동 동기화 꺼짐·화면 가림)
+   ② 출고매칭 로그인이 만료되면 그 PC 는 옛 저장본(IndexedDB)만 계속 보여 줌 (12-22 «다른 PC 하고 틀리게 나옴»)
+   → 홈이 보이는 동안 1분마다·창으로 돌아올 때 받기, 만료면 자동 로그인 다시 시도 후 자료 받기,
+     상태는 window.__homeCmState {ok, at, why} (잔/특근 카드·보고에 표시) */
 (function(){
-  var LAST=0;
-  function cmf(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db&&!!state.sync&&typeof auValid==="function"&&auValid()'))?w:null; }catch(e){ return null; } }
+  var LAST=0, RELOG=0, S=window.__homeCmState={ok:false, at:0, why:'연결 확인 중'};
+  function frame(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&typeof auValid==="function"'))?w:null; }catch(e){ return null; } }
+  function set(ok,why){ var ch=S.ok!==ok||S.why!==why; S.ok=ok; S.why=why||''; if(ok) S.at=Date.now(); if(ch) try{ window.dispatchEvent(new Event('homecmstate')); }catch(e){} }
   function after(){ ['__otTick','__hrShareTick'].forEach(function(k){ try{ if(typeof window[k]==='function') window[k](); }catch(e){} });
     try{ window.dispatchEvent(new Event('focus')); }catch(e){} }
-  function go(force){ if(document.hidden) return; var w=cmf(); if(!w) return;
-    try{ var st=w.eval('state.sync'); if(st.busy) return; var l=st.last?+new Date(st.last):0, now=Date.now();
+  function go(force){ if(document.hidden) return; var w=frame(); if(!w){ if(!document.querySelector('#rpv iframe')) set(false,'출고매칭 연결 전'); return; }
+    var now=Date.now();
+    try{
+      if(!w.eval('auValid()')){
+        set(false,'출고매칭 로그인 만료');
+        if(now-RELOG<600000&&!force) return; RELOG=now;
+        if(typeof w.auExpired==='function') Promise.resolve(w.auExpired()).then(function(ok){ if(ok){ try{ w.appStart(); }catch(e){} setTimeout(function(){ go(true); },4000); } }).catch(function(){});
+        return; }
+      if(!w.eval('!!state.db&&!!state.sync')) return;
+      var st=w.eval('state.sync'); if(st.busy) return; var l=st.last?+new Date(st.last):0;
+      if(l&&!st.error) set(true,'');
       if(now-LAST<15000) return; if(!force&&now-Math.max(l,LAST)<55000) return; LAST=now;
-      Promise.resolve(w.eval('sync')({quiet:true})).then(function(){ setTimeout(after,300); }).catch(function(){}); }catch(e){} }
-  setInterval(function(){ go(false); },30000);
+      Promise.resolve(w.eval('sync')({quiet:true})).then(function(){ var e=w.eval('state.sync.error'); set(!e, e?'서버 받기 오류':''); setTimeout(after,300); }).catch(function(){ set(false,'서버 받기 오류'); }); }catch(e){} }
+  setInterval(function(){ go(false); },30000); setTimeout(function(){ go(true); },6000);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(function(){ go(true); },500); });
   window.addEventListener('focus',function(e){ if(e&&e.isTrusted) setTimeout(function(){ go(true); },500); });
+  window.addEventListener('message',function(e){ var d=e.data; if(d&&d.smRp==='gate') set(false,'출고매칭 로그인 필요'); });
   window.__homeCmFresh=go;
 })();
 </script>
