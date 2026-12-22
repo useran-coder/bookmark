@@ -6234,6 +6234,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     if(ch){ wr(v); card(); var P=$('otPop'); if(P&&P.classList.contains('on')&&!PST) draw(); }
     Object.keys(v.days).forEach(function(d){ if(PEND[d]||(srv[d]||0)<(+v.days[d].t||0)) push(d); }); if(AUP) pushAuto(); }
 
+  window.__otTick=function(){ try{ tick(); }catch(e){} };
   function start(){ ocLoad(); card(); setInterval(card,5000); setTimeout(tick,4000); setInterval(tick,20000); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
   window.addEventListener('storage',function(e){ if(!e.key||e.key===KEY){ var r=$('otRow'); if(r) r.removeAttribute('data-sig'); card(); } });
@@ -6336,5 +6337,25 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
 })();
 </script>
 
+<script id="home-cm-fresh">
+/* 12-22 사용자 «잔/특근 현황보고가 어느 PC 는 업데이트, 어느 PC 는 안 됨»:
+   홈의 PC 간 공유(잔/특근 otday·근태 hrcal·배차 dpday·바로가기 등)는 숨은 출고매칭 iframe 의 state.db 를 읽는데,
+   그 iframe 은 출고매칭 «자동 동기화» 설정이 꺼졌거나 화면이 가려져 있으면 처음 연 뒤로 서버를 다시 받지 않았음
+   → 홈이 보이는 동안 1분마다, 창·탭으로 돌아올 때 바로 받기(sync quiet) 후 각 공유 tick 을 곧바로 돌림 */
+(function(){
+  var LAST=0;
+  function cmf(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db&&!!state.sync&&typeof auValid==="function"&&auValid()'))?w:null; }catch(e){ return null; } }
+  function after(){ ['__otTick','__hrShareTick'].forEach(function(k){ try{ if(typeof window[k]==='function') window[k](); }catch(e){} });
+    try{ window.dispatchEvent(new Event('focus')); }catch(e){} }
+  function go(force){ if(document.hidden) return; var w=cmf(); if(!w) return;
+    try{ var st=w.eval('state.sync'); if(st.busy) return; var l=st.last?+new Date(st.last):0, now=Date.now();
+      if(now-LAST<15000) return; if(!force&&now-Math.max(l,LAST)<55000) return; LAST=now;
+      Promise.resolve(w.eval('sync')({quiet:true})).then(function(){ setTimeout(after,300); }).catch(function(){}); }catch(e){} }
+  setInterval(function(){ go(false); },30000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(function(){ go(true); },500); });
+  window.addEventListener('focus',function(e){ if(e&&e.isTrusted) setTimeout(function(){ go(true); },500); });
+  window.__homeCmFresh=go;
+})();
+</script>
 </body>
 </html>
