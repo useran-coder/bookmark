@@ -543,6 +543,17 @@ html.thL #list #odRow .od-fl i.no{color:#c2410c}
   .ax-h b{font-size:15px} .ax-h span{margin-left:auto;font-size:12px;color:var(--sub)}
   .ax-h i.cash,.ax-h i.bill{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 8px;background:#34d399} .ax-h i.bill{background:#a78bfa}
   .ax-svg{overflow-x:auto} .ax-svg svg{min-width:760px}
+  .snote.axLd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:min(56vh,520px);text-align:center}
+  .axLd .axRing{position:relative;width:128px;height:128px}
+  .axLd .axRing svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+  .axLd .axRing circle{fill:none;stroke-width:7}
+  .axLd .axRing .bg{stroke:rgba(148,163,184,.18)}
+  .axLd .axRing .fg{stroke:#3b82f6;stroke-linecap:round;transition:stroke-dashoffset .35s ease}
+  .axLd .axRing.spin svg{animation:axSpin 1s linear infinite}
+  .axLd .axRing b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#e5e7eb;letter-spacing:-.5px}
+  .axLd .axRing b small{font-size:14px;font-weight:700;color:#94a3b8;margin-left:2px}
+  .axLd .lt{font-size:13px;color:#94a3b8}
+  @keyframes axSpin{to{transform:rotate(270deg)}}
   .ax-bill{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--sub);margin-top:6px}
   .ax-bill .inc{color:#fb923c} .ax-bill .exp{color:#22d3ee}
   .ax-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -2553,7 +2564,7 @@ button,input,select,textarea{font-family:inherit}
     ARX.want=name; var tok=++ARX.tok;
     show(head('<span id="arFT">'+esc(name)+'</span> 미수 현황', '<span id="arFS"></span> · <a href="'+AR_PAGE+'?cust='+encodeURIComponent(name)+'" target="_blank" rel="noopener" style="color:#60a5fa">미수관리 페이지 ↗</a>')+
       (back?'<button type="button" class="co-tab" id="arBack" style="margin-bottom:12px">← 목록으로</button>':'')+
-      '<div class="snote" id="arLd">미수관리 자료 계산 중 <b id="arPct"></b></div><div id="arX" class="arx"></div>');
+      '<div class="snote axLd" id="arLd"><div class="axRing spin"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="arRing" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="75"/></svg><b id="arPct">0<small>%</small></b></div><span class="lt">미수관리 자료 계산 중</span></div><div id="arX" class="arx"></div>');
     var bk=$('arBack'); if(bk) bk.addEventListener('click', function(){ nav(arList); });
     var f=ARX.f;
     if(f && f.isConnected && ARX.ready){ try{ f.contentWindow.postMessage({arEmb:'open', cust:name}, location.origin); }catch(_e){} }
@@ -2565,7 +2576,7 @@ button,input,select,textarea{font-family:inherit}
     clearInterval(ARX.pt);
     ARX.pt=setInterval(function(){   /* 숨은 화면 준비 % 표시 */
       if(tok!==ARX.tok || !$('arPct')){ clearInterval(ARX.pt); return; }
-      try{ var d=ARX.f.contentDocument, e=d&&(d.querySelector('#readyGateV1129 .rgPct')||d.querySelector('#pxLdV2 div[style*="font-size:54px"]')); $('arPct').textContent=e?e.textContent.replace(/\s/g,''):''; }catch(_e){}
+      try{ var d=ARX.f.contentDocument, e=d&&(d.querySelector('#readyGateV1129 .rgPct')||d.querySelector('#pxLdV2 div[style*="font-size:54px"]')); var pv=e?parseInt(e.textContent.replace(/[^\d]/g,''),10):NaN; arRingSet(pv); }catch(_e){}
     }, 300);
   }
   window.addEventListener('message', function(e){
@@ -2581,6 +2592,9 @@ button,input,select,textarea{font-family:inherit}
   /* SVG 는 원래 색을 그대로 옮기고(계산된 스타일을 줄마다 적음) 밝은 배경용 색만 어두운 화면용으로 바꿈 */
   function arRgb(c){ var m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c||''); return m?[+m[1],+m[2],+m[3],m[4]==null?1:+m[4]]:null; }
   function arLum(r){ return (0.299*r[0]+0.587*r[1]+0.114*r[2])/255; }
+  /* 12-22 사용자 «로딩 때 글자로 작게 → 화면 가운데 심플한 원형 + 숫자»: #arLd 원형 진행(숫자 모르면 도는 고리) */
+  function arRingSet(v){ var r=$('arRing'), b=$('arPct'), w=r&&r.closest('.axRing'); if(!r||!b) return;
+    if(isNaN(v)){ w.classList.add('spin'); return; } v=Math.max(0,Math.min(100,v)); w.classList.remove('spin'); r.setAttribute('stroke-dashoffset',String(100-v)); b.innerHTML=v+'<small>%</small>'; }
   function arSvgClone(src){
     var dst=src.cloneNode(true), A=[src].concat([].slice.call(src.querySelectorAll('*'))), B=[dst].concat([].slice.call(dst.querySelectorAll('*')));
     for(var i=0;i<A.length;i++){
