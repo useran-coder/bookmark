@@ -4789,6 +4789,10 @@ body.dpOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!
 #dpCal .dc-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 #dpCal .dc-card h4{margin:0 0 8px;font-size:14px;display:flex;align-items:baseline;gap:8px}
 #dpCal .dc-card h4 small{margin-left:auto;font-size:11.5px;color:var(--sub);font-weight:400}
+#dpCal .dc-card h4 .dc-more{margin-left:auto;align-self:center;font:inherit;font-size:11.5px;font-weight:600;color:#facc15;background:transparent;border:1px solid #3a3f47;border-radius:7px;padding:2px 9px;cursor:pointer}
+#dpCal .dc-card h4 .dc-more:hover{border-color:#facc15;background:#1f2937}
+html.thL #dpCal .dc-card h4 .dc-more{color:#2563eb;border-color:#d9dde3}
+html.thL #dpCal .dc-card h4 .dc-more:hover{border-color:#2563eb;background:#eff6ff}
 #dpCal .dc-kps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #dpCal .dc-kp{background:#121418;border:1px solid #1f2329;border-radius:10px;padding:8px 10px}
 #dpCal .dc-kp span{display:block;font-size:11.5px;color:var(--sub)}
@@ -4957,6 +4961,7 @@ body.dpOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!
       r.forEach(pushSrv); ST.paste=false; ST.day=r[0].date; ST.y=+r[0].date.slice(0,4); ST.m=+r[0].date.slice(5,7)-1; draw();
       var m2=$('dcPM'); toastDc(r.map(function(x){ var n=0; Object.keys(x.drv).forEach(function(k){ n+=x.drv[k].length; }); return md(x.date)+' '+Object.keys(x.drv).length+'명 '+n+'곳'; }).join(', ')+' 반영'); return; }
     var nv=t.closest('[data-mv]'); if(nv){ var mv=+nv.getAttribute('data-mv'); if(mv===0){ var k=kday(); ST.y=+k.slice(0,4); ST.m=+k.slice(5,7)-1; ST.day=k; } else { ST.m+=mv; if(ST.m<0){ST.m=11;ST.y--;} if(ST.m>11){ST.m=0;ST.y++;} ST.day=''; } return draw(); }
+    if(t.closest('[data-topall]')){ var bxT=$('dpCal'), st0=bxT?bxT.scrollTop:0; ST.topAll=!ST.topAll; draw(); if(bxT) bxT.scrollTop=st0; return; }
     var cv=t.closest('[data-car]'); if(cv){ var cn=cv.getAttribute('data-car'); ST.car=(ST.car===cn?'':cn); if(ST.car) ST.drv=''; return draw(); }
     var dv=t.closest('[data-drv]'); if(dv){ var n=dv.getAttribute('data-drv'); ST.drv=(ST.drv===n?'':n); if(ST.drv) ST.car=''; return draw(); }
     if(t.closest('.dc-q')) return;
@@ -5061,8 +5066,9 @@ body.dpOpen .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!
     var twE=(function(){ var x=new Date(twS+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()+6); return x.toISOString().slice(0,10); })(), twC={};
     Object.keys(H.days||{}).forEach(function(d){ if(d<twS||d>twE) return; var x=dayInfo(H,d); if(!x) return; Object.keys(x.drv).forEach(function(k){ if(ST.drv&&k!==ST.drv) return; x.drv[k].stops.forEach(function(s){ if(cls(s.c).k==='base') return; twC[s.c]=(twC[s.c]||0)+1; }); }); });
     var wkNote='이번 주 = '+md(twS)+'~'+md(twE)+' 방문 횟수 · 주 평균 = '+(curM?'최근 4주':(ST.m+1)+'월')+' ('+md(aS)+'~'+md(aE)+') 방문 횟수 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일 ÷ 5)'+(curM&&aS===d0?' · 배차 기록이 '+md(d0)+'부터라 그날부터 계산':'');
-    var top=Object.keys(cust).map(function(c){ return [c,cust[c]]; }).sort(function(a,b){ return b[1].n-a[1].n; }).slice(0,12);
-    var t3='<div class="dc-card"><h4>🏢 많이 간 업체 TOP'+(ST.drv?' · '+esc(ST.drv):ST.car?' · 🚚 '+esc(CARLBL||ST.car):'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr><th>업체</th><th>횟수</th><th title="'+esc(wkNote)+'">이번 주</th><th title="'+esc(wkNote)+'">'+(curM?'주 평균(4주)':'주 평균')+'</th><th>주 기사</th><th>마지막</th></tr></thead><tbody>'+
+    var top=Object.keys(cust).map(function(c){ return [c,cust[c]]; }).sort(function(a,b){ return b[1].n-a[1].n; }), topN=top.length; /* 12-22 사용자: 오른쪽 끝 더보기 → 전체 */
+    if(!ST.topAll) top=top.slice(0,12);
+    var t3='<div class="dc-card"><h4>🏢 많이 간 업체 TOP'+(ST.drv?' · '+esc(ST.drv):ST.car?' · 🚚 '+esc(CARLBL||ST.car):'')+(topN>12?'<button type="button" class="dc-more" data-topall="1">'+(ST.topAll?'접기 ▲':'더보기 (전체 '+topN+'곳) ▼')+'</button>':'')+'</h4>'+(top.length?'<table class="dc-t"><thead><tr><th>업체</th><th>횟수</th><th title="'+esc(wkNote)+'">이번 주</th><th title="'+esc(wkNote)+'">'+(curM?'주 평균(4주)':'주 평균')+'</th><th>주 기사</th><th>마지막</th></tr></thead><tbody>'+
       top.map(function(r){ var by=Object.keys(r[1].by).sort(function(a,b){ return r[1].by[b]-r[1].by[a]; }); return '<tr><td>'+tag({c:r[0]})+'</td><td>'+r[1].n+'</td><td>'+(twC[r[0]]?twC[r[0]]+'회':'–')+'</td><td title="'+md(aS)+'~'+md(aE)+' '+(avgC[r[0]]||0)+'회 ÷ '+(wkDen?wkDen.toFixed(1):'0')+'주 (평일 '+wdEl+'일 ÷ 5)">'+(wkDen>=1?'주 '+((avgC[r[0]]||0)/wkDen).toFixed(1)+'회':'–')+'</td><td>'+esc(by[0]||'')+(by.length>1?' 외 '+(by.length-1):'')+'</td><td>'+md(r[1].last)+'</td></tr>'; }).join('')+'</tbody></table><div class="dc-note" style="margin-top:6px">'+esc(wkNote)+'</div>':'<div class="dc-note">업체명 자료가 들어오면 표시</div>');
     /* 배차 점검(전문가 눈으로 보는 신호) */
     var tips=[];
