@@ -5214,7 +5214,7 @@ html.thL #dcSlide .dcs-x{border-color:#d9dde3}html.thL #dcSlide .dcs-x:hover{bor
   window.__dpCal={open:open, draw:draw, norm:norm};
   /* 12-20 사용자 «오늘배차도 잔특근처럼 예약설정»: 사용자 PC 데스크톱 예약 작업 «HUB 배차 자동 반영»이 HUB 배차 화면 글을 넣음
      window.dpImport([{date,text}]|text) → [{date,drv,n,same}] · 오늘 이후 날짜가 바뀌면 «운행일정 변경»에 남김 · 서버 dpday(고정 id)·dpsum 로 다른 PC 공유 */
-  function pushFix(x){ var w=cmf(); if(!w) return; try{ var u={id:'dpday_'+x.date, kind:'dpday', name:'배차 '+x.date, rows:0, maxS:0, hidden:true, t:Date.now(), date:x.date, drv:x.drv};
+  function pushFix(x){ var w=cmf(); if(!w) return; try{ var T=Date.now(), u={id:'dpday_'+x.date+'_'+T, kind:'dpday', name:'배차 '+x.date, rows:0, maxS:0, hidden:true, t:T, date:x.date, drv:x.drv};
       Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ try{ w.eval('state').db.upload.set(u.id,u); }catch(e){} }).catch(function(){}); }catch(e){} }
   function cntOf(x){ return Array.isArray(x)?x.length:(x&&typeof x==='object')?(+x.n||(x.stops||x.list||[]).length):(+x||0); }
   function namesOf(x){ return Array.isArray(x)?x.map(function(s){ return typeof s==='string'?s:(s&&(s.c||s.cust||s.name||s.업체))||''; }).filter(Boolean):null; }
@@ -5451,6 +5451,7 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
   /* ── 내 바로가기 : 아이디별 저장 (출고매칭 서버 숨은 기록 kind 'homebk', id 'homebk_'+아이디 → 같은 아이디면 어느 PC든 같음) ── */
   var K1='dbf_home_p2_v1', K2='dbf_home_p2_v2', PEND=false;
   function uidOf(){ var c=me(); return c&&(c.id||c.name)?String(c.id||c.name):''; }
+  function bkId(u,t){ return 'homebk_'+String(u).replace(/[^\w가-힣.-]/g,'_')+'_'+(+t||0); }
   function store(){ try{ return JSON.parse(localStorage.getItem(K2)||'{}')||{}; }catch(e){ return {}; } }
   function rec(){ var u=uidOf(), S=store(), r=S[u||'_'];
     if(!r){ var old=null; try{ old=JSON.parse(localStorage.getItem(K1)||'null'); }catch(e){} r={t:0,list:Array.isArray(old)?old:[]}; if(u&&old&&old.length){ r.t=1; } }
@@ -5469,15 +5470,21 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
   function push(){ if(!PEND) return; var u=uidOf(), w=frame(); if(!u||!w){ sub(); return; }
     if(!auOk(w)){ sub('⚠ 출고매칭 로그인 만료 — 이 PC 에만 저장됨 · 홈 «일일 수주현황» 눌러 로그인하면 자동으로 올림'); try{ window.__homeCmFresh&&window.__homeCmFresh(true); }catch(e){} return; }
     if(INFL&&Date.now()-INFL<90000) return;
-    var r=rec(), up={id:'homebk_'+u.replace(/[^\w가-힣.-]/g,'_'), kind:'homebk', name:'홈 내 바로가기', rows:0, maxS:0, hidden:true, owner:u, t:r.t, list:r.list}, my=INFL=Date.now();
+    /* 12-23 사용자 «다른 PC 동기화 안 됨» 진짜 원인: 출고매칭 서버(shipmatch.gs)는 이미 있는 id 의 기록을 다시 받지 않음(if(u.id in upIdx) return)
+       → 고정 id 'homebk_아이디' 는 처음 1번만 저장되고 이후 수정은 서버가 버림, 이 PC 는 자기 기록을 화면에 넣어 «서버 저장됨»으로 보였음
+       → 저장할 때마다 새 id(아이디+시각), 서버가 실제 받았는지 확인, 셀 한도(5만 자) 넘으면 큰 아이콘 뺌 */
+    var r=rec(), L=r.list||[], up={id:bkId(u,r.t), kind:'homebk', name:'홈 내 바로가기', rows:0, maxS:0, hidden:true, owner:u, t:r.t, list:L}, my=INFL=Date.now(), big='';
+    if(JSON.stringify(up).length>45000){ up.list=L.map(function(b){ return b.img&&b.img.length>1500?Object.assign({},b,{img:''}):b; }); big=' · 아이콘 이미지가 커서 다른 PC 는 글자 아이콘'; }
     PEND=false; sub('저장 중…');
     setTimeout(function(){ if(INFL===my){ INFL=0; PEND=true; sub('서버 응답 늦음 · 다시 시도 중'); } },90000);
-    Promise.resolve(w.eval('sync')({payload:{upload:up}})).then(function(){ if(INFL!==my) return; INFL=0; try{ w.eval('state').db.upload.set(up.id,up); }catch(e){} sub('✓ '+new Date().toTimeString().slice(0,5)+' 서버 저장됨 · 같은 아이디 다른 PC 는 1분 안에 반영'); }).catch(function(){ if(INFL===my){ INFL=0; } PEND=true; sub('서버 저장 실패 · 잠시 뒤 다시 시도'); }); }
+    Promise.resolve(w.eval('sync')({payload:{upload:up}})).then(function(){ if(INFL!==my) return; INFL=0; var ok=false; try{ ok=w.eval('state').db.upload.has(up.id); }catch(e){}
+        if(!ok){ PEND=true; sub('⚠ 서버가 받지 않음 · 잠시 뒤 다시 시도'); return; }
+        sub('✓ '+new Date().toTimeString().slice(0,5)+' 서버 저장됨 · 같은 아이디 다른 PC 는 1분 안에 반영'+big); }).catch(function(){ if(INFL===my){ INFL=0; } PEND=true; sub('서버 저장 실패 · 잠시 뒤 다시 시도'); }); }
   function pull(){ var u=uidOf(), w=frame(); if(!u||!w) return; try{
-      var ups=w.eval('state').db.upload, best=null; ups.forEach(function(x){ if(x&&x.kind==='homebk'&&String(x.owner)===u&&(!best||(+x.t||0)>(+best.t||0))) best=x; });
+      var ups=w.eval('state').db.upload, best=null, sv=0; ups.forEach(function(x){ if(!(x&&x.kind==='homebk'&&String(x.owner)===u)) return; var t=+x.t||0; if(!best||t>(+best.t||0)) best=x; if(x.id===bkId(u,t)&&t>sv) sv=t; });
       var r=rec();
       if(best&&(+best.t||0)>(+r.t||0)){ put({t:+best.t,list:best.list||[]}); draw(); sub('✓ 다른 PC 에서 바꾼 목록 받음'); }
-      else if(!PEND&&!INFL&&r.list.length&&(!best||(+r.t||0)>(+best.t||0))){ PEND=true; push(); }   /* 처음이거나 서버가 옛 목록이면 올림 */
+      else if(!PEND&&!INFL&&r.list.length&&(+r.t||0)>sv){ PEND=true; push(); }   /* sv = 새 방식(id+시각)으로 서버에 확실히 있는 것만 — 옛 고정 id 는 이 PC 에만 있을 수 있음 */   /* 처음이거나 서버가 옛 목록이면 올림 */
     }catch(e){} }
   window.__homeBkPull=function(){ try{ window.__homeCmFresh&&window.__homeCmFresh(true); }catch(e){} setTimeout(pull,2500); setTimeout(pull,6000); };
   function sub(m){ var s=document.getElementById('pg2S'), u=uidOf(); if(s) s.textContent='자주 쓰는 사이트를 버튼으로 · 오른쪽 ✎ 수정 · ✕ 삭제 · '+(m||(u?'아이디 «'+u+'» 로 저장 · 다른 PC 같은 아이디 동기화':'로그인하면 아이디별로 저장·동기화')); }
@@ -6573,10 +6580,11 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
   function cmf(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&!!state.db&&state.db.upload instanceof Map'))?w:null; }catch(e){ return null; } }
   function wrv(v){ try{ (window.dbfLS&&window.dbfLS.set?window.dbfLS.set(KEY,JSON.stringify(v)):localStorage.setItem(KEY,JSON.stringify(v))); }catch(e){} }
   function pushM(w,v,mo){ var days={}; Object.keys(v.days||{}).forEach(function(d){ if(d.slice(0,7)===mo) days[d]=v.days[d]; });
-    var t=+(v.mt&&v.mt[mo])||Date.now(), u={id:'hrcal_'+mo, kind:'hrcal', name:'근태 '+mo, rows:0, maxS:0, hidden:true, t:t, data:{month:mo, t:t, at:v.at||'', days:days}};
+    var t=+(v.mt&&v.mt[mo])||Date.now(), u={id:'hrcal_'+mo+'_'+t, kind:'hrcal', name:'근태 '+mo, rows:0, maxS:0, hidden:true, t:t, data:{month:mo, t:t, at:v.at||'', days:days}};
     INF[mo]=1; try{ Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ delete MP[mo]; delete INF[mo]; try{ w.eval('state.db.upload').set(u.id,u); }catch(e){} }).catch(function(){ MP[mo]=1; delete INF[mo]; }); }catch(e){ MP[mo]=1; delete INF[mo]; } }
   function tick(){ var w=cmf(); if(!w) return; var v=rd()||{days:{}}; v.days=v.days||{}; v.mt=v.mt||{}; var ch=false, srv={};
-    try{ w.eval('state.db.upload').forEach(function(u){ if(!u||u.kind!=='hrcal'||!u.data||!/^\d{4}-\d\d$/.test(u.data.month||'')) return; var mo=u.data.month, t=+u.data.t||0; srv[mo]=t;
+    /* 12-23: 서버는 같은 id 다시 안 받음 → id 에 시각 붙임(hrcal_달_시각), «서버에 있음» 판단은 새 id 기록만(옛 고정 id 는 이 PC 에만 있을 수 있음) */
+    try{ w.eval('state.db.upload').forEach(function(u){ if(!u||u.kind!=='hrcal'||!u.data||!/^\d{4}-\d\d$/.test(u.data.month||'')) return; var mo=u.data.month, t=+u.data.t||0; if(u.id==='hrcal_'+mo+'_'+t&&t>(srv[mo]||0)) srv[mo]=t;
       if(t>(+v.mt[mo]||0)){ Object.keys(v.days).forEach(function(d){ if(d.slice(0,7)===mo) delete v.days[d]; }); var D=u.data.days||{}; Object.keys(D).forEach(function(d){ v.days[d]=D[d]; });
         v.mt[mo]=t; if(!v.at||String(u.data.at||'')>String(v.at)){ v.at=u.data.at||v.at; v.auto=Math.max(+v.auto||0,t); } ch=true; } }); }catch(e){ return; }
     if(ch){ wrv(v); try{ if(window.__homeCalRefresh) window.__homeCalRefresh(); }catch(e){} }
@@ -6585,7 +6593,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     if(!Object.keys(v.mt).length&&Object.keys(v.days).length){ var ms={}; Object.keys(v.days).forEach(function(d){ ms[d.slice(0,7)]=1; }); Object.keys(ms).forEach(function(mo){ if(!srv[mo]){ v.mt[mo]=+v.auto||Date.now(); } }); wrv(v); } }
   /* 12-21 사용자 «근태표시가 안됨»: 예약 작업이 자료를 넣자마자 탭을 닫아 출고매칭 서버로 올리기 전에 끝나 다른 PC에서 안 보였음
      → ① 출고매칭 칸이 준비될 때까지 1.5초마다 다시 보고 ② window.__hrShareDone() 으로 «다 올렸는지» 기다릴 수 있게 함 */
-  function srvT(w){ var srv={}; try{ w.eval('state.db.upload').forEach(function(u){ if(u&&u.kind==='hrcal'&&u.data&&/^\d{4}-\d\d$/.test(u.data.month||'')) srv[u.data.month]=+u.data.t||0; }); }catch(e){ return null; } return srv; }
+  function srvT(w){ var srv={}; try{ w.eval('state.db.upload').forEach(function(u){ if(u&&u.kind==='hrcal'&&u.data&&/^\d{4}-\d\d$/.test(u.data.month||'')) { var mo=u.data.month, t=+u.data.t||0; if(u.id==='hrcal_'+mo+'_'+t&&t>(srv[mo]||0)) srv[mo]=t; } }); }catch(e){ return null; } return srv; }
   function need(){ var w=cmf(); if(!w) return -1; var srv=srvT(w); if(!srv) return -1; var mt=(rd()||{}).mt||{};
     return Object.keys(mt).filter(function(mo){ return (srv[mo]||0)<(+mt[mo]||0); }).length; }
   window.__hrShareDone=function(ms){ ms=+ms||90000; var t0=Date.now();
