@@ -5348,7 +5348,7 @@ html.pgDrag #pg0{transition:none}
 #pg0 .it .c{border:0;padding:0;cursor:default;display:block;overflow:visible} #pg0 .it .c:hover{background:none} #pg0 .it small{display:block;color:var(--sub);font-size:11px}
 #pg0 .it b{white-space:nowrap} #pg0 .it.late b{color:#ef4444}
 #pg0 .ins{margin-top:16px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35)} #pg0 .ins .st{border:0;padding:0 0 4px} #pg0 .ins p{margin:5px 0;font-size:12.5px;color:var(--text);line-height:1.5} #pg0 .ins b{color:#f59e0b}
-@media(max-width:1000px){#pg0{padding:12px 14px 40px}#pg0 .cw{grid-template-columns:1fr}#pg0 .kp{grid-template-columns:repeat(2,minmax(0,1fr))}#pg0 .dp{max-height:none}}
+@media(max-width:1000px){#pg0{padding:12px 14px 40px}#pg0 .cw{grid-template-columns:1fr}#pg0 .kp{grid-template-columns:repeat(2,minmax(0,1fr))!important}#pg0 .dp{max-height:none}}
 @media print{#pg0{display:none}}
 /* 12-20 v2: 스크롤바 없는 한 화면 · 월/주/일 · 검색 */
 html.pgOff{overflow:hidden}
@@ -5360,7 +5360,9 @@ html.pgOff{overflow:hidden}
 #pg0 .k{border-top:1px solid var(--line)}
 #pg0 .k span{display:flex;align-items:center;gap:6px} #pg0 .k span i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
 #pg0 .qn{grid-column:1/-1;font-size:11.5px;color:#f59e0b;margin-top:-4px}
-#pg0 .kp{position:relative}
+#pg0 .kp{position:relative;grid-template-columns:repeat(6,minmax(0,1fr))}
+#pg0 .k small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pg0 .wc{overflow-y:auto;scrollbar-width:thin} #pg0 .wk .wh{white-space:nowrap} #pg0 .whs{font-size:10.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px 12px}
 #pg0 .vw{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden} #pg0 .vw button{border:0;background:var(--card);color:var(--sub);padding:5px 13px;font-size:13px;cursor:pointer} #pg0 .vw button.on{background:#2563eb;color:#fff}
 #pg0 .mn b{min-width:170px;font-size:17px}
 #pg0 .q{position:relative;flex:1;min-width:220px;max-width:420px} #pg0 .q input{width:100%;box-sizing:border-box;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 30px 7px 32px;font-size:13.5px}
@@ -5577,7 +5579,7 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
       h+='<div class="wk" style="--c:'+l[2]+'"><div class="wh"><i></i>'+l[3]+' <b>'+sw(sum(L))+'</b><span>'+n+'곳</span></div>'+S.slice(0,full).map(function(x){ return '<div class="wi'+(x.late?' late':'')+'"><span>'+hl(sc(x.c))+'</span><b>'+sw(x.a)+'</b></div>'; }).join('')+(S.length>full?'<div class="wm">+'+(S.length-full)+'곳</div>':'')+'</div>'; });
     if(C.ly.h&&e.hr&&e.hr.n){ var HP=hrList(e.hr);
       if(!full) h+='<div class="ln" style="--c:'+HRC+'"><i></i><span class="lb">근태</span><b>'+e.hr.n+'명</b><small>'+esc(hrSum(e.hr)||(HP[0]&&HP[0].k)||'')+'</small></div>';
-      else h+='<div class="wk" style="--c:'+HRC+'"><div class="wh"><i></i>근태 <b>'+e.hr.n+'명</b><span>'+esc(hrSum(e.hr))+'</span></div>'+HP.slice(0,full).map(function(x){ return '<div class="wi"><span>'+hl(x.nm||'')+'</span><b>'+esc(x.k||'')+'</b></div>'; }).join('')+(HP.length>full?'<div class="wm">+'+(HP.length-full)+'명</div>':'')+'</div>'; }
+      else { var hs=hrSum(e.hr); h+='<div class="wk whr" style="--c:'+HRC+'"><div class="wh"><i></i>근태 <b>'+e.hr.n+'명</b></div>'+(hs?'<div class="whs" title="'+esc(hs)+'">'+esc(hs)+'</div>':'')+HP.map(function(x){ return '<div class="wi"><span>'+hl(x.nm||'')+'</span><b>'+esc(x.k||'')+'</b></div>'; }).join('')+'</div>'; } }
     return h; }
   function render(){
     var M=view(), A=C.a, B=C.b, today=ymd(new Date()), sd=dOf(C.sel), P0E=document.getElementById('pg0');
@@ -5592,7 +5594,11 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
     var pr=C.v==='m'?'이달 ':C.v==='w'?'이번 주 ':'';
     var kp=[['o',pr+'수주',sw(T.o)+'원',Object.keys(cs.o).length+'곳 · '+N.o+'건'],['s',pr+'출고',sw(T.s)+'원',Object.keys(cs.s).length+'곳'+(T.o?' · 수주 대비 '+Math.round(T.s/T.o*100)+'%':'')],
       ['r',pr+'수금',sw(T.r)+'원',Object.keys(cs.r).length+'곳'+(T.s?' · 출고 대비 '+Math.round(T.r/T.s*100)+'%':'')],['b',pr+'어음 만기',sw(T.b)+'원','남은 '+sw(bRem)+' · '+N.b+'장'],['p',pr+'입금 예정',sw(T.p)+'원','남은 '+sw(pRem)+(pLate?' · 결제일 지남 '+sw(pLate):'')]];
-    document.getElementById('p0K').innerHTML=kp.map(function(k){ var c=LY.filter(function(l){ return l[0]===k[0]; })[0][2]; return '<div class="k" style="--c:'+c+'"><span><i></i>'+k[1]+'</span><b>'+k[2]+'</b><small>'+k[3]+'</small></div>'; }).join('')+(C.q?'<div class="qn">«'+esc(C.q)+'» 검색 결과만 합계</div>':'');
+    /* 근태 카드: 기간 안 근태 연인원·실인원·종류 상위 3 */
+    var hT=0, hP={}, hK={}, hTd=0; Object.keys(M).forEach(function(d){ var e=M[d].hr; if(!e||!e.n) return; hT+=e.n; if(d===today) hTd=e.n; hrList(e).forEach(function(x){ if(x.nm) hP[x.nm]=1; }); var c=e.c||{}; Object.keys(c).forEach(function(k){ hK[k]=(hK[k]||0)+(+c[k]||0); }); });
+    var hKs=Object.keys(hK).filter(function(k){ return hK[k]; }).sort(function(a,b){ return hK[b]-hK[a]; });
+    kp.push(['h',pr+'근태',hT?hT+'건':'–',hT?('실인원 '+Object.keys(hP).length+'명'+(hTd&&C.v!=='d'?' · 오늘 '+hTd+'명':'')+(hKs.length?' · '+hKs.slice(0,3).map(function(k){ return k+hK[k]; }).join('·'):'')):'근태 자료 없음']);
+    document.getElementById('p0K').innerHTML=kp.map(function(k){ var c=k[0]==='h'?HRC:LY.filter(function(l){ return l[0]===k[0]; })[0][2]; return '<div class="k" style="--c:'+c+'"><span><i></i>'+k[1]+'</span><b>'+k[2]+'</b><small title="'+esc(k[3])+'">'+k[3]+'</small></div>'; }).join('')+(C.q?'<div class="qn">«'+esc(C.q)+'» 검색 결과만 합계</div>':'');
     var h='';
     if(C.v==='m'){ var first=dOf(A), nd=dOf(B).getDate(), lead=first.getDay(), weeks=Math.ceil((lead+nd)/7);
       h='<div class="wd">'+WD.split('').map(function(x,i){ return '<span class="'+(i===0?'su':i===6?'sa':'')+'">'+x+'</span>'; }).join('')+'</div><div class="gr" style="grid-template-rows:repeat('+weeks+',minmax(0,1fr))">';
