@@ -4612,7 +4612,7 @@ html.thL .hoTg:hover{filter:brightness(.96)}
   row.innerHTML = '<div class="rpt"><div class="rbs" style="grid-template-columns:1fr">' +
     '<a class="rb dsp1" href="' + HUB + '?date=' + today + '" target="_blank" rel="noopener" title="' + esc((t ? t.names.map(function (k) { return k + ' ' + cnt(t.day[k]) + '곳'; }).join('\n') : '오늘 일정 없음') + '\n\n최근 변경\n' + tip) + '">' +
       '<span class="dsp-b"><span class="dsp-l">' +
-      '<span class="rt"><span class="rtt">🚚 오늘 배차</span><span class="dpCalBtn dpCalTx" role="button" tabindex="0" title="월달력 · 기사별 방문 업체 · 배차 분석">📅 배차달력</span></span>' +
+      '<span class="rt"><span class="rtt">🚚 오늘 배차</span><span class="dpCalBtn dpCalTx" role="button" tabindex="0" title="월달력 · 기사별 방문 업체 · 배차 분석">📅<i class="dct" style="font-style:normal"> 배차달력</i></span></span>' +
         '<span class="ra">' + (t ? md(today) + ' ' + t.names.length + '명 · ' + t.n + '곳' : md(today) + (nov ? ' 자료 받는 중' : ' 일정 없음')) + '</span>' +
         '<span class="rs">다음 ' + md(next) + ' ' + (x ? x.names.length + '명 · ' + x.n + '곳' : '미등록') + '</span></span>' +
       '<span class="dsp-r"><span class="dsp-ct">운행일정 변경' + badge + '</span>' +
@@ -5427,6 +5427,61 @@ html.pgOff{overflow:hidden}
 .pgDots i{width:8px;height:8px;border-radius:50%;background:var(--line);cursor:pointer} .pgDots i.on{background:#3b82f6;width:22px;border-radius:5px}
 html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html.pgDrag body>footer,html.pgDrag #pg2{transition:none}
 @media print{#pg2,.pgArr,.pgDots{display:none}}
+/* ── 12-27 사용자 «스마트폰·태블릿에서 다른 페이지가 보이거나 화면에 안 맞음» ──
+   ① 옆 페이지(업무 달력·내 바로가기)는 화면 밖으로 밀어 두기만 해서 iOS 등에서 가로로 밀거나 확대하면 보였음 → 안 보일 땐 visibility:hidden
+   ② 터치 기기는 큰 화살표가 내용 위를 덮음 → 숨기고 아래 점(누르기 쉬운 크기)·가로 밀기로 이동
+   ③ 업무 달력은 «한 화면» 배치(세로 스크롤 없음·좌우 70px)라 폰·태블릿에서 칸이 찌그러짐 → 세로 스크롤·좁은 여백·폰 전용 칸 */
+#pg0,#pg2{visibility:hidden;transition:transform .45s cubic-bezier(.22,.8,.24,1),visibility 0s linear .45s}
+html.pg0 #pg0,html.pg2 #pg2{visibility:visible;transition:transform .45s cubic-bezier(.22,.8,.24,1),visibility 0s}
+html.pgDrag #pg0,html.pgDrag #pg2{visibility:visible;transition:none}
+html.pgOff body>header,html.pgOff #stl,html.pgOff #list,html.pgOff #fdn,html.pgOff body>footer{visibility:hidden;transition:transform .45s cubic-bezier(.22,.8,.24,1),opacity .45s,visibility 0s linear .45s}
+html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html.pgDrag body>footer{visibility:visible}
+#pg0 .wdn{display:none}
+@media (hover:none) and (pointer:coarse){
+  .pgArr{display:none!important}
+  .pgDots{gap:16px;padding:9px 16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(6px)}
+  .pgDots i{width:10px;height:10px} .pgDots i.on{width:26px}
+  .pgDots i{position:relative} .pgDots i::after{content:'';position:absolute;inset:-12px -8px}
+}
+@media(max-width:1000px){
+  #pg0{padding:12px 14px 70px;overflow:auto!important;-webkit-overflow-scrolling:touch}
+  #pg0 .in{height:auto!important}
+  #pg2{padding:22px 14px 80px}
+}
+@media(max-width:1000px) and (hover:hover){ #pg0{padding-left:66px;padding-right:66px} }
+@media(max-width:700px){
+  #pg0{padding:10px 10px 76px}
+  #pg0 .ch{gap:8px} #pg0 h2{font-size:17px} #pg0 .mn b{min-width:0;font-size:15px} #pg0 .mn button{padding:5px 9px}
+  #pg0 .q{flex:1 1 100%;min-width:0;max-width:none;order:5} #pg0 .ly{order:6} #pg0 .src{order:7;text-align:left;margin-top:0;font-size:10.5px}
+  #pg0 .ly button{font-size:12px;padding:5px 9px}
+  #pg0 .kp{gap:8px} #pg0 .k{padding:7px 10px} #pg0 .k b{font-size:16px}
+  #pg0 .cw{gap:10px}
+  #pg0 .cal{min-height:0!important}
+  #pg0.vm .gr{grid-auto-rows:minmax(64px,auto)} #pg0.vm .c{padding:3px 3px;gap:1px} #pg0.vm .dn{font-size:11px}
+  #pg0.vm .ln{font-size:9.5px;gap:2px} #pg0.vm .ln small{display:none} #pg0.vm .ln .lb{display:none} #pg0.vm .ln i{width:6px;height:6px}
+  #pg0 .wd span{padding:6px 3px;text-align:center;font-size:11px}
+  #pg0.vw .wd{display:none} #pg0.vw .gr{grid-template-columns:1fr!important;grid-template-rows:none!important}
+  #pg0.vw .c{border-right:0;max-height:none;overflow:visible} #pg0.vw .wc{overflow:visible} #pg0 .wdn{display:inline;font-weight:600;color:var(--sub);margin-left:4px}
+  #pg0 .dp{padding:10px 12px}
+}
+/* 12-27 터치 기기: 아래 페이지 점(pgDots)이 맨 아래 «새로 확인» 버튼을 가림 → 본문 아래 여백 */
+@media (hover:none) and (pointer:coarse){ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))} }
+/* 12-27 스마트폰 홈 카드: 오늘 배차 제목 잘림(«오…») → 배차달력 글자 버튼은 📅만, 왼쪽 칸 넓게, 철강시세 작은 글자 */
+@media(max-width:560px){
+  #list #dspRow .dpCalTx{padding:0 6px!important;margin-left:6px!important} #list #dspRow .dpCalTx .dct{display:none}
+  #list .rpt .rt .rtt{flex:0 1 auto;overflow:visible}
+  #list :is(#dspRow,#odRow,#otRow) .dsp-b{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px}
+  #list :is(#dspRow,#odRow,#otRow) .dsp-r{padding-left:8px}
+  .stc-s,.stc-k{font-size:10px} .stc-s b,.stc-k b{margin-left:2px}
+  .stc-n{font-size:12px} .stc-g{font-size:9.5px;padding:0 3px}
+}
+/* 12-27 잔/특근 보고 창 버튼 글자 두 줄로 꺾임(«붙여넣/기») → 한 줄 */
+#otPop .ob button{white-space:nowrap}
+/* 표가 넓으면 창 전체가 화면 밖으로 늘어나던 문제(grid 1fr = 내용 최소폭) → 표만 가로 스크롤 */
+#otPop .ogr{grid-template-columns:minmax(0,1fr)!important} #otPop .ogr>*,#otPop .ob>*{min-width:0}
+#otPop .ob .opg{grid-template-columns:minmax(0,1fr)}
+@media(max-width:560px){ #otPop .ob .oph,#otPop .ob .opr{grid-template-columns:88px minmax(0,1fr) minmax(0,1fr);gap:6px} #otPop .ob .opr .pb{gap:4px} #otPop .ob .opr .pb em{width:auto;font-size:10.5px} #otPop .ob .opc{padding:8px 10px 10px} }
+@media(max-width:560px){ #otPop .ohd{padding:12px 12px 10px;gap:8px} #otPop .ob button,#otPop .ob select,#otPop .ob input[type=date]{padding:0 8px;font-size:12px} #otPop .ohd .sp{display:none} }
 </style>
 <div id="pg0" aria-label="업무 달력"><div class="in">
  <div class="ch"><h2>📅 업무 달력</h2><div class="vw" id="p0V"><button type="button" data-v="m">월</button><button type="button" data-v="w">주</button><button type="button" data-v="d">일</button></div><div class="mn"><button type="button" data-mv="-1" title="이전">‹</button><b id="p0M"></b><button type="button" data-mv="1" title="다음">›</button><button type="button" class="td" data-mv="0">오늘</button></div>
@@ -5668,7 +5723,7 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
         h+='<div class="c'+(d===today?' td':'')+(d===C.sel?' sel':'')+(wd===0?' su':wd===6?' sa':'')+'" data-d="'+d+'"><div class="dn">'+dn+'</div>'+(e?cellLines(e,0):'')+'</div>'; }
       h+='</div>'; }
     else if(C.v==='w'){ h='<div class="wd">'; for(var j=0;j<7;j++){ var dj=addD(A,j), dd=dOf(dj); h+='<span class="'+(j===0?'su':j===6?'sa':'')+'">'+WD[j]+' '+(dd.getMonth()+1)+'/'+dd.getDate()+'</span>'; } h+='</div><div class="gr" style="grid-template-rows:minmax(0,1fr)">';
-      for(var k2=0;k2<7;k2++){ var dk=addD(A,k2), ek=M[dk]; h+='<div class="c wc'+(dk===today?' td':'')+(dk===C.sel?' sel':'')+(k2===0?' su':k2===6?' sa':'')+'" data-d="'+dk+'"><div class="dn">'+dOf(dk).getDate()+'</div>'+(ek?cellLines(ek,6):'')+'</div>'; }
+      for(var k2=0;k2<7;k2++){ var dk=addD(A,k2), ek=M[dk]; h+='<div class="c wc'+(dk===today?' td':'')+(dk===C.sel?' sel':'')+(k2===0?' su':k2===6?' sa':'')+'" data-d="'+dk+'"><div class="dn">'+dOf(dk).getDate()+'<span class="wdn">('+WD[dOf(dk).getDay()]+')</span></div>'+(ek?cellLines(ek,6):'')+'</div>'; }
       h+='</div>'; }
     else { var ed=M[C.sel]; h='<div class="dv">'+LY.filter(function(l){ return C.ly[l[0]]; }).map(function(l){ var k=l[0], L=ed?ed[k].slice().sort(function(a,b){ return b.a-a.a; }):[];
         return '<div class="dc" style="--c:'+l[2]+'"><div class="st"><i></i>'+l[1]+' <span>'+L.length+(k==='o'||k==='s'?'곳':'건')+'</span><b>'+won(sum(L))+'</b></div><div class="dl">'+(L.length?L.map(it(k)).join(''):'<div class="emp">없음</div>')+'</div></div>'; }).join('')+'</div>'; }
@@ -5747,14 +5802,27 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
   var sx=0, sy=0, on=false, mv=false, dx=0, blockClick=false, els=null;
   function L1(){ return [].slice.call(document.querySelectorAll('body>header,#stl,#list,#fdn,body>footer')); }
   function pos(x){ var w=innerWidth; els.forEach(function(el){ el.style.transform='translateX('+(-CUR*w+x)+'px)'; }); P.style.transform='translateX('+((1-CUR)*w+x)+'px)'; P0.style.transform='translateX('+((-1-CUR)*w+x)+'px)'; }
-  addEventListener('pointerdown',function(e){ if(e.button!==0||busy()) return; var t=e.target; if(t.closest&&t.closest('input,textarea,select,[contenteditable],.topbar,#pg2 form,.pgArr,svg,canvas,.stt,iframe')) return; sx=e.clientX; sy=e.clientY; on=true; mv=false; dx=0; },true);
+  /* 12-27: 터치는 아래 touch 처리(세로 스크롤 중 페이지 넘어가던 문제) — pointer 는 마우스·펜만 */
+  addEventListener('pointerdown',function(e){ if(e.pointerType==='touch'||e.button!==0||busy()) return; var t=e.target; if(t.closest&&t.closest('input,textarea,select,[contenteditable],.topbar,#pg2 form,.pgArr,svg,canvas,.stt,iframe')) return; sx=e.clientX; sy=e.clientY; on=true; mv=false; dx=0; },true);
   addEventListener('pointermove',function(e){ if(!on) return; dx=e.clientX-sx; var dy=e.clientY-sy;
     if(!mv){ if(Math.abs(dx)<12) return; if(Math.abs(dy)>Math.abs(dx)){ on=false; return; } mv=true; H.classList.add('pgDrag'); els=L1(); try{ window.getSelection().removeAllRanges(); }catch(_e){} }
     var w=innerWidth, lo=CUR===1?0:-w, hi=CUR===-1?0:w; pos(Math.max(lo,Math.min(hi,dx))); },true);
   function end(){ if(!on) return; on=false; if(!mv) return; H.classList.remove('pgDrag'); (els||[]).forEach(function(el){ el.style.transform=''; }); P.style.transform=''; P0.style.transform='';
     var th=Math.min(140,innerWidth*.18); blockClick=true; setTimeout(function(){ blockClick=false; },60);
     if(dx<-th&&CUR<1) go(CUR+1); else if(dx>th&&CUR>-1) go(CUR-1); else go(CUR); }
-  addEventListener('pointerup',end,true); addEventListener('pointercancel',end,true);
+  addEventListener('pointerup',end,true); addEventListener('pointercancel',function(){ dx=0; end(); },true);
+  /* 터치 가로 밀기: 가로로 확실히(가로 ≥ 세로×1.8, 18px↑) 밀 때만, 가로 스크롤 되는 표·카드 줄 안에서는 안 함, 손 뗄 때 화면 폭 25% 넘어야 이동 */
+  function hScroll(t){ for(var el=t;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){ if(el.scrollWidth>el.clientWidth+4){ var ox=getComputedStyle(el).overflowX; if(ox==='auto'||ox==='scroll') return true; } } return false; }
+  var tc=null;
+  addEventListener('touchstart',function(e){ tc=null; if(e.touches.length!==1||busy()) return; var t=e.target; if(t.closest&&t.closest('input,textarea,select,[contenteditable],.topbar,#pg2 form,svg,canvas,.stt,iframe')) return; if(hScroll(t)) return;
+    var p=e.touches[0]; tc={x:p.clientX,y:p.clientY,mv:false,dx:0}; },{passive:true,capture:true});
+  addEventListener('touchmove',function(e){ if(!tc) return; if(e.touches.length!==1){ tcEnd(true); return; } var p=e.touches[0], ddx=p.clientX-tc.x, ddy=p.clientY-tc.y;
+    if(!tc.mv){ if(Math.abs(ddy)>10&&Math.abs(ddy)>Math.abs(ddx)){ tc=null; return; } if(Math.abs(ddx)<18||Math.abs(ddx)<Math.abs(ddy)*1.8) return; tc.mv=true; H.classList.add('pgDrag'); els=L1(); }
+    if(e.cancelable) e.preventDefault(); tc.dx=ddx; var w=innerWidth, lo=CUR===1?0:-w, hi=CUR===-1?0:w; pos(Math.max(lo,Math.min(hi,ddx))); },{passive:false,capture:true});
+  function tcEnd(cancel){ var c=tc; tc=null; if(!c||!c.mv) return; H.classList.remove('pgDrag'); (els||[]).forEach(function(el){ el.style.transform=''; }); P.style.transform=''; P0.style.transform='';
+    blockClick=true; setTimeout(function(){ blockClick=false; },80); var th=Math.min(innerWidth*.25,140);
+    if(!cancel&&c.dx<-th&&CUR<1) go(CUR+1); else if(!cancel&&c.dx>th&&CUR>-1) go(CUR-1); else go(CUR); }
+  addEventListener('touchend',function(){ tcEnd(false); },{capture:true}); addEventListener('touchcancel',function(){ tcEnd(true); },{capture:true});
   addEventListener('click',function(e){ if(blockClick){ e.preventDefault(); e.stopPropagation(); blockClick=false; } },true);
   addEventListener('dragstart',function(e){ if(on) e.preventDefault(); },true);
 })();
