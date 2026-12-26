@@ -4401,12 +4401,25 @@ html.thL #hLg .msg{color:#dc2626}
     var c={token:d.token,id:d.user.id,name:d.user.name,role:d.user.role,exp:d.exp,src:'own'};
     try{sessionStorage.setItem('dbfHomeAu_v1',JSON.stringify(c));}catch(e){}
     if(d.skey){try{localStorage.setItem('dpt_auth_key',d.skey);}catch(e){}}
+    /* 12-27 사용자 «출고매칭 로그인 풀려서 공유 안 됨 → 알아서 로그인되게»: 출고매칭·원자재 등 다른 도구는 localStorage dpt_auth_v1(토큰)·dpt_auth_auto_v1(자동 로그인)을 읽음 → 홈 로그인도 같이 넣음 */
+    try{localStorage.setItem('dpt_auth_v1',JSON.stringify({token:d.token,id:d.user.id,name:d.user.name,role:d.user.role,exp:d.exp}));}catch(e){}
+    if(auto){try{localStorage.setItem('dpt_auth_auto_v1',JSON.stringify({id:id,p:mask(pw)}));}catch(e){}}
     return db().then(function(x){if(!x)return;return get(x,'auth_v1').then(function(old){
       return put(x,'auth_v1',{token:d.token,id:d.user.id,name:d.user.name,role:d.user.role,exp:d.exp,urlOverride:(old&&old.urlOverride)||''}).then(function(){
         return auto?put(x,'auth_auto_v1',{id:id,p:mask(pw)}):null;});}).then(function(){x.close();});});
   }
   function silent(){return db().then(function(x){if(!x)return false;return get(x,'auth_auto_v1').then(function(a){x.close();if(!a||!a.id)return false;var pw=mask(a.p,true);if(!pw)return false;
     return login(a.id,pw).then(function(d){return keep(d,a.id,pw,false).then(function(){return true;});},function(){return false;});});});}
+  /* 지금 쓸 수 있는 로그인(토큰) 찾기: 홈 세션 → 다른 도구 localStorage → 매출분석 IDB auth_v1 → 자동 로그인 저장값(IDB auth_auto_v1·LS dpt_auth_auto_v1)으로 조용히 다시 로그인 */
+  function fresh(c){ return !!(c&&c.token&&+c.exp>Date.now()+120000); }
+  window.__homeAuGet=function(){
+    var c=null; try{c=JSON.parse(sessionStorage.getItem('dbfHomeAu_v1')||'null');}catch(e){} if(fresh(c)) return Promise.resolve(c);
+    try{c=JSON.parse(localStorage.getItem('dpt_auth_v1')||'null');}catch(e){} if(fresh(c)) return Promise.resolve(c);
+    return db().then(function(x){ if(!x) return null; return get(x,'auth_v1').then(function(a){ x.close(); return fresh(a)?a:null; }); }).then(function(a){ if(a) return a;
+      return silent().then(function(ok){ if(!ok){ var l=null; try{l=JSON.parse(localStorage.getItem('dpt_auth_auto_v1')||'null');}catch(e){} var pw=l&&l.id&&mask(l.p,true); if(!pw) return false;
+          return login(l.id,pw).then(function(d){ return keep(d,l.id,pw,false).then(function(){ return true; }); },function(){ return false; }); } return true; })
+        .then(function(ok){ if(!ok) return null; try{ return JSON.parse(sessionStorage.getItem('dbfHomeAu_v1')||'null'); }catch(e){ return null; } }); });
+  };
   function show(){
     var w=document.getElementById('hLg');
     if(!w){w=document.createElement('div');w.id='hLg';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
@@ -6587,7 +6600,7 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
   /* 자동 루틴용: window.otPut({date:'YYYY-MM-DD', rows:[{소속,파트,성명,근태,작업종류,업체명,작업내역,계획수량,시작,종료,중식,석식,비고}]}) 또는 붙여넣기 글 */
   /* 예약 작업(사용자 PC 크롬)용: HUB 잔/특근 화면 글(document.body.innerText)을 날짜별로 넣음.
      window.otImport([{date:'YYYY-MM-DD', text:'…'}]) → Promise [{date,n,same,server}] · 같은 내용이면 건너뜀 */
-  window.otImport=function(list){ list=Array.isArray(list)?list:[list]; var out=[];
+  window.otImport=function(list){ list=Array.isArray(list)?list:[list]; var out=[]; try{ window.__homeCmFresh&&window.__homeCmFresh(true); }catch(e){}
     list.forEach(function(x){ var d=x&&x.date, t=String(x&&x.text||''); if(!/^\d{4}-\d\d-\d\d$/.test(d||'')){ out.push({date:d,err:'날짜 없음'}); return; }
       var p=/근무\s*시간\s*\d{1,2}:\d{2}/.test(t)?parse(t,d):{rows:[]}, rows=p.rows||[]; if(!rows.length){ out.push({date:d,n:0,skip:'인원 없음'}); return; }
       var v=rd(), old=v.days[d], same=!!(old&&!old.del&&JSON.stringify(old.rows)===JSON.stringify(rows));
@@ -6755,7 +6768,9 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
    → 홈이 보이는 동안 1분마다·창으로 돌아올 때 받기, 만료면 자동 로그인 다시 시도 후 자료 받기,
      상태는 window.__homeCmState {ok, at, why} (잔/특근 카드·보고에 표시) */
 (function(){
-  var LAST=0, RELOG=0, S=window.__homeCmState={ok:false, at:0, why:'연결 확인 중'};
+  var LAST=0, RELOG=0, INJ=0, INJT=0, S=window.__homeCmState={ok:false, at:0, why:'연결 확인 중'};
+  function tryOld(w,force){ var now=Date.now(); if(now-RELOG<600000&&!force) return; RELOG=now;
+    if(typeof w.auExpired==='function') Promise.resolve(w.auExpired()).then(function(ok){ if(ok){ try{ w.appStart(); }catch(e){} setTimeout(function(){ go(true); },4000); } else set(false,'출고매칭 로그인 필요 · 홈에서 «이 PC 자동 로그인» 켜고 로그인 1번'); }).catch(function(){}); }
   function frame(){ var f=document.querySelector('#rpv iframe'); try{ var w=f&&f.contentWindow; return (w&&w.eval('typeof sync==="function"&&typeof state!=="undefined"&&typeof auValid==="function"'))?w:null; }catch(e){ return null; } }
   function set(ok,why){ var ch=S.ok!==ok||S.why!==why; S.ok=ok; S.why=why||''; if(ok) S.at=Date.now(); if(ch) try{ window.dispatchEvent(new Event('homecmstate')); }catch(e){} }
   function after(){ ['__otTick','__hrShareTick'].forEach(function(k){ try{ if(typeof window[k]==='function') window[k](); }catch(e){} });
@@ -6765,10 +6780,15 @@ html.thL #list #otRow .otPst{color:#6d28d9;border-color:#ddd6fe;background:#f5f3
     try{
       if(!w.eval('auValid()')){
         set(false,'출고매칭 로그인 만료');
-        if(now-RELOG<600000&&!force) return; RELOG=now;
-        if(typeof w.auExpired==='function') Promise.resolve(w.auExpired()).then(function(ok){ if(ok){ try{ w.appStart(); }catch(e){} setTimeout(function(){ go(true); },4000); } }).catch(function(){});
-        return; }
+        /* 12-27: 홈 로그인 토큰(또는 자동 로그인 저장값)이 있으면 숨은 출고매칭 창에 바로 넣어 로그인 (사용자 확인 없이) */
+        if(!INJ&&typeof window.__homeAuGet==='function'&&now-INJT>(force?8000:60000)){ INJ=1; INJT=now;
+          window.__homeAuGet().then(function(c){ INJ=0; if(!c||!c.token) return tryOld(w,force);
+            try{ var A=w.eval('AU'); A.token=c.token; A.id=c.id; A.name=c.name||A.name; A.role=c.role||A.role; A.exp=+c.exp; w.auPersist(); var g=w.document.getElementById('auGate'); if(g) g.remove(); w.auApply(); w.appStart(); }catch(e){ return tryOld(w,force); }
+            set(false,'출고매칭 다시 로그인 · 자료 받는 중'); setTimeout(function(){ go(true); },3500); },function(){ INJ=0; tryOld(w,force); });
+          return; }
+        tryOld(w,force); return; }
       if(!w.eval('!!state.db&&!!state.sync')) return;
+
       var st=w.eval('state.sync'); if(st.busy) return; var l=st.last?+new Date(st.last):0;
       if(l&&!st.error) set(true,'');
       if(now-LAST<15000) return; if(!force&&now-Math.max(l,LAST)<55000) return; LAST=now;
