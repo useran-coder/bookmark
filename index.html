@@ -5464,6 +5464,11 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
   #pg0.vw .c{border-right:0;max-height:none;overflow:visible} #pg0.vw .wc{overflow:visible} #pg0 .wdn{display:inline;font-weight:600;color:var(--sub);margin-left:4px}
   #pg0 .dp{padding:10px 12px}
 }
+/* 12-27 사용자 «스마트폰에서 손으로 밀어 이동, 지금은 화살표만 됨»: 일부 폰 브라우저(삼성 인터넷 등)는 hover:none 이 안 맞아 화살표가 남고,
+   옆으로 미는 동작을 브라우저가 먼저 가져가(앞/뒤로 가기·가로 이동) 터치 이벤트를 막을 수 없었음 → 휴대폰은 JS 로 html.touchUI 표시, 본문은 세로 스크롤·확대만 브라우저에 맡김 */
+html.touchUI .pgArr{display:none!important}
+html.touchUI body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+html.touchUI #list,html.touchUI body>header,html.touchUI #stl,html.touchUI #fdn,html.touchUI body>footer,html.touchUI #pg2,html.touchUI #pg0{touch-action:pan-y pinch-zoom}
 /* 12-27 터치 기기: 아래 페이지 점(pgDots)이 맨 아래 «새로 확인» 버튼을 가림 → 본문 아래 여백 */
 @media (hover:none) and (pointer:coarse){ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))} }
 /* 12-27 스마트폰 홈 카드: 오늘 배차 제목 잘림(«오…») → 배차달력 글자 버튼은 📅만, 왼쪽 칸 넓게, 철강시세 작은 글자 */
@@ -5812,9 +5817,11 @@ html.pgDrag body>header,html.pgDrag #stl,html.pgDrag #list,html.pgDrag #fdn,html
     if(dx<-th&&CUR<1) go(CUR+1); else if(dx>th&&CUR>-1) go(CUR-1); else go(CUR); }
   addEventListener('pointerup',end,true); addEventListener('pointercancel',function(){ dx=0; end(); },true);
   /* 터치 가로 밀기: 가로로 확실히(가로 ≥ 세로×1.8, 18px↑) 밀 때만, 가로 스크롤 되는 표·카드 줄 안에서는 안 함, 손 뗄 때 화면 폭 25% 넘어야 이동 */
+  (function(){ var ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|SamsungBrowser/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)) H.classList.add('touchUI'); })();
+  addEventListener('touchstart',function(){ if(!H.classList.contains('touchUI')) H.classList.add('touchUI'); },{passive:true,capture:true,once:true});
   function hScroll(t){ for(var el=t;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){ if(el.scrollWidth>el.clientWidth+4){ var ox=getComputedStyle(el).overflowX; if(ox==='auto'||ox==='scroll') return true; } } return false; }
   var tc=null;
-  addEventListener('touchstart',function(e){ tc=null; if(e.touches.length!==1||busy()) return; var t=e.target; if(t.closest&&t.closest('input,textarea,select,[contenteditable],.topbar,#pg2 form,svg,canvas,.stt,iframe')) return; if(hScroll(t)) return;
+  addEventListener('touchstart',function(e){ tc=null; if(e.touches.length!==1||busy()) return; var t=e.target; if(t.closest&&t.closest('input,textarea,select,[contenteditable],.topbar,#pg2 form,canvas,iframe')) return; if(hScroll(t)) return;
     var p=e.touches[0]; tc={x:p.clientX,y:p.clientY,mv:false,dx:0}; },{passive:true,capture:true});
   addEventListener('touchmove',function(e){ if(!tc) return; if(e.touches.length!==1){ tcEnd(true); return; } var p=e.touches[0], ddx=p.clientX-tc.x, ddy=p.clientY-tc.y;
     if(!tc.mv){ if(Math.abs(ddy)>10&&Math.abs(ddy)>Math.abs(ddx)){ tc=null; return; } if(Math.abs(ddx)<18||Math.abs(ddx)<Math.abs(ddy)*1.8) return; tc.mv=true; H.classList.add('pgDrag'); els=L1(); }
