@@ -6900,25 +6900,25 @@ html.thL table[data-ts] th.tsOn .tsA{color:#2563eb}
 })();
 </script>
 <style id="home-stl-fold">
-/* 12-27 사용자 «스마트폰에서는 철강시세를 접힌 상태로»: 폭 760px 이하는 처음에 카드 9개를 접고 머리 줄만, 머리 줄 누르면 펼침/접힘(이 PC 기억 LS dbf_stl_fold_m) */
+/* 12-27 사용자 «스마트폰에서는 철강시세를 접힌 상태로»: 폭 760px 이하·태블릿(12-27 [stated] 터치 기기 html.touchUI)은 처음에 카드 9개를 접고 머리 줄만, 머리 줄 누르면 펼침/접힘(이 PC 기억 LS dbf_stl_fold_m) */
 #stl .stlTg{display:none}
-@media(max-width:760px){
-  #stl .stl-h{cursor:pointer;-webkit-tap-highlight-color:transparent;padding-bottom:0}
-  #stl .stlTg{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:12px;font-weight:700;color:var(--sub);border:1px solid var(--line);border-radius:7px;padding:3px 9px;white-space:nowrap;background:none;font-family:inherit}
-  #stl .stlTg::after{content:'▾';font-size:11px;transition:transform .2s}
+
+  html.stlM #stl .stl-h{cursor:pointer;-webkit-tap-highlight-color:transparent;padding-bottom:0}
+  html.stlM #stl .stlTg{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:12px;font-weight:700;color:var(--sub);border:1px solid var(--line);border-radius:7px;padding:3px 9px;white-space:nowrap;background:none;font-family:inherit}
+  html.stlM #stl .stlTg::after{content:'▾';font-size:11px;transition:transform .2s}
   #stl:not(.fold) .stlTg::after{transform:rotate(180deg)}
   #stl:not(.fold) .stl-h{padding-bottom:8px}
   #stl.fold .stl-g,#stl.fold #stlT,#stl.fold #stlSub,#stl.fold .upd2{display:none!important}
   #stl.fold .stl-h .fx{order:3;flex-basis:100%;width:max-content;margin-top:6px}
-}
+
 </style>
 <script id="home-stl-fold-js">
 (function(){
   var K='dbf_stl_fold_m', S=document.getElementById('stl'); if(!S) return; var H=S.querySelector('.stl-h'); if(!H) return;
   var b=document.createElement('button'); b.type='button'; b.className='stlTg'; H.appendChild(b);
-  function mob(){ return window.matchMedia('(max-width:760px)').matches; }
+  function mob(){ return window.matchMedia('(max-width:760px)').matches||document.documentElement.classList.contains('touchUI'); }
   function want(){ var v=null; try{ v=localStorage.getItem(K); }catch(e){} return v===null?true:v==='1'; }
-  function paint(){ var f=mob()&&want(); S.classList.toggle('fold',f); b.textContent=f?'펼치기':'접기'; b.setAttribute('aria-expanded',f?'false':'true'); }
+  function paint(){ document.documentElement.classList.toggle('stlM',mob()); var f=mob()&&want(); S.classList.toggle('fold',f); b.textContent=f?'펼치기':'접기'; b.setAttribute('aria-expanded',f?'false':'true'); }
   H.addEventListener('click',function(e){ if(!mob()) return; if(e.target.closest('a')) return; var f=!S.classList.contains('fold'); try{ localStorage.setItem(K,f?'1':'0'); }catch(x){} paint(); });
   paint(); try{ window.matchMedia('(max-width:760px)').addEventListener('change',paint); }catch(e){}
 })();
