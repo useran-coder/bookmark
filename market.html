@@ -9883,13 +9883,15 @@ function svgSer(){
 function wavePh(){ var m={}; R('fd27WavePh').forEach(function(r){ m[r[0]]={n:r[1],c:r[2],bg:r[3]}; }); return m; }
 function HP(t,short){ return String(t||'').split('~').map(function(x){ x=x.trim(); var m=x.match(/^(\d{4})\s*(상|하)$/); if(m)return (short?m[1].slice(2)+'.':m[1]+' ')+m[2]+'반기'; return x.replace(/^(상|하)$/,'$1반기'); }).join('~'); }
 function HV(t){ return String(t||'').replace(/(\d{2})(상|하)(?!반)/g,'$1년 $2반기'); }
+function waveRows(){ var w=R('fd27Wave2'); if(w.length)return {rows:w,nc:4}; return {rows:R('fd27Wave'),nc:3}; }
+function wTot(r,nc){ var t=0; for(var k=1;k<=nc;k++)t+=(+r[k]||0); return t; }
 function waveSrc(){ var m={}; R('fd27WaveSrc').forEach(function(r){ m[r[0]]={p:r[1],v:r[2]}; }); return m; }
 function svgWave(){
-  var rows=R('fd27Wave'); if(!rows.length)return '';
+  var WR=waveRows(), rows=WR.rows, NC=WR.nc; if(!rows.length)return '';
   var SRC=waveSrc();
   var PH=wavePh(), phOf=function(r){ return PH[r[0]]||{n:'',c:'#0f766e',bg:'#f8fafc'}; };
   var W=1400,H=452,P={t:34,r:30,b:138,l:60}, pw=W-P.l-P.r, ph=H-P.t-P.b, n=rows.length;
-  var tot=rows.map(function(r){ return (+r[1]||0)+(+r[2]||0)+(+r[3]||0); });
+  var tot=rows.map(function(r){ return wTot(r,NC); });
   var iMax=Math.max(140,Math.ceil(Math.max.apply(null,tot)/20)*20+20);
   var X=function(i){ return P.l+(pw/n)*(i+0.5); }, Y=function(v){ return P.t+ph-(v/iMax)*ph; }, bw=Math.max(10,(pw/n)*0.46), g='';
   var st=0;
@@ -9904,9 +9906,9 @@ function svgWave(){
   for(var k=0;k<=iMax/20;k++){ var v=20*k, y=Y(v);
     g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#e2e8f0" stroke-width="1"/>'+
        '<text x="'+(P.l-8)+'" y="'+(y+4.5).toFixed(1)+'" text-anchor="end" font-size="12" fill="#94a3b8">'+v+'</text>'; }
-  var C=['#93c5fd','#3b82f6','#5eead4'], OP=['.62','.72','.85'];
+  var C=['#93c5fd','#3b82f6','#5eead4','#a78bfa'], OP=['.62','.72','.85','.8'], KS=[1,2,3,4].slice(0,NC);
   rows.forEach(function(r,i){ var base=0;
-    [1,2,3].forEach(function(k,j){ var v=+r[k]||0; if(!v)return; var y1=Y(base+v), y0=Y(base);
+    KS.forEach(function(k,j){ var v=+r[k]||0; if(!v)return; var y1=Y(base+v), y0=Y(base);
       g+='<rect x="'+(X(i)-bw/2).toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,y0-y1).toFixed(1)+'" fill="'+C[j]+'" opacity="'+OP[j]+'"/>';
       if(y0-y1>16)g+='<text x="'+X(i).toFixed(1)+'" y="'+((y0+y1)/2+4).toFixed(1)+'" text-anchor="middle" font-size="12" fill="'+(j===1?'#fff':'#1e3a5f')+'">'+v+'</text>';
       base+=v; });
@@ -9936,21 +9938,23 @@ function svgWave(){
     '<span><i class="br" style="background:#93c5fd;opacity:.62"></i>신축</span>'+
     '<span><i class="br" style="background:#3b82f6;opacity:.72"></i>재건축·재개발</span>'+
     '<span><i class="br" style="background:#5eead4;opacity:.85"></i>리모델링</span>'+
+    (NC>=4?'<span><i class="br" style="background:#a78bfa;opacity:.8"></i>비주거(공장·데이터센터·물류)</span>':'')+
     '<span><i style="width:24px;border-top:2px dashed #dc2626;display:inline-block"></i><b style="color:#dc2626">기준 100 = 2026 하반기</b> (자체 추정)</span></div>';
   return legend+'<div style="width:100%"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block;font-family:inherit;font-weight:400">'+g+'</svg></div>';
 }
 function waveTable(){
-  var rows=R('fd27Wave'); if(!rows.length)return '';
+  var WR=waveRows(), rows=WR.rows, NC=WR.nc; if(!rows.length)return '';
   var SRC=waveSrc();
   var PH=wavePh();
-  var tb=rows.map(function(r){ var p=PH[r[0]]||{n:'',c:'#0f766e'}; var t=(+r[1]||0)+(+r[2]||0)+(+r[3]||0);
+  var tb=rows.map(function(r){ var p=PH[r[0]]||{n:'',c:'#0f766e'}; var t=wTot(r,NC);
     var bar='<div style="height:9px;background:#f1f5f9;border-radius:5px;overflow:hidden;min-width:80px"><div style="width:'+Math.min(100,t/140*100).toFixed(0)+'%;height:100%;background:'+p.c+'"></div></div>';
     return '<tr><td class="k">'+E(HF(r[0]))+'</td><td><b style="color:'+p.c+';font-size:13.5px">'+t+'</b></td><td style="min-width:110px">'+bar+'</td>'+
-      '<td>'+E(r[1])+'</td><td>'+E(r[2])+'</td><td>'+E(r[3])+'</td>'+
+      '<td>'+E(r[1])+'</td><td>'+E(r[2])+'</td><td>'+E(r[3])+'</td>'+(NC>=4?'<td><b style="color:#7c3aed">'+E(r[4])+'</b></td>':'')+
       '<td style="white-space:nowrap;font-size:11.5px"><b style="color:#1e3a5f">'+E(SRC[r[0]]?HP(SRC[r[0]].p):'')+'</b><br><span style="color:#64748b">'+E(SRC[r[0]]?HV(SRC[r[0]].v):'')+'</span></td>'+
-      '<td><span class="mk-tag" style="background:'+p.c+'1a;color:'+p.c+'">'+E(p.n)+'</span></td><td class="l" style="font-size:11.5px;color:#475569">'+E(r[4]||'')+'</td></tr>'; });
-  return '<div class="mk-tblwrap" style="margin-top:12px"><table class="mk-tbl y27tbl" style="min-width:1020px"><thead><tr>'+
-    ['<반기','종합 지수','추이','신축','재건축·재개발','리모델링','선행 착공(원천)','국면','<코멘트'].map(function(h){ var l=h.charAt(0)==='<'; return '<th class="y27s'+(l?' l':'')+'">'+E(l?h.slice(1):h)+'</th>'; }).join('')+
+      '<td><span class="mk-tag" style="background:'+p.c+'1a;color:'+p.c+'">'+E(p.n)+'</span></td><td class="l" style="font-size:11.5px;color:#475569">'+E(r[NC+1]||'')+'</td></tr>'; });
+  var hd=['<반기','종합 지수','추이','신축','재건축·재개발','리모델링'].concat(NC>=4?['비주거']:[]).concat(['선행 착공(원천)','국면','<코멘트']);
+  return '<div class="mk-tblwrap" style="margin-top:12px"><table class="mk-tbl y27tbl" style="min-width:1080px"><thead><tr>'+
+    hd.map(function(h){ var l=h.charAt(0)==='<'; return '<th class="y27s'+(l?' l':'')+'">'+E(l?h.slice(1):h)+'</th>'; }).join('')+
     '</tr></thead><tbody>'+tb.join('')+'</tbody></table></div>';
 }
 /* 표 ④ 주요 정비사업·리모델링 현장 발주 시기 — «월별 방화문 납품 시장 방향» 표와 같은 디자인 */
@@ -9976,18 +9980,70 @@ function siteTable(){
     ['<현장','구분','세대수','착공','발주 시기','발주까지','*','<코멘트'].map(function(h){ if(h==='*')return '<th style="padding:4px 9px">발주 구간'+axis+'</th>'; var l=h.charAt(0)==='<'; return '<th class="y27s'+(l?' l':'')+'">'+E(l?h.slice(1):h)+'</th>'; }).join('')+
     '</tr></thead><tbody>'+tb.join('')+'</tbody></table></div>';
 }
+/* 그래프 ③ 비주거 건축 허가·착공·준공(백만㎡) — ②와 같은 모양(착공 막대·준공 청록 선) + 허가 회색 점선 */
+function svgNR(){
+  var rows=R('conTrendNR').filter(function(r){ return +r[0]>=2021&&+r[0]<=2028; }); if(!rows.length)return '';
+  var W=700,H=270,P={l:36,r:10,t:24,b:40}, pw=W-P.l-P.r, ph=H-P.t-P.b;
+  var mx=0; rows.forEach(function(r){ mx=Math.max(mx,+r[1]||0,+r[2]||0,+r[3]||0); }); mx=Math.ceil(mx/20)*20||120;
+  var n=rows.length, X=function(i){ return P.l+(pw/n)*(i+.5); }, Y=function(v){ return P.t+ph-ph*v/mx; }, bw=Math.min(34,(pw/n)*.46), g='';
+  var fi=-1; rows.forEach(function(r,i){ if(fi<0&&/전망|분석/.test(r[4]))fi=i; });
+  if(fi>=0){ var x0=P.l+(pw/n)*fi; g+='<rect x="'+x0.toFixed(1)+'" y="'+P.t+'" width="'+(W-P.r-x0).toFixed(1)+'" height="'+ph+'" fill="#f8fafc"/><text class="f11" x="'+((x0+W-P.r)/2).toFixed(1)+'" y="'+(P.t-8)+'" text-anchor="middle" font-weight="700" fill="#64748b">전망</text>'; }
+  for(var t=0;t<=mx;t+=20){ var y=Y(t); g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#eef2f7"/><text class="f10" x="'+(P.l-6)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" fill="#94a3b8">'+t+'</text>'; }
+  rows.forEach(function(r,i){ var a=+r[2]||0, f=(i>=fi&&fi>=0);
+    g+='<rect x="'+(X(i)-bw/2).toFixed(1)+'" y="'+Y(a).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(P.t+ph-Y(a)).toFixed(1)+'" rx="2" fill="#c4b5fd" opacity="'+(f?'.45':'.8')+'"'+(f?' stroke="#a78bfa" stroke-dasharray="3 2"':'')+'/>'+
+       '<text class="f11" x="'+X(i).toFixed(1)+'" y="'+(P.t+ph-8).toFixed(1)+'" text-anchor="middle" font-weight="700" fill="#6d28d9">'+a+'</text>'+
+       '<text class="f11" x="'+X(i).toFixed(1)+'" y="'+(H-22)+'" text-anchor="middle" font-weight="700" fill="#334155">'+E(r[0])+'</text>'+
+       '<text class="f10" x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" fill="#94a3b8">'+E(r[4])+'</text>'; });
+  var pp=rows.map(function(r,i){ return X(i).toFixed(1)+','+Y(+r[1]||0).toFixed(1); });
+  g+='<polyline points="'+pp.join(' ')+'" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>';
+  rows.forEach(function(r,i){ var y=Y(+r[1]||0); g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6" fill="#94a3b8"/><text class="f10" x="'+X(i).toFixed(1)+'" y="'+(y-7).toFixed(1)+'" text-anchor="middle" fill="#64748b">'+E(r[1])+'</text>'; });
+  var pts=rows.map(function(r,i){ return X(i).toFixed(1)+','+Y(+r[3]||0).toFixed(1); });
+  g+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round"/>';
+  rows.forEach(function(r,i){ var b=+r[3]||0, y=Y(b);
+    g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.8" fill="#fff" stroke="#0f766e" stroke-width="2"/><text class="f11" x="'+(X(i)+(i===n-1?-4:0)).toFixed(1)+'" y="'+(y+16).toFixed(1)+'" text-anchor="middle" font-weight="700" fill="#0f766e">'+b+'</text>'; });
+  g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+(P.t+ph)+'" y2="'+(P.t+ph)+'" stroke="#cbd5e1"/>';
+  var legend='<div class="mk-legend" style="font-size:12px;margin:0 0 2px"><span><i class="br" style="background:#c4b5fd;opacity:.8"></i>착공 (방화문 발주 원천)</span><span><i class="ln"></i>준공 (추정)</span><span><i style="width:22px;border-top:2px dashed #94a3b8;display:inline-block"></i>허가</span></div>';
+  return legend+'<svg class="y27svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+g+'</svg>';
+}
+/* 그래프 ④ 비주거 용도별 2027·2028 강도 */
+function svgNRUse(){
+  var rows=R('con27NRUse'); if(!rows.length)return '';
+  var W=700,rh=30,P={l:112,r:64,t:6,b:24},H=P.t+rows.length*rh+P.b, pw=W-P.l-P.r, g='';
+  var WD={3:'강',2.5:'보통~강',2:'보통',1.5:'약~보통',1:'약'};
+  for(var t=1;t<=3;t++){ var x=P.l+pw*t/3; g+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+P.t+'" y2="'+(H-P.b)+'" stroke="#eef2f7"/><text class="f10" x="'+x.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" fill="#94a3b8">'+WD[t]+'</text>'; }
+  rows.forEach(function(r,i){ var y=P.t+4+i*rh, a=+r[2]||0, b=+r[3]||0, wa=pw*a/3, wb=pw*b/3, up=b>a, dn=b<a;
+    g+='<text class="f12" x="'+(P.l-8)+'" y="'+(y+15)+'" text-anchor="end" font-weight="700" fill="#334155">'+E(r[0])+'</text>'+
+       '<rect x="'+P.l+'" y="'+y+'" width="'+wa.toFixed(1)+'" height="9" rx="2" fill="#93c5fd" opacity=".75"/>'+
+       '<rect x="'+P.l+'" y="'+(y+11)+'" width="'+wb.toFixed(1)+'" height="9" rx="2" fill="#0f766e"/>'+
+       '<text class="f11" x="'+(P.l+Math.max(wa,wb)+6).toFixed(1)+'" y="'+(y+15)+'" font-weight="700" fill="'+(up?'#16a34a':(dn?'#dc2626':'#64748b'))+'">'+E(WD[b]||b)+(up?' ▲':(dn?' ▼':''))+'</text>'; });
+  var legend='<div class="mk-legend" style="font-size:12px;margin:0 0 2px"><span><i class="br" style="background:#93c5fd;opacity:.75"></i>2027 강도</span><span><i class="br" style="background:#0f766e"></i>2028 강도</span><span style="color:#64748b">▲▼ = 2027 대비 2028</span></div>';
+  return legend+'<svg class="y27svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+g+'</svg>';
+}
+function nrSection(){
+  var u=R('con27NRUse'); if(!u.length&&!R('conTrendNR').length)return '';
+  var tb=u.map(function(r){ return '<tr><td class="k l">'+E(r[0])+'</td><td class="l" style="font-size:11.5px;color:#475569">'+E(r[1])+'</td><td>'+ST(r[2])+'</td><td>'+ST(r[3])+'</td>'+
+    '<td class="l" style="font-size:11.5px;color:#1d4ed8">'+E(r[4])+'</td><td class="l" style="font-size:11.5px;color:#334155">'+E(r[5])+'</td><td class="l" style="font-size:11.5px;color:#0f766e;font-weight:600">'+E(r[6])+'</td></tr>'; });
+  return '<div class="mk-h" style="margin:6px 0 8px">🏭 비주거 건축 2027~2028 — 면적 기준<span class="mk-hs">방화문 수요 = 연면적(1,000㎡마다 방화구획) · 전체 착공 면적의 약 2/3 · 단위 백만㎡</span></div>'+
+    kpis('con27NRKpi')+
+    '<div class="y27-g2"><div class="y27-box"><div class="y27-bh">③ 비주거 허가·착공·준공 추이와 2028 전망<small>백만㎡ · 공장·물류 착공 → 6~12개월, Fab·데이터센터 → 12~24개월 뒤 방화문 발주</small></div>'+svgNR()+'</div>'+
+    '<div class="y27-box"><div class="y27-bh">④ 비주거 용도별 방화문 수요 강도<small>2027 → 2028 · 자체 판단</small></div>'+svgNRUse()+'</div></div>'+
+    '<div class="y27-sec">⑤ 비주거 용도별 2027~2028 전망<small>강도 = 그 해 방화문 수요를 만드는 힘</small></div>'+
+    tbl(['<용도','<2026 현황','2027','2028','<2027~2028 전망','<방화문·부자재 포인트','<동방파스텍 대응'],tb,1180)+
+    '<div class="y27-src" style="margin:4px 0 14px">'+RICH(G('con27NRNote'))+'</div>';
+}
 window.con27Section=function(){
   try{
     var ax=R('con27Axis').map(function(r){ return '<tr><td class="k l">'+E(r[0])+'</td><td>'+ST(r[1])+'</td><td class="l">'+E(r[2])+'</td><td class="l">'+E(r[3])+'</td><td class="l" style="color:#b91c1c">'+E(r[4])+'</td></tr>'; });
     var cal=R('con27Cal').map(function(r){ return '<tr><td class="k">'+E(r[0])+'</td><td class="l">'+E(r[1])+'</td><td class="l" style="color:#1e3a5f;font-weight:600">'+E(r[2])+'</td></tr>'; });
     return '<div class="mk-card y27" id="con27V1">'+
-      '<div class="y27-hd"><span class="y27-t">🔭 2027 건설경기 전망 — 전문가 종합</span><span class="y27-s">신축 · 리모델링·개보수 · 재건축 3축 · 기관 전망 + 자체 분석</span></div>'+
+      '<div class="y27-hd"><span class="y27-t">🔭 2027 건설경기 전망 — 전문가 종합</span><span class="y27-s">신축 · 리모델링·개보수 · 재건축 · 비주거 4축 · 기관 전망 + 자체 분석</span></div>'+
       '<div class="y27-lead">'+RICH(G('con27Head'))+'</div>'+kpis('con27Kpi')+
       '<div class="y27-g2"><div class="y27-box"><div class="y27-bh">① 주택공급 단계별 실적<small>'+E(G('con27PipeAsOf'))+'</small></div>'+svgPipe()+'</div>'+
       '<div class="y27-box"><div class="y27-bh">② 주택 착공·준공 추이와 2028 전망<small>만호 · 착공 → 12~18개월 뒤 방화문 발주</small></div>'+svgSer()+'<div class="y27-src" style="margin-top:2px">'+RICH(G('con27SerNote'))+'</div></div></div>'+
-      '<div class="y27-sec">③ 2027 세 축 전망<small>강도 = 그 해 방화문 수요를 만드는 힘(자체 판단)</small></div>'+
+      nrSection()+
+      '<div class="y27-sec">⑥ 2027 네 축 전망<small>강도 = 그 해 방화문 수요를 만드는 힘(자체 판단)</small></div>'+
       tbl(['<축','2027 강도','<핵심 숫자','<2027 주요 일정','<리스크'],ax,980)+
-      '<div class="y27-sec" style="margin-top:12px">④ 2027 분기별 건설 일정·지표</div>'+
+      '<div class="y27-sec" style="margin-top:12px">⑦ 2027 분기별 건설 일정·지표</div>'+
       tbl(['구분','<일정·지표','<방화문 관점 의미'],cal,860)+
       '<div class="y27-ud"><div class="y27-u"><b class="h">▲ 상방 요인</b>'+L('con27Up').map(function(t){return '• '+RICH(t);}).join('<br>')+'</div>'+
       '<div class="y27-dn"><b class="h">▼ 하방 요인</b>'+L('con27Dn').map(function(t){return '• '+RICH(t);}).join('<br>')+'</div></div>'+
@@ -10002,7 +10058,7 @@ window.fd27Section=function(){
     var q=R('fd27Q').map(function(r){ return '<tr><td class="k">'+E(r[0])+'</td><td>'+ST(r[1])+'</td><td class="l">'+E(r[2])+'</td><td class="l" style="color:#1e3a5f;font-weight:600">'+E(r[3])+'</td></tr>'; });
     var reg=R('fd27Reg').map(function(r){ return '<tr><td class="k">'+E(r[0])+'</td><td class="l">'+E(r[1])+'</td><td class="l" style="color:#0f766e;font-weight:600">'+E(r[2])+'</td></tr>'; });
     return '<div class="mk-card y27" id="fd27V1">'+
-      '<div class="y27-hd"><span class="y27-t">🔭 2027 방화문 시장 전망 — 발주 시점 분석</span><span class="y27-s">착공 → 방화문 발주 12~18개월 시차 · 신축 · 정비사업 · 리모델링·개보수</span></div>'+
+      '<div class="y27-hd"><span class="y27-t">🔭 2027 방화문 시장 전망 — 발주 시점 분석</span><span class="y27-s">착공 → 방화문 발주 12~18개월 시차 · 신축 · 정비사업 · 리모델링·개보수 · 비주거</span></div>'+
       '<div class="y27-lead">'+RICH(G('fd27Head'))+'</div>'+kpis('fd27Kpi')+
       '<div class="mk-h" style="margin:4px 0 8px">📊 ① 방화문 발주 강도 지수 — 반기별, 수요원별<span class="mk-hs">2026 하반기 ~ 2030 하반기 · 착공 12~24개월 시차 · 자체 추정</span></div>'+svgWave()+waveTable()+'<div class="y27-src" style="margin:4px 0 14px">'+E(G('fd27WaveNote'))+'</div>'+
       '<div class="y27-sec">② 축별 발주 강도 히트맵<small>발주 시점 기준</small></div>'+
