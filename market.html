@@ -9817,6 +9817,7 @@ fd27Kpi:'2027 상반기|저점|2025 상반기 착공 10.3만(월 1.7만)분 · 1
 fd27Wave:'2026 하|75|22|3|현재 · 2024 하반기~2025 상반기 착공분, 준공 -26.9%\n2027 상|68|21|3|저점 · 2025 상반기 착공 10.3만, 동절기·설\n2027 하|73|28|3|2025.12 착공 6.42만 + 2026 상반기 정비(갈현1·중계본동)\n2028 상|76|40|4|정점 · 2026.10월 이후 정비 1.6만 + 2026 착공 +4.9%\n2028 하|72|34|5|2027 상반기 정비 1.4만(이문4·노량진1·불광5)\n2029 상|68|33|6|2027 하반기 정비 · 2027 분양 착공 전환\n2029 하|63|28|6|신축 얇은 구간(2026 인허가 -11.7%)\n2030 상|64|30|7|정비 2028 목표 2.5만 · 31만 로드맵 잔여\n2030 하|66|29|7|신규택지 첫 착공 전 · 정비·리모델링이 받침',
 fd27WaveNote:'자체 추정 지수 · 2026 하반기 = 100 · 착공 실적·목표에 12~24개월 시차 적용(신축 국토부 착공, 정비 서울시 착공 실적·목표, 리모델링 착공 단지) · 공식 통계 아님, 거래처 수주잔고로 분기마다 보정',
 fd27WavePh:'2026 하|현재 바닥|#dc2626|#fef2f2\n2027 상|저점|#7f1d1d|#fee2e2\n2027 하|회복 시작|#ea580c|#fff7ed\n2028 상|발주 정점|#16a34a|#f0fdf4\n2028 하|정점 통과|#0891b2|#ecfeff\n2029 상|정점 통과|#0891b2|#ecfeff\n2029 하|조정·보완|#64748b|#f8fafc\n2030 상|조정·보완|#64748b|#f8fafc\n2030 하|조정·보완|#64748b|#f8fafc',
+fd27WaveSrc:'2026 하|2024 하~2025 상|25상 착공 10.3만\n2027 상|2025 상~하|25상 월 1.7만(저착공)\n2027 하|2025 하~2026 상|25.12 착공 6.42만\n2028 상|2026 상~하|정비 1.6만(26.10~)\n2028 하|2026 하~2027 상|정비 1.4만(27상)\n2029 상|2027 상~하|정비 목표 3만\n2029 하|2027 하~2028 상|착공 27만(-6.9%)\n2030 상|2028 상~하|정비 목표 2.5만\n2030 하|2028 하~2029 상|착공 28만(분석)',
 fd27Heat:'신축|1|1|2|2|2|1.5|2\n재건축·재개발|2|2|3|3|3|3|2.5\n리모델링|1|1|1|1.5|2|2|2\n개보수(교체)|2|2|2|2|2|2|2',
 fd27HeatCols:'2026 하|2027 상|2027 하|2028 상|2028 하|2029|2030',
 fd27HeatNote:'발주 시점 기준 강도 · 개보수는 공용부 방화문 수선주기 15년·수선율 100%(장기수선계획), 30년 초과 아파트 25.8%(337만 가구)로 상시 수요 — 교체 물량 공식 통계는 없음',
@@ -9880,10 +9881,14 @@ function svgSer(){
 }
 /* 그래프 ③ 방화문 발주 강도 지수 — «월별 방화문 납품 시장 방향»(fdMonthChart)과 같은 디자인 */
 function wavePh(){ var m={}; R('fd27WavePh').forEach(function(r){ m[r[0]]={n:r[1],c:r[2],bg:r[3]}; }); return m; }
+function HP(t,short){ return String(t||'').split('~').map(function(x){ x=x.trim(); var m=x.match(/^(\d{4})\s*(상|하)$/); if(m)return (short?m[1].slice(2)+'.':m[1]+' ')+m[2]+'반기'; return x.replace(/^(상|하)$/,'$1반기'); }).join('~'); }
+function HV(t){ return String(t||'').replace(/(\d{2})(상|하)(?!반)/g,'$1년 $2반기'); }
+function waveSrc(){ var m={}; R('fd27WaveSrc').forEach(function(r){ m[r[0]]={p:r[1],v:r[2]}; }); return m; }
 function svgWave(){
   var rows=R('fd27Wave'); if(!rows.length)return '';
+  var SRC=waveSrc();
   var PH=wavePh(), phOf=function(r){ return PH[r[0]]||{n:'',c:'#0f766e',bg:'#f8fafc'}; };
-  var W=1400,H=390,P={t:34,r:30,b:76,l:60}, pw=W-P.l-P.r, ph=H-P.t-P.b, n=rows.length;
+  var W=1400,H=452,P={t:34,r:30,b:138,l:60}, pw=W-P.l-P.r, ph=H-P.t-P.b, n=rows.length;
   var tot=rows.map(function(r){ return (+r[1]||0)+(+r[2]||0)+(+r[3]||0); });
   var iMax=Math.max(140,Math.ceil(Math.max.apply(null,tot)/20)*20+20);
   var X=function(i){ return P.l+(pw/n)*(i+0.5); }, Y=function(v){ return P.t+ph-(v/iMax)*ph; }, bw=Math.max(10,(pw/n)*0.46), g='';
@@ -9918,6 +9923,13 @@ function svgWave(){
     if(i===0||hf==='상'){ g+='<rect x="'+(X(i)-31).toFixed(1)+'" y="'+(P.t+ph+26)+'" width="62" height="22" rx="11" fill="#f59e0b"/>'+
       '<text class="mk-lbl14" data-screen-px="14" x="'+X(i).toFixed(1)+'" y="'+(P.t+ph+41.5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">'+E(yr)+'</text>'; }
   });
+  var by=P.t+ph+58;
+  g+='<rect x="'+P.l+'" y="'+by+'" width="'+pw+'" height="70" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>'+
+     '<text class="mk-lbl14" data-screen-px="14" x="'+(P.l+10)+'" y="'+(by+17)+'" font-size="14" font-weight="700" fill="#1d4ed8">▲ 선행지표 — 이 반기 발주를 만든 착공(12~24개월 전)</text>';
+  rows.forEach(function(r,i){ var sr=SRC[r[0]]; if(!sr)return;
+    if(i>0)g+='<line x1="'+(P.l+(pw/n)*i).toFixed(1)+'" x2="'+(P.l+(pw/n)*i).toFixed(1)+'" y1="'+(by+26)+'" y2="'+(by+64)+'" stroke="#dbeafe"/>';
+    g+='<text x="'+X(i).toFixed(1)+'" y="'+(by+42)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a5f">착공 '+E(HP(sr.p,1))+'</text>'+
+       '<text x="'+X(i).toFixed(1)+'" y="'+(by+59)+'" text-anchor="middle" font-size="12" fill="#475569">'+E(HV(sr.v))+'</text>'; });
   g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+(P.t+ph)+'" y2="'+(P.t+ph)+'" stroke="#cbd5e1"/>'+base100;
   var legend='<div class="mk-legend">'+
     '<span><i class="ln"></i>종합 발주 강도 지수</span>'+
@@ -9929,14 +9941,16 @@ function svgWave(){
 }
 function waveTable(){
   var rows=R('fd27Wave'); if(!rows.length)return '';
+  var SRC=waveSrc();
   var PH=wavePh();
   var tb=rows.map(function(r){ var p=PH[r[0]]||{n:'',c:'#0f766e'}; var t=(+r[1]||0)+(+r[2]||0)+(+r[3]||0);
     var bar='<div style="height:9px;background:#f1f5f9;border-radius:5px;overflow:hidden;min-width:80px"><div style="width:'+Math.min(100,t/140*100).toFixed(0)+'%;height:100%;background:'+p.c+'"></div></div>';
     return '<tr><td class="k">'+E(HF(r[0]))+'</td><td><b style="color:'+p.c+';font-size:13.5px">'+t+'</b></td><td style="min-width:110px">'+bar+'</td>'+
       '<td>'+E(r[1])+'</td><td>'+E(r[2])+'</td><td>'+E(r[3])+'</td>'+
+      '<td style="white-space:nowrap;font-size:11.5px"><b style="color:#1e3a5f">'+E(SRC[r[0]]?HP(SRC[r[0]].p):'')+'</b><br><span style="color:#64748b">'+E(SRC[r[0]]?HV(SRC[r[0]].v):'')+'</span></td>'+
       '<td><span class="mk-tag" style="background:'+p.c+'1a;color:'+p.c+'">'+E(p.n)+'</span></td><td class="l" style="font-size:11.5px;color:#475569">'+E(r[4]||'')+'</td></tr>'; });
   return '<div class="mk-tblwrap" style="margin-top:12px"><table class="mk-tbl y27tbl" style="min-width:1020px"><thead><tr>'+
-    ['<반기','종합 지수','추이','신축','재건축·재개발','리모델링','국면','<코멘트'].map(function(h){ var l=h.charAt(0)==='<'; return '<th class="y27s'+(l?' l':'')+'">'+E(l?h.slice(1):h)+'</th>'; }).join('')+
+    ['<반기','종합 지수','추이','신축','재건축·재개발','리모델링','선행 착공(원천)','국면','<코멘트'].map(function(h){ var l=h.charAt(0)==='<'; return '<th class="y27s'+(l?' l':'')+'">'+E(l?h.slice(1):h)+'</th>'; }).join('')+
     '</tr></thead><tbody>'+tb.join('')+'</tbody></table></div>';
 }
 /* 표 ④ 주요 정비사업·리모델링 현장 발주 시기 — «월별 방화문 납품 시장 방향» 표와 같은 디자인 */
