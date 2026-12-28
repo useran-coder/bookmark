@@ -4225,10 +4225,16 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
   function dPush(){ var w=cmf(); DXP=true; if(!w) return Promise.resolve(false);
     try{ if(!w.eval('typeof auValid!=="function"||auValid()')){ try{ window.__homeCmFresh&&window.__homeCmFresh(true); }catch(e){} return Promise.resolve(false); } }catch(e){}
     var t=Date.now(), id='phonedir_'+t, u={id:id, kind:'phonedir', name:'사내 직통번호', rows:Object.keys(DX.m).length, maxS:0, hidden:true, t:t, m:DX.m};
-    return Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ var ok=false; try{ ok=w.eval('state').db.upload.has(id); if(!ok){ w.eval('state').db.upload.set(id,u); ok=true; } }catch(e){} if(ok) DXP=false; return ok; }, function(){ return false; }); }
-  function dSave(inp){ var k=inp.getAttribute('data-dk'), v=telFmt(inp.value), o=DX.m[k], old=o&&o.v||''; inp.value=v; if(v===old) return;
-    var c=cur(); DX.m[k]={v:v, at:Date.now(), by:c?(c.name||c.id):''}; dKeep();
-    dPush().then(function(ok){ inp.classList.add('sv'); setTimeout(function(){ inp.classList.remove('sv'); },900); toast((inp.getAttribute('data-nm')||'')+' 직통번호 '+(v?'저장':'지움')+(ok?' · 모든 PC 공유':' · 이 PC 저장 (출고매칭 로그인되면 자동 공유)')); }); }
+    return Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ var ok=false; try{ ok=w.eval('state').db.upload.has(id); }catch(e){} if(ok) DXP=false; return ok; }, function(){ return false; }); }
+  /* 12-28 [«입력했는데 저장 안 되고 지워짐»] 원인: 칸 밖을 눌러야(change) 저장 → 그 전에 목록이 다시 그려지면(열 때 거래처 읽기 끝·서버 받기) 입력값 사라짐, Esc 는 되돌림.
+     → 글자 칠 때마다 이 PC 에 바로 저장(dLocal), 서버는 0.8초 멈추면 올림(dSoon), 다시 그려도 입력 중인 칸·커서 유지(draw) */
+  var DXT=0, DXN='';
+  function dLocal(inp, fmt){ var k=inp.getAttribute('data-dk'), v=fmt?telFmt(inp.value):inp.value.trim(), o=DX.m[k], old=o&&o.v||''; if(fmt&&inp.value!==v) inp.value=v; if(v===old) return false;
+    var c=cur(); DX.m[k]={v:v, at:Date.now(), by:c?(c.name||c.id):''}; dKeep(); DXP=true; DXN=inp.getAttribute('data-nm')||''; return true; }
+  function dSoon(ms){ clearTimeout(DXT); DXT=setTimeout(function(){ DXT=0; if(!DXP) return; var nm=DXN; dPush().then(function(ok){ toast((nm?nm+' ':'')+'직통번호 저장'+(ok?' · 모든 PC 공유':' · 이 PC 저장 (출고매칭 로그인되면 자동 공유)')); document.querySelectorAll('#pb .dx').forEach(function(x){ if(x.getAttribute('data-nm')===nm){ x.classList.add('sv'); setTimeout(function(){ x.classList.remove('sv'); },900); } }); }); }, ms==null?800:ms); }
+  function dSave(inp){ dLocal(inp, true); if(DXP) dSoon(0); }
+  function dFlush(){ var a=document.activeElement; if(a&&a.classList&&a.classList.contains('dx')) dLocal(a, true); if(DXP) dSoon(0); }
+  window.addEventListener('pagehide', function(){ try{ var a=document.activeElement; if(a&&a.classList&&a.classList.contains('dx')) dLocal(a, true); }catch(e){} });
   setInterval(function(){ try{ dPull(); }catch(e){} },20000); setTimeout(function(){ try{ dPull(); }catch(e){} },8000);
   function push(list){
     var w=cmf(), c=cur(), t=Date.now();
@@ -4259,7 +4265,8 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
     $('pbCh').addEventListener('click', function(e){ var x=e.target.closest('button[data-d]'); if(x){ ST.d=x.getAttribute('data-d'); draw(); return; } x=e.target.closest('button[data-ck]'); if(x){ ST.ck=x.getAttribute('data-ck'); draw(); } });
     $('pbTab').addEventListener('click', function(e){ var x=e.target.closest('button[data-tab]'); if(!x) return; ST.tab=x.getAttribute('data-tab'); draw(); $('pbBody').scrollTop=0; });
     $('pbList').addEventListener('change', function(e){ if(e.target.classList&&e.target.classList.contains('dx')) dSave(e.target); });
-    $('pbList').addEventListener('keydown', function(e){ var t=e.target; if(!(t.classList&&t.classList.contains('dx'))) return; if(e.key==='Enter'){ e.preventDefault(); t.blur(); } else if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); var o=DX.m[t.getAttribute('data-dk')]; t.value=o&&o.v||''; t.blur(); } });
+    $('pbList').addEventListener('input', function(e){ if(e.target.classList&&e.target.classList.contains('dx')){ dLocal(e.target, false); dSoon(); } });
+    $('pbList').addEventListener('keydown', function(e){ var t=e.target; if(!(t.classList&&t.classList.contains('dx'))) return; if(e.key==='Enter'||e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); t.blur(); } });
     $('pbList').addEventListener('click', function(e){ var x=e.target.closest('[data-gotab]'); if(x){ ST.tab=x.getAttribute('data-gotab'); draw(); $('pbBody').scrollTop=0; } });
     $('pbList').addEventListener('click', function(e){
       var p=e.target.closest('[data-cp]'); if(p){ copy(p.getAttribute('data-cp'), p.getAttribute('data-lb')); return; }
@@ -4293,7 +4300,7 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, function(){ fb(); }); else fb();
     function fb(){ var a=document.createElement('textarea'); a.value=v; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); ok(); }catch(e){} a.remove(); } }
   function open(){ $('pb').classList.add('on'); document.body.style.overflow='hidden'; pull(); try{ dPull(); }catch(e){} draw(); loadCu().then(draw); setTimeout(function(){ $('pbQ').focus(); },30); }
-  function close(){ $('pb').classList.remove('on'); document.body.style.overflow=''; impClose(); }
+  function close(){ try{ dFlush(); }catch(e){} $('pb').classList.remove('on'); document.body.style.overflow=''; impClose(); }
   function hl(s, q){ s=String(s||''); if(!q||isCho(q)) return esc(s); var i=s.toLowerCase().indexOf(q.toLowerCase()); if(i<0) return esc(s); return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length)); }
   function hit(r, terms){
     return terms.every(function(q){
@@ -4372,7 +4379,10 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
       if(rows2.length>600) h+='<div class="emp">'+(rows2.length-600)+'명 더 있음 · 검색으로 좁히기</div>';
       h+=other()+'<div class="ft">고객관리 «고객 담당자» 자료(이 PC 매출분석도구 저장본) · 매출 큰 거래처 순 · 고치기는 고객관리에서 · 전화·이메일 누르면 복사</div>';
     }
+    var fa=document.activeElement, fk=(fa&&fa.classList&&fa.classList.contains('dx'))?fa.getAttribute('data-dk'):'', fs=fk?[fa.selectionStart,fa.selectionEnd,fa.value]:null;
+    if(fk) dLocal(fa, false);
     L.innerHTML=h;
+    if(fk){ var nx=[].filter.call(L.querySelectorAll('.dx'), function(x){ return x.getAttribute('data-dk')===fk; })[0]; if(nx){ nx.value=fs[2]; nx.focus({preventScroll:true}); try{ nx.setSelectionRange(fs[0],fs[1]); }catch(e){} } }
     /* 검색 중이면 다른 탭에서 찾은 사람 수 안내 */
     function other(){ if(!terms.length) return ''; var n=ST.tab==='in'?hc.length:hi.length; if(!n) return '';
       return '<div class="oth"><button type="button" data-gotab="'+(ST.tab==='in'?'cu':'in')+'">'+(ST.tab==='in'?'거래처 연락처':'사내 연락처')+'에서도 '+n+'명 찾음 →</button></div>'; }
