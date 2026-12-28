@@ -9833,6 +9833,7 @@ function L(k){ return G(k).split('\n').map(function(l){return l.trim();}).filter
 function E(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function RICH(v){ return String(v==null?'':v).replace(/<(?!\/?b>)/g,'&lt;'); }
 function ST(v){ var n=+v; var m={3:['강','st3'],2.5:['보통~강','st25'],2:['보통','st2'],1.5:['약~보통','st15'],1:['약','st1']}; var s=m[n]||[String(v),'st2']; return '<span class="y27-st '+s[1]+'">'+s[0]+'</span>'; }
+function HF(t){ return String(t==null?'':t).replace(/(\d{4})\s*상$/,'$1 상반기').replace(/(\d{4})\s*하$/,'$1 하반기'); }
 function pctCls(t){ return /^[-−]/.test(String(t))?'#dc2626':'#16a34a'; }
 function kpis(k){ return '<div class="y27-kpis">'+R(k).map(function(r){ var c=r[r.length-1]||'#1e3a5f'; var five=r.length>=5;
   return '<div class="y27-k" style="--c:'+E(c)+'"><div class="l">'+E(r[0])+'</div><div class="v">'+E(r[1])+'</div><div class="d">'+E(r[2])+'</div>'+(five?'<div class="s">'+E(r[3])+'</div>':'')+'</div>'; }).join('')+'</div>'; }
@@ -9931,7 +9932,7 @@ function waveTable(){
   var PH=wavePh();
   var tb=rows.map(function(r){ var p=PH[r[0]]||{n:'',c:'#0f766e'}; var t=(+r[1]||0)+(+r[2]||0)+(+r[3]||0);
     var bar='<div style="height:9px;background:#f1f5f9;border-radius:5px;overflow:hidden;min-width:80px"><div style="width:'+Math.min(100,t/140*100).toFixed(0)+'%;height:100%;background:'+p.c+'"></div></div>';
-    return '<tr><td class="k">'+E(r[0])+'</td><td><b style="color:'+p.c+';font-size:13.5px">'+t+'</b></td><td style="min-width:110px">'+bar+'</td>'+
+    return '<tr><td class="k">'+E(HF(r[0]))+'</td><td><b style="color:'+p.c+';font-size:13.5px">'+t+'</b></td><td style="min-width:110px">'+bar+'</td>'+
       '<td>'+E(r[1])+'</td><td>'+E(r[2])+'</td><td>'+E(r[3])+'</td>'+
       '<td><span class="mk-tag" style="background:'+p.c+'1a;color:'+p.c+'">'+E(p.n)+'</span></td><td class="l" style="font-size:11.5px;color:#475569">'+E(r[4]||'')+'</td></tr>'; });
   return '<div class="mk-tblwrap" style="margin-top:12px"><table class="mk-tbl y27tbl" style="min-width:1020px"><thead><tr>'+
@@ -9991,7 +9992,7 @@ window.fd27Section=function(){
       '<div class="y27-lead">'+RICH(G('fd27Head'))+'</div>'+kpis('fd27Kpi')+
       '<div class="mk-h" style="margin:4px 0 8px">📊 ① 방화문 발주 강도 지수 — 반기별, 수요원별<span class="mk-hs">2026 하반기 ~ 2030 하반기 · 착공 12~24개월 시차 · 자체 추정</span></div>'+svgWave()+waveTable()+'<div class="y27-src" style="margin:4px 0 14px">'+E(G('fd27WaveNote'))+'</div>'+
       '<div class="y27-sec">② 축별 발주 강도 히트맵<small>발주 시점 기준</small></div>'+
-      tbl(['<축'].concat(hc),heat,760)+'<div class="y27-src" style="margin:4px 0 12px">'+E(G('fd27HeatNote'))+'</div>'+
+      tbl(['<축'].concat(hc.map(HF)),heat,760)+'<div class="y27-src" style="margin:4px 0 12px">'+E(G('fd27HeatNote'))+'</div>'+
       '<div class="mk-h" style="margin:4px 0 8px">🏗️ ③ 주요 정비사업·리모델링 현장의 방화문 발주 시기<span class="mk-hs">발주 = 착공 후 12~18개월(전망) · 발주까지 = 오늘부터 발주 시작 분기까지</span></div>'+siteTable()+'<div class="y27-src" style="margin:4px 0 14px">'+E(G('fd27SiteNote'))+'</div>'+
       '<div class="y27-sec">④ 2027 분기별 발주 흐름과 실행 계획</div>'+
       tbl(['분기','발주 강도','<발주 원천','<동방파스텍 실행'],q,900)+
