@@ -7124,7 +7124,7 @@ function marketConstruction(){
  var html='<div class="mk-wrap">'+mkBanner(true,false)+
   '<div class="mk-head"><span class="mk-title">🏗️ 건설동향</span>'+mkUpdBtn('')+'</div>'+
   '<div class="mk-sub">착공(선행) → 준공(후행) 시차 구조 반영 · 방화문 납품은 준공 6~12개월 전 투입</div>'+
-  '<div class="mk-warn">⚠️ '+mkGet('conWarn')+'</div>'+
+  '<div class="mk-warn">⚠️ '+mkGet('conWarn')+'</div>'+(typeof con27Section==='function'?con27Section():'')+
   '<div class="mk-card"><div class="mk-h">📐 주요 건설지표의 개념과 중요도</div><div class="mk-chain">'+chain+'</div><div class="mk-note">'+mkGet('chainNote')+'</div></div>'+
   conTrendChart()+
   conTypeSection()+
@@ -7143,12 +7143,12 @@ function marketConstruction(){
    lhSupplyCharts()+'</div></details>'+
   lhSupplyShareCard()+
   lh3rdCard()+
-  '<div class="mk-card"><div class="mk-h">📊 2026년 1~9월 누적 주택공급 실적<span class="mk-hs">국토교통부 「2026년 9월 주택통계」 · 2026.10.30 공표 (검증치)</span></div>'+
+  '<div class="mk-card"><div class="mk-h">📊 '+esc(window.mkConTxtV2027?mkConTxtV2027('conH1Title','2026년 1~10월 누적 주택공급 실적'):'2026년 1~10월 누적 주택공급 실적')+'<span class="mk-hs">'+esc(window.mkConTxtV2027?mkConTxtV2027('conH1Src','국토교통부 「2026년 10월 주택통계」 · 2026.11.30 공표 (검증치)'):'')+'</span></div>'+
    '<div class="mk-tblwrap"><table class="mk-tbl"><thead><tr>'+h1head.map(function(h,i){return '<th'+(i===0||i===5?' class="l"':'')+'>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+h1+'</tbody></table></div></div>'+
   '<div class="mk-card"><div class="mk-h">🏠 주택 착공·준공 추이 및 전망<span class="mk-hs">단위 만호 · 2026 이후는 전망치 · 전년대비 %</span></div>'+
    '<div class="mk-tblwrap"><table class="mk-tbl" style="min-width:900px"><thead><tr>'+trHead.map(function(h,i){return '<th'+(i===0||i===8?' class="l"':'')+'>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+tr+'</tbody></table></div>'+
    '<div class="mk-h" style="margin:15px 0 8px">🗺️ 수도권 · 지방 구분<span class="mk-hs">단위 만호 · 준공(붉은 행)이 우리 납품 직결</span></div>'+
-   '<div class="mk-tblwrap"><table class="mk-tbl" style="min-width:1120px"><thead><tr>'+['<구분','2022','2023','2024','2025','2026 1~9월','2026(E)','2027(E)','2028(E)','<비고'].map(function(h){var l=h.charAt(0)==='<';return '<th'+(l?' class="l"':'')+'>'+esc(l?h.slice(1):h)+'</th>';}).join('')+'</tr></thead><tbody>'+trR+'</tbody></table></div>'+
+   '<div class="mk-tblwrap"><table class="mk-tbl" style="min-width:1120px"><thead><tr>'+['<구분','2022','2023','2024','2025',(window.mkConTxtV2027?mkConTxtV2027('conRegCol','2026 1~10월'):'2026 1~10월'),'2026(E)','2027(E)','2028(E)','<비고'].map(function(h){var l=h.charAt(0)==='<';return '<th'+(l?' class="l"':'')+'>'+esc(l?h.slice(1):h)+'</th>';}).join('')+'</tr></thead><tbody>'+trR+'</tbody></table></div>'+
    '<div class="mk-note">'+mkGet('trendRegionNote')+'</div></div>'+
   conResSection()+
   '<div class="mk-card"><div class="mk-h mk-hrow"><span>🏭 비주거 착공·준공 추이 및 전망<span class="mk-hs">단위 백만㎡ · 2026 이후는 전망치 · 전년대비 %</span></span><span class="mk-asof">📅 기준일 2026.9.5</span></div>'+
@@ -8012,7 +8012,7 @@ function marketFiredoor(){
  var html='<div class="mk-wrap">'+mkBanner(true)+
   '<div class="mk-head"><span class="mk-title">🚪 방화문시장 분석</span>'+mkUpdBtn('')+'</div>'+
   '<div class="mk-sub">품질인정제도 · 내용연수·정비사업 · 수요 환산 · 사업 전략</div>'+
-  '<div class="mk-kws">'+kw+'</div>'+
+  '<div class="mk-kws">'+kw+'</div>'+(typeof fd27Section==='function'?fd27Section():'')+
   fdMarketSection()+
   fdLagCard()+
   fdMonthSection()+
@@ -8842,12 +8842,12 @@ var UPDATE={
 function timelineCard(kind){
   var isFd=kind==='fd';
   var rows=[
-    ['인허가','장기 후보군','2026 1~9월 19.0만호 · -13.4%','착공 전환 전에는 생산물량이 아님','수도권/지방·공공/민간별 12개월 착공전환율'],
-    ['착공','중기 후보군','2026 1~9월 17.2만호 · +0.8%','공동주택 납품 M+18~30 내부 가정','착공월별 현장 코호트·시공사·예정준공일 등록'],
+    ['인허가','장기 후보군',(window.mkTlV2027?mkTlV2027('인허가','2026 1~10월 21.8만호 · -11.7%'):'2026 1~10월 21.8만호 · -11.7%'),'착공 전환 전에는 생산물량이 아님','수도권/지방·공공/민간별 12개월 착공전환율'],
+    ['착공','중기 후보군',(window.mkTlV2027?mkTlV2027('착공','2026 1~10월 19.7만호 · +4.9%'):'2026 1~10월 19.7만호 · +4.9%'),'공동주택 납품 M+18~30 내부 가정','착공월별 현장 코호트·시공사·예정준공일 등록'],
     ['골조·기성','일정 보정','기성·현장 공정률','견적·승인·선발주 시점이 구체화','골조율 30%·50%·70% 통과일과 공사중단 여부'],
     ['승인도면·견적·발주','직접 선행','당사 CRM·수주잔고','3~12개월 내 매출 확률을 가장 가깝게 표시','수량·사양·승인일·발주확률·납품월·회수조건'],
     ['방화문 납품','매출 발생','출고·매출전표','통상 준공 6~12개월 전; 현장별 편차 큼','확정발주 기준 구매·생산·외주 배치'],
-    ['준공·사용승인','후행 검증','2026 1~9월 16.9만호 · -26.2%','같은 달 매출이 아니라 최근 납품군의 결과','실제 납품→준공 시차를 저장해 모형 교정']
+    ['준공·사용승인','후행 검증',(window.mkTlV2027?mkTlV2027('준공·사용승인','2026 1~10월 18.4만호 · -26.9%'):'2026 1~10월 18.4만호 · -26.9%'),'같은 달 매출이 아니라 최근 납품군의 결과','실제 납품→준공 시차를 저장해 모형 교정']
   ];
   var body=rows.map(function(r){return '<tr><td class="k">'+r[0]+'</td><td><b>'+r[1]+'</b></td><td>'+r[2]+'</td><td class="l">'+r[3]+'</td><td class="l">'+r[4]+'</td></tr>';}).join('');
   var gates=[
@@ -9752,5 +9752,239 @@ setInterval(function(){ if(!document.hidden&&ready())pull(); },3*3600*1000);
 })();
 
 </script>
+<style id="y27-outlook-css">
+/* 2027 전망 카드(건설동향·방화문시장) — 2026-12-28 */
+.y27{border:1px solid #c7d2fe;border-top:3px solid #1e3a5f}
+.y27 .y27-hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.y27 .y27-t{font-size:15px;font-weight:800;color:#1e3a5f}
+.y27 .y27-s{font-size:11.5px;color:#64748b;font-weight:600}
+.y27 .y27-lead{background:#f1f5f9;border-radius:9px;padding:10px 13px;font-size:12.5px;line-height:1.7;color:#1e293b;margin-bottom:11px}
+.y27 .y27-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.y27 .y27-k{border:1px solid #e2e8f0;border-radius:9px;padding:8px 10px;background:#fff;border-top:3px solid var(--c)}
+.y27 .y27-k .l{font-size:11.5px;color:#64748b;font-weight:700}
+.y27 .y27-k .v{font-size:19px;font-weight:800;color:var(--c);margin:2px 0}
+.y27 .y27-k .d{font-size:11.5px;color:#334155;line-height:1.45}
+.y27 .y27-k .s{font-size:10.5px;color:#94a3b8;margin-top:3px}
+.y27 .y27-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media (max-width:900px){.y27 .y27-g2{grid-template-columns:1fr}}
+.y27 .y27-box{border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px 6px;background:#fff;min-width:0}
+.y27 .y27-bh{font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:4px}
+.y27 .y27-bh small{font-size:11px;color:#94a3b8;font-weight:600;margin-left:5px}
+.y27 svg.y27svg{display:block;width:100%;height:auto}
+svg.y27svg text{font-size:12px!important}
+svg.y27svg text.f10{font-size:10.5px!important}
+svg.y27svg text.f11{font-size:11px!important}
+svg.y27svg text.f13{font-size:13px!important}
+svg.y27svg text.f14{font-size:14px!important}
+.y27 .y27-sec{font-size:13px;font-weight:800;color:#0f172a;margin:4px 0 7px}
+.y27 .y27-sec small{font-size:11.5px;color:#64748b;font-weight:600;margin-left:6px}
+.y27 table.mk-tbl td.l{line-height:1.55}
+.y27 .y27-st{display:inline-block;min-width:38px;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800}
+.y27 .st3{background:#dcfce7;color:#166534}.y27 .st2{background:#e0f2fe;color:#075985}.y27 .st1{background:#f1f5f9;color:#64748b}.y27 .st25{background:#d1fae5;color:#047857}.y27 .st15{background:#eef2ff;color:#4338ca}
+.y27 .y27-ud{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media (max-width:900px){.y27 .y27-ud{grid-template-columns:1fr}}
+.y27 .y27-u,.y27 .y27-dn{border-radius:9px;padding:8px 12px;font-size:12px;line-height:1.7}
+.y27 .y27-u{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+.y27 .y27-dn{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d}
+.y27 .y27-u b.h,.y27 .y27-dn b.h{display:block;font-size:12.5px;margin-bottom:2px}
+.y27 .y27-act{background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:9px 13px;font-size:12.5px;line-height:1.75;color:#1e3a5f}
+.y27 .y27-act b.h{display:block;font-size:13px;margin-bottom:3px}
+.y27 .y27-src{font-size:11px;color:#94a3b8;margin-top:8px;line-height:1.6}
+.y27 th.y27s{cursor:pointer;user-select:none}
+.y27 th.y27s:after{content:' ↕';color:#cbd5e1;font-size:10px}
+.y27 th.y27s.asc:after{content:' ▲';color:#1e3a5f}.y27 th.y27s.desc:after{content:' ▼';color:#1e3a5f}
+</style>
+<script id="y27-outlook-js">
+/* 2027 전망 카드 — 건설동향(con27…)·방화문시장(fd27…). 값은 market_feed.json 의 같은 키가 있으면 그 값, 없으면 아래 기본값 */
+(function(){
+'use strict';
+var D={
+con27Head:'<b>2027 건설경기 = «총액 소폭 증가 · 주택 보합 · 서울 정비사업 주도»</b>. 건설수주 261.7조(+4.1%)·투자 270.4조(+2.1%)로 3년 만의 플러스지만 증가분은 비주거(+8.6%)·토목(+4.8%) 몫이고 주거용 수주는 +0.4%로 보합. 주택 착공은 27만호(-6.9%, 주택산업연구원)로 숨 고르기. 대신 서울 정비사업 착공 목표 3만 가구(31곳)·1~2월 시공사 입찰 16곳 17.5조가 2027 하반기 이후 물량을 받침. 신축은 서울·인천·지방 광역시로 쏠리고 경기(착공 -20.0%)는 약함.',
+con27Kpi:'건설수주|261.7조|+4.1% · 3년 만의 플러스|건산연 2026.11.12|#1d4ed8\n건설투자|270.4조|+2.1% · 정부 전망 +1.9%|건산연 11.12 · 정부 12.22|#0891b2\n주거용 수주|+0.4%|사실상 보합 · 증가분은 비주거·토목|건산연 11.12|#64748b\n주택 착공(전망)|27만호|-6.9% · 2026년 29만호 추정|주택산업연구원 12.23|#ea580c\n민간 분양 계획|18.6만가구|-3.5% · 정비 10.4만 / 비정비 8.2만|부동산R114 12.27|#7c3aed\n서울 정비 착공 목표|3만가구|31곳 · 상반기 14곳 1.4만|서울시 12.24|#16a34a',
+con27Pipe:'인허가|21.79|-11.7|장기 후보 · 2028~29 착공을 누름\n분양|19.36|+25.1|2027~28 착공 전환 후보\n착공|19.74|+4.9|2027~28 방화문 발주 후보\n준공|18.42|-26.9|이미 납품 끝난 물량(후행 검증)',
+con27PipeAsOf:'2026년 1~10월 누계 · 국토교통부 2026.11.30',
+con27Ser:'2021|58.4|43.1|실적\n2022|38.3|41.4|실적\n2023|24.6|43.6|실적\n2024|30.5|41.6|실적\n2025|27.3|34.2|잠정\n2026|29.0|26.0|전망\n2027|27.0|30.0|전망',
+con27SerNote:'2025는 확정 착공 27.2만(국토부 12.25)과 잠정치 차이 작음 · 2026~27 전망은 주택산업연구원(12.23), 하나증권은 2027 착공 32만·준공 23만으로 차이 큼',
+con27Axis:'① 신축 (일반 분양·민간·공공)|2|분양 계획 18.6만 중 비정비 8.2만 · 10대사 목표 13.1만(+54%, 2026 실적률 65.5%)|미분양 매입확약(수도권 규제지역, 상반기 착공 시 최대 100%) · 수도권 공공주택 모집 5.6만호 · 2월 신규택지 6곳 7.7만호 지구지정|경기 착공 -20.0% · 인허가 -11.7% · 지방 미분양 5.0만호\n② 리모델링·개보수|2|추진 149곳·12.1만가구 · 서울 실제 착공 3곳 665가구(0.9%) · 개보수 지원 48만가구|1.1 동의율 75→70% 시행 · 고덕아남 903가구 3월 착공 목표 · 이촌강촌 1,113가구 하반기 이주|착공 전환 느림 · 방화문 교체 물량 통계 없음\n③ 재건축·재개발 (정비사업)|3|서울 목표 3만가구(31곳) · 1~2월 입찰 16곳 17.5조 · 정비 분양 10.4만|상반기 14곳 1.4만(이문4 3,488 · 노량진1 2,990 · 불광5 2,400)|금리 3.25% · 공사비 +5.4% · 연말 몰림(2026도 절반 이상 10월 이후 착공)',
+con27Cal:'1분기|1.1 리모델링 동의율 70% 시행 · 1~2월 서울 정비 입찰 16곳 17.5조 · 2월 신규택지 6곳 지구지정 · 2월 2027~28 입주예정 발표|수주·인허가 단계 — 방화문 발주는 아직 2025~26 착공분\n2분기|서울 정비 상반기 착공 14곳 1.4만 · 4.1 산업용 전기요금 지역 차등 · 미분양 매입확약 상반기 착공 마감|2028 하반기 발주 후보가 정해지는 구간\n3분기|8.12 내화채움구조 품질인정 시행 · 9월 2026 주택 확정치 공표 · 이촌강촌 이주|제도 대응 · 2026 착공 확정치로 2028 계획 보정\n4분기|정비 착공 연말 몰림 예상(2026은 11~12월 1.6만) · 12월 2028 분양 계획·정비 목표 발표|2029 발주 후보 · 2028 사업계획 근거',
+con27Up:'서울 정비 착공 목표 3만·1~2월 입찰 17.5조(2026년 초의 약 3배)\n미분양 매입확약으로 수도권 규제지역 조기 착공 유도\n비주거(반도체·데이터센터) 수주 +8.6% — 공장·창고 방화문 수요\nKPI 건설자재지수 4개월 연속 하락(12월 151.2) — 원가 부담 완화',
+con27Dn:'기준금리 3.25%(2026년 3회 인상)·추가 인상 가능성 — 정비사업 분담금 갈등\n공사비지수 139.16(+5.4%) — 착공 지연 요인\n경기 착공 -20.0%·지방 미분양 5.0만호 — 지역 편중\nCBSI 70.2·건설 CEO 40.9% «2027 악화», 분양 확대는 9.1%뿐',
+con27Act:'<b>전문가 판단</b> — 2027년은 «물량 회복의 해»가 아니라 <b>«2028 정점을 준비하는 해»</b>. 주택 착공은 줄지만 서울 정비사업이 연 3만 가구 수준을 이어가 방화문 수요의 무게중심이 <b>신축 분양 → 정비사업</b>으로 이동. 경기·지방 신축 의존 거래처는 물량 감소, 서울 정비 현장 납품 경로를 가진 거래처는 2027 하반기부터 증가 예상.',
+con27Src:'출처: 국토교통부 주택통계(2026.11.30) · 한국건설산업연구원 2027 전망(11.12)·CBSI(12.10) · 주택산업연구원(12.23) · 부동산R114·연합뉴스(12.27) · 서울시 정비사업(12.24) · 한국경제(12.24) · 국토교통부 주택법 시행령(11.17) · 「2026~2030 방화문 발주 5년 일정 전망」(12.27). 2026~27 전망은 기관 전망, 강도 판단은 자체 분석.',
+fd27Head:'<b>2027 방화문 시장 = 정점 앞단(상저하고), 정점은 2028년 상반기</b>. 2027년 발주의 원천은 2025 하반기~2026 상반기 착공분 — 2025년 착공 27.3만호(-10%)로 <b>상반기는 얇고</b>, 2025년 12월 착공 6.42만호와 2026 상반기 서울 정비 착공(갈현1·중계본동)이 <b>하반기부터</b> 들어옴. 2026년 10월 이후 몰린 정비 착공 1.6만호(한남3·방배13·신월곡1·마천4)가 착공 후 12~18개월인 <b>2027년 말~2028년 6월</b>에 겹쳐 5년 중 가장 두꺼운 구간.',
+fd27Kpi:'2027 상반기|저점|2025 상반기 착공 10.3만(월 1.7만)분 · 1~5월 연중 바닥|#dc2626\n2027 하반기|회복 시작|2025.12 착공 6.42만 · 2026 상반기 정비분|#0891b2\n정점|2028 상반기|2026.10월 이후 정비 착공 1.6만 + 신축|#16a34a\n주력 수요원|정비사업|서울 착공 2026 3.1만 → 2027 목표 3만|#7c3aed\n시차 기준|착공+12~18개월|문틀·부자재 발주 · 문짝·하드웨어는 준공 6~12개월 전|#1e3a5f',
+fd27Wave:'2026 하|75|22|3|현재 · 2024 하반기~2025 상반기 착공분, 준공 -26.9%\n2027 상|68|21|3|저점 · 2025 상반기 착공 10.3만, 동절기·설\n2027 하|73|28|3|2025.12 착공 6.42만 + 2026 상반기 정비(갈현1·중계본동)\n2028 상|76|40|4|정점 · 2026.10월 이후 정비 1.6만 + 2026 착공 +4.9%\n2028 하|72|34|5|2027 상반기 정비 1.4만(이문4·노량진1·불광5)\n2029 상|68|33|6|2027 하반기 정비 · 2027 분양 착공 전환\n2029 하|63|28|6|신축 얇은 구간(2026 인허가 -11.7%)\n2030 상|64|30|7|정비 2028 목표 2.5만 · 31만 로드맵 잔여\n2030 하|66|29|7|신규택지 첫 착공 전 · 정비·리모델링이 받침',
+fd27WaveNote:'자체 추정 지수 · 2026 하반기 = 100 · 착공 실적·목표에 12~24개월 시차 적용(신축 국토부 착공, 정비 서울시 착공 실적·목표, 리모델링 착공 단지) · 공식 통계 아님, 거래처 수주잔고로 분기마다 보정',
+fd27Heat:'신축|1|1|2|2|2|1.5|2\n재건축·재개발|2|2|3|3|3|3|2.5\n리모델링|1|1|1|1.5|2|2|2\n개보수(교체)|2|2|2|2|2|2|2',
+fd27HeatCols:'2026 하|2027 상|2027 하|2028 상|2028 하|2029|2030',
+fd27HeatNote:'발주 시점 기준 강도 · 개보수는 공용부 방화문 수선주기 15년·수선율 100%(장기수선계획), 30년 초과 아파트 25.8%(337만 가구)로 상시 수요 — 교체 물량 공식 통계는 없음',
+fd27Site:'한남3구역|재개발|5970|2026.11|2027.4|2028.2\n갈현1구역|재개발|4467|2026 상반기|2027.3|2028.2\n중계본동(백사마을)|재개발|3178|2026.08|2027.3|2028.2\n방배13구역|재건축|2228|2026.12|2028.1|2028.2\n신월곡1구역|재개발|2200|2026.12|2028.1|2028.2\n마천4구역|재개발|1254|2026.12|2028.1|2028.2\n이문4구역|재개발|3488|2027 예정|2028.1|2029.2\n노량진1구역|재개발|2990|2027 예정|2028.1|2029.2\n불광5구역|재개발|2400|2027 예정|2028.1|2029.2\n고덕아남|리모델링|903|2027.03 목표|2028.1|2028.4\n이촌강촌|리모델링|1113|2027 말~2028|2029.1|2029.4',
+fd27SiteNote:'발주 시기 = 착공 후 12~18개월(전망) · 세대수 기준 · 1~2월 입찰 사업장(잠실 장미·목동7·미아 258)은 착공까지 1~2년 이상 → 2030~31년 발주',
+fd27Q:'1분기|1|2025 상반기 저착공(10.3만)분 · 설 연휴·동절기|고정비 절감·설비 보수 · 원자재 선매입 금지 · 정비 현장 시공사·방화문 제조사 목록 작성\n2분기|1.5|2025 하반기 착공분 진입 시작|승인도면·견적 전환율 월별 추적 · 손끼임방지(경첩 4개) 사양 견적 표준화\n3분기|2|2025.12 착공 6.42만 · 2026 상반기 정비(갈현1·중계본동)|8.12 내화채움 품질인정 대응 · 수주잔고 3개월 연속 증가 시 외주·인력 확대\n4분기|2.5|한남3 등 2026.10월 이후 정비 착공 1.6만 진입|원자재 분할 선확보(GI 반덤핑·강관 인상) · 2028 상반기 생산능력 계획 확정',
+fd27Reg:'2026.01.22 시행|손끼임방지 의무화(16층↑ 건축물·30실↑ 오피스텔) · 문 높이 2,250mm 초과 경첩 4개 권장|경첩·도어 부속 사양 변경 — 세트당 부품 수 증가\n2025.10.16 판결|대법원 2025다211105 — 방화문 양면 일체, 한쪽 성능 부족도 하자|양면 동일 사양·시험성적 관리 · 납품 이력 보관\n2027.01.01 시행|리모델링 동의율 75→70%|2028년 이후 리모델링 교체 수요 증가 요인\n2027.01.04 예고|강관 인상(3%+규격별 2%)|각관·보강재 원가 상승\n2027.04.01 시행|산업용 전기요금 지역별 차등|프레스·레이저 가공비 원가 점검\n2027.08.12 시행|내화채움구조 품질인정 명시(건축법 제52조의5)|관통부·틈새 부자재 품질인정 요구 확대 가능\n2026.12 확정|일본산 용융아연도금강판 반덤핑 29.2~38.0%|GI 수입 단가 상승 · 국산 소재 협상, 단가 조정 근거',
+fd27Act:'<b>① 상반기는 버티기</b> — 2027년 1~5월이 연중 바닥. 확정 발주분만 생산, 재고·외상 축소\n<b>② 정비사업 현장 선점</b> — 한남3·갈현1·중계본동·방배13·신월곡1·마천4(1.9만 세대)는 2027 하반기~2028 상반기 발주. 시공사·방화문 제조사 납품 경로 확인\n<b>③ 사양 변경을 매출 기회로</b> — 손끼임방지 경첩 4개·양면 성능 일체·내화채움 품질인정 → 사양별 견적표 미리 준비\n<b>④ 원가 전가</b> — GI 반덤핑·강관 인상분을 1분기 단가 협상에 반영\n<b>⑤ 2028 상반기 증산 준비</b> — 2027년 4분기 수주잔고 확인 후 외주·인력·원자재 분할 확보. 정점 뒤 2029 하반기 신축 공백은 리모델링·개보수 거래처로 보완\n<b>⑥ 대금 회수</b> — 지방 미분양 5.0만호·폐업 증가, 지방 현장 거래처 결제조건 우선 관리',
+fd27Src:'출처: 서울시 정비사업 착공 실적·목표(2026.12.24) · 한국경제 정비사업 입찰(12.24) · 국토교통부 주택통계(11.30) · 한국리모델링협회 추진현황(10월) · 국토교통부 안심주거 리모델링(12.22) · 공동주택관리법 시행규칙 별표1 · 건축법 제52조의5 · 대법원 2025다211105 · 철강금속신문·연합뉴스(12월). 지수·강도는 자체 분석.'
+};
+function G(k){ var v=''; try{ v=(typeof mkGet==='function')?mkGet(k):''; }catch(_e){} return (v!==undefined&&v!==null&&String(v).trim())?String(v):D[k]; }
+function R(k){ return G(k).split('\n').map(function(l){return l.trim();}).filter(Boolean).map(function(l){return l.split('|').map(function(c){return c.trim();});}); }
+function L(k){ return G(k).split('\n').map(function(l){return l.trim();}).filter(Boolean); }
+function E(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function RICH(v){ return String(v==null?'':v).replace(/<(?!\/?b>)/g,'&lt;'); }
+function ST(v){ var n=+v; var m={3:['강','st3'],2.5:['보통~강','st25'],2:['보통','st2'],1.5:['약~보통','st15'],1:['약','st1']}; var s=m[n]||[String(v),'st2']; return '<span class="y27-st '+s[1]+'">'+s[0]+'</span>'; }
+function pctCls(t){ return /^[-−]/.test(String(t))?'#dc2626':'#16a34a'; }
+function kpis(k){ return '<div class="y27-kpis">'+R(k).map(function(r){ var c=r[r.length-1]||'#1e3a5f'; var five=r.length>=5;
+  return '<div class="y27-k" style="--c:'+E(c)+'"><div class="l">'+E(r[0])+'</div><div class="v">'+E(r[1])+'</div><div class="d">'+E(r[2])+'</div>'+(five?'<div class="s">'+E(r[3])+'</div>':'')+'</div>'; }).join('')+'</div>'; }
+function tbl(head,rows,minw){ return '<div class="mk-tblwrap"><table class="mk-tbl y27tbl"'+(minw?' style="min-width:'+minw+'px"':'')+'><thead><tr>'+head.map(function(h){var l=h.charAt(0)==='<';return '<th class="y27s'+(l?' l':'')+'">'+E(l?h.slice(1):h)+'</th>';}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'; }
+
+/* 그래프 ① 2026 1~10월 공급 단계별 막대 */
+function svgPipe(){
+  var rows=R('con27Pipe'); if(!rows.length)return '';
+  var W=560,H=40+rows.length*46,P={l:64,r:150,t:16};
+  var mx=0; rows.forEach(function(r){ mx=Math.max(mx,+r[1]||0); }); mx=Math.ceil(mx/5)*5||25;
+  var pw=W-P.l-P.r, g='';
+  for(var t=0;t<=mx;t+=5){ var x=P.l+pw*t/mx; g+='<line x1="'+x+'" x2="'+x+'" y1="'+P.t+'" y2="'+(H-22)+'" stroke="#eef2f7"/><text class="f10" x="'+x+'" y="'+(H-8)+'" text-anchor="middle" fill="#94a3b8">'+t+'</text>'; }
+  g+='<text class="f10" x="'+(W-P.r)+'" y="'+(H-8)+'" text-anchor="start" fill="#94a3b8" dx="6">만호</text>';
+  var C={'인허가':'#16a34a','분양':'#7c3aed','착공':'#1d4ed8','준공':'#dc2626'};
+  rows.forEach(function(r,i){
+    var y=P.t+8+i*46, v=+r[1]||0, w=pw*v/mx, c=C[r[0]]||'#475569', pc=String(r[2]);
+    g+='<text class="f13" x="'+(P.l-8)+'" y="'+(y+15)+'" text-anchor="end" font-weight="800" fill="#0f172a">'+E(r[0])+'</text>'+
+       '<rect x="'+P.l+'" y="'+y+'" width="'+w.toFixed(1)+'" height="22" rx="4" fill="'+c+'" opacity=".88"/>'+
+       '<text class="f13" x="'+(P.l+w+6).toFixed(1)+'" y="'+(y+16)+'" font-weight="800" fill="#0f172a">'+v.toFixed(1)+'만</text>'+
+       '<text class="f13" x="'+(P.l+w+58).toFixed(1)+'" y="'+(y+16)+'" font-weight="800" fill="'+pctCls(pc)+'">'+E(/^[+\-−]/.test(pc)?pc:('+'+pc))+'%</text>'+
+       '<text class="f10" x="'+P.l+'" y="'+(y+36)+'" fill="#64748b">'+E(r[3]||'')+'</text>';
+  });
+  return '<svg class="y27svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+g+'</svg>';
+}
+/* 그래프 ② 주택 착공·준공 연도별 막대(2026~27 전망) */
+function svgSer(){
+  var rows=R('con27Ser'); if(!rows.length)return '';
+  var W=560,H=250,P={l:40,r:12,t:26,b:34}, pw=W-P.l-P.r, ph=H-P.t-P.b;
+  var mx=0; rows.forEach(function(r){ mx=Math.max(mx,+r[1]||0,+r[2]||0); }); mx=Math.ceil(mx/10)*10||60;
+  var Y=function(v){ return P.t+ph-ph*v/mx; }, n=rows.length, gw=pw/n, bw=Math.min(22,gw*0.32), g='';
+  for(var t=0;t<=mx;t+=10){ var y=Y(t); g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#eef2f7"/><text class="f10" x="'+(P.l-5)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" fill="#94a3b8">'+t+'</text>'; }
+  var fi=-1; rows.forEach(function(r,i){ if(fi<0&&r[3]==='전망')fi=i; });
+  if(fi>=0){ var x0=P.l+gw*fi; g='<rect x="'+x0+'" y="'+P.t+'" width="'+(W-P.r-x0)+'" height="'+ph+'" fill="#f8fafc"/><text class="f11" x="'+((x0+W-P.r)/2)+'" y="'+(P.t-9)+'" text-anchor="middle" font-weight="700" fill="#64748b">전망</text>'+g; }
+  g+='<rect x="'+(P.l+4)+'" y="6" width="10" height="10" rx="2" fill="#1d4ed8"/><text class="f11" x="'+(P.l+18)+'" y="15" fill="#334155">착공(발주 원천)</text><rect x="'+(P.l+118)+'" y="6" width="10" height="10" rx="2" fill="#dc2626"/><text class="f11" x="'+(P.l+132)+'" y="15" fill="#334155">준공(납품 후행)</text>';
+  rows.forEach(function(r,i){
+    var cx=P.l+gw*i+gw/2, a=+r[1]||0, b=+r[2]||0, op=r[3]==='전망'?'.45':'.9', da=r[3]==='전망'?' stroke-dasharray="3 2"':'';
+    g+='<rect x="'+(cx-bw-1).toFixed(1)+'" y="'+Y(a).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(P.t+ph-Y(a)).toFixed(1)+'" fill="#1d4ed8" opacity="'+op+'" stroke="#1d4ed8"'+da+'/>'+
+       '<rect x="'+(cx+1).toFixed(1)+'" y="'+Y(b).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(P.t+ph-Y(b)).toFixed(1)+'" fill="#dc2626" opacity="'+op+'" stroke="#dc2626"'+da+'/>'+
+       '<text class="f10" x="'+(cx-bw/2-1).toFixed(1)+'" y="'+(Y(a)-4).toFixed(1)+'" text-anchor="middle" fill="#1d4ed8" font-weight="700">'+a+'</text>'+
+       '<text class="f10" x="'+(cx+bw/2+1).toFixed(1)+'" y="'+(Y(b)-4).toFixed(1)+'" text-anchor="middle" fill="#dc2626" font-weight="700">'+b+'</text>'+
+       '<text class="f11" x="'+cx.toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle" fill="#334155" font-weight="700">'+E(r[0])+'</text>'+
+       '<text class="f10" x="'+cx.toFixed(1)+'" y="'+(H-2)+'" text-anchor="middle" fill="#94a3b8">'+E(r[3])+'</text>';
+  });
+  return '<svg class="y27svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+g+'</svg>';
+}
+/* 그래프 ③ 방화문 발주 강도 지수(반기, 축별 누적 막대) */
+function svgWave(){
+  var rows=R('fd27Wave'); if(!rows.length)return '';
+  var W=1100,H=316,P={l:44,r:16,t:50,b:58}, pw=W-P.l-P.r, ph=H-P.t-P.b, n=rows.length, gw=pw/n, bw=Math.min(58,gw*.52);
+  var tot=rows.map(function(r){ return (+r[1]||0)+(+r[2]||0)+(+r[3]||0); }), mx=Math.ceil(Math.max.apply(null,tot.concat([100]))/20)*20+10;
+  var Y=function(v){ return P.t+ph-ph*v/mx; }, g='';
+  for(var t=0;t<=mx;t+=20){ var y=Y(t); g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#eef2f7"/><text class="f10" x="'+(P.l-6)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" fill="#94a3b8">'+t+'</text>'; }
+  var y100=Y(100); g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y100.toFixed(1)+'" y2="'+y100.toFixed(1)+'" stroke="#94a3b8" stroke-dasharray="5 4"/>';
+  var pk=0; tot.forEach(function(v,i){ if(v>tot[pk])pk=i; });
+  var C=[['신축','#93c5fd'],['재건축·재개발','#1e3a5f'],['리모델링','#14b8a6']];
+  C.forEach(function(c,i){ var x=P.l+6+i*130; g+='<rect x="'+x+'" y="8" width="11" height="11" rx="2" fill="'+c[1]+'"/><text class="f11" x="'+(x+16)+'" y="18" fill="#334155">'+c[0]+'</text>'; });
+  g+='<path d="M'+(P.l+400)+' 13 h22" stroke="#dc2626" stroke-width="2.4"/><circle cx="'+(P.l+411)+'" cy="13" r="3.5" fill="#dc2626"/><text class="f11" x="'+(P.l+428)+'" y="18" fill="#334155">종합 지수</text><path d="M'+(P.l+520)+' 13 h22" stroke="#94a3b8" stroke-dasharray="5 4"/><text class="f11" x="'+(P.l+548)+'" y="18" fill="#334155">2026 하반기 = 100</text>';
+  var pts=[];
+  rows.forEach(function(r,i){
+    var cx=P.l+gw*i+gw/2, base=0;
+    if(i===pk)g+='<rect x="'+(P.l+gw*i+3).toFixed(1)+'" y="'+P.t+'" width="'+(gw-6).toFixed(1)+'" height="'+ph+'" rx="6" fill="#dcfce7" opacity=".7"/>';
+    [1,2,3].forEach(function(k,j){ var v=+r[k]||0; if(!v)return; var y1=Y(base+v), y0=Y(base);
+      g+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(y0-y1).toFixed(1)+'" fill="'+C[j][1]+'"/>';
+      if(y0-y1>15)g+='<text class="f10" x="'+cx.toFixed(1)+'" y="'+((y0+y1)/2+4).toFixed(1)+'" text-anchor="middle" fill="'+(j===1?'#fff':'#0f172a')+'">'+v+'</text>';
+      base+=v; });
+    pts.push([cx,Y(tot[i]-0)]);
+    g+='<text class="f11" x="'+cx.toFixed(1)+'" y="'+(P.t+ph+16)+'" text-anchor="middle" font-weight="800" fill="#0f172a">'+E(r[0])+'</text>';
+    var memo=String(r[4]||''); var m1=memo.split(/[·+(]/)[0].trim();
+    g+='<text class="f10" x="'+cx.toFixed(1)+'" y="'+(P.t+ph+31)+'" text-anchor="middle" fill="'+(i===pk?'#15803d':'#64748b')+'" font-weight="'+(i===pk?'800':'400')+'">'+E(m1.length>15?m1.slice(0,15)+'…':m1)+'</text>';
+  });
+  g+='<polyline points="'+pts.map(function(p){return p[0].toFixed(1)+','+(p[1]-12).toFixed(1);}).join(' ')+'" fill="none" stroke="#dc2626" stroke-width="2.4"/>';
+  pts.forEach(function(p,i){ g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+(p[1]-12).toFixed(1)+'" r="'+(i===pk?5:3.5)+'" fill="#dc2626"/><text class="'+(i===pk?'f14':'f11')+'" x="'+p[0].toFixed(1)+'" y="'+(p[1]-21).toFixed(1)+'" text-anchor="middle" font-weight="800" fill="'+(i===pk?'#15803d':'#dc2626')+'">'+tot[i]+(i===pk?' 정점':'')+'</text>'; });
+  /* 2027 구간 표시 */
+  var i27=[]; rows.forEach(function(r,i){ if(String(r[0]).indexOf('2027')===0)i27.push(i); });
+  if(i27.length){ var xa=P.l+gw*i27[0]+2, xb=P.l+gw*(i27[i27.length-1]+1)-2;
+    g+='<path d="M'+xa.toFixed(1)+' '+(H-14)+' H'+xb.toFixed(1)+'" stroke="#7c3aed" stroke-width="2"/><text class="f11" x="'+((xa+xb)/2).toFixed(1)+'" y="'+(H-2)+'" text-anchor="middle" font-weight="800" fill="#7c3aed">2027년</text>'; }
+  return '<svg class="y27svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+g+'</svg>';
+}
+/* 그래프 ④ 주요 정비·리모델링 현장 발주 시기(분기 막대) */
+function svgSite(){
+  var rows=R('fd27Site'); if(!rows.length)return '';
+  var Q0=2027, NQ=12, W=1100, rh=27, P={l:300,r:16,t:30,b:10}, H=P.t+rows.length*rh+P.b, pw=W-P.l-P.r, qw=pw/NQ, g='';
+  var qi=function(s){ var m=String(s).match(/(\d{4})\.(\d)/); if(!m)return -1; return (+m[1]-Q0)*4+(+m[2]-1); };
+  var lgx=8; [['재개발','#1e3a5f'],['재건축','#2563eb'],['리모델링','#14b8a6']].forEach(function(c){ g+='<circle cx="'+(lgx+5)+'" cy="12" r="4.5" fill="'+c[1]+'"/><text class="f10" x="'+(lgx+13)+'" y="16" fill="#334155">'+c[0]+'</text>'; lgx+=c[0].length*11+28; });
+  for(var y=0;y<3;y++){ var x=P.l+qw*4*y; g+='<rect x="'+x+'" y="2" width="'+(qw*4-2)+'" height="16" rx="4" fill="'+(y===0?'#ede9fe':'#f1f5f9')+'"/><text class="f11" x="'+(x+qw*2)+'" y="14" text-anchor="middle" font-weight="800" fill="'+(y===0?'#6d28d9':'#334155')+'">'+(Q0+y)+'년</text>';
+    for(var q=0;q<4;q++){ var xq=x+qw*q; g+='<text class="f10" x="'+(xq+qw/2)+'" y="28" text-anchor="middle" fill="#94a3b8">'+(q+1)+'Q</text><line x1="'+xq+'" x2="'+xq+'" y1="'+P.t+'" y2="'+(H-P.b)+'" stroke="'+(q===0?'#cbd5e1':'#f1f5f9')+'"/>'; } }
+  var C={'재개발':'#1e3a5f','재건축':'#2563eb','리모델링':'#14b8a6'};
+  var mxh=0; rows.forEach(function(r){ mxh=Math.max(mxh,+r[2]||0); });
+  rows.forEach(function(r,i){
+    var y=P.t+i*rh+4, a=qi(r[4]), b=qi(r[5]), c=C[r[1]]||'#475569';
+    if(i%2)g+='<rect x="0" y="'+(y-3)+'" width="'+W+'" height="'+rh+'" fill="#f8fafc"/>';
+    g+='<circle cx="12" cy="'+(y+10)+'" r="4.5" fill="'+c+'"/><text class="f11" x="22" y="'+(y+14)+'" font-weight="800" fill="#0f172a">'+E(r[0])+'</text><text class="f10" x="'+(P.l-8)+'" y="'+(y+14)+'" text-anchor="end" fill="#334155">'+(+r[2]||0).toLocaleString('ko-KR')+'세대 · 착공 '+E(r[3])+'</text>';
+    if(a<0||b<0)return; a=Math.max(0,a); b=Math.min(NQ-1,b);
+    var x=P.l+qw*a+2, w=qw*(b-a+1)-4, hh=8+10*((+r[2]||0)/(mxh||1));
+    g+='<rect x="'+x.toFixed(1)+'" y="'+(y+10-hh/2).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="4" fill="'+c+'" opacity=".85"/>';
+  });
+  return '<svg class="y27svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+g+'</svg>';
+}
+window.con27Section=function(){
+  try{
+    var ax=R('con27Axis').map(function(r){ return '<tr><td class="k l">'+E(r[0])+'</td><td>'+ST(r[1])+'</td><td class="l">'+E(r[2])+'</td><td class="l">'+E(r[3])+'</td><td class="l" style="color:#b91c1c">'+E(r[4])+'</td></tr>'; });
+    var cal=R('con27Cal').map(function(r){ return '<tr><td class="k">'+E(r[0])+'</td><td class="l">'+E(r[1])+'</td><td class="l" style="color:#1e3a5f;font-weight:600">'+E(r[2])+'</td></tr>'; });
+    return '<div class="mk-card y27" id="con27V1">'+
+      '<div class="y27-hd"><span class="y27-t">🔭 2027 건설경기 전망 — 전문가 종합</span><span class="y27-s">신축 · 리모델링·개보수 · 재건축 3축 · 기관 전망 + 자체 분석</span></div>'+
+      '<div class="y27-lead">'+RICH(G('con27Head'))+'</div>'+kpis('con27Kpi')+
+      '<div class="y27-g2"><div class="y27-box"><div class="y27-bh">① 주택공급 단계별 실적<small>'+E(G('con27PipeAsOf'))+'</small></div>'+svgPipe()+'</div>'+
+      '<div class="y27-box"><div class="y27-bh">② 주택 착공·준공 추이와 2027 전망<small>만호 · 착공 → 12~18개월 뒤 방화문 발주</small></div>'+svgSer()+'<div class="y27-src" style="margin-top:2px">'+E(G('con27SerNote'))+'</div></div></div>'+
+      '<div class="y27-sec">③ 2027 세 축 전망<small>강도 = 그 해 방화문 수요를 만드는 힘(자체 판단)</small></div>'+
+      tbl(['<축','2027 강도','<핵심 숫자','<2027 주요 일정','<리스크'],ax,980)+
+      '<div class="y27-sec" style="margin-top:12px">④ 2027 분기별 건설 일정·지표</div>'+
+      tbl(['구분','<일정·지표','<방화문 관점 의미'],cal,860)+
+      '<div class="y27-ud"><div class="y27-u"><b class="h">▲ 상방 요인</b>'+L('con27Up').map(function(t){return '• '+RICH(t);}).join('<br>')+'</div>'+
+      '<div class="y27-dn"><b class="h">▼ 하방 요인</b>'+L('con27Dn').map(function(t){return '• '+RICH(t);}).join('<br>')+'</div></div>'+
+      '<div class="y27-act">'+RICH(G('con27Act'))+'</div>'+
+      '<div class="y27-src">'+E(G('con27Src'))+'</div></div>';
+  }catch(e){ return ''; }
+};
+window.fd27Section=function(){
+  try{
+    var hc=G('fd27HeatCols').split('|');
+    var heat=R('fd27Heat').map(function(r){ return '<tr><td class="k">'+E(r[0])+'</td>'+r.slice(1).map(function(v,i){ return '<td'+(String(hc[i]||'').indexOf('2028 상')===0?' style="background:#f0fdf4"':'')+'>'+ST(v)+'</td>'; }).join('')+'</tr>'; });
+    var q=R('fd27Q').map(function(r){ return '<tr><td class="k">'+E(r[0])+'</td><td>'+ST(r[1])+'</td><td class="l">'+E(r[2])+'</td><td class="l" style="color:#1e3a5f;font-weight:600">'+E(r[3])+'</td></tr>'; });
+    var reg=R('fd27Reg').map(function(r){ return '<tr><td class="k">'+E(r[0])+'</td><td class="l">'+E(r[1])+'</td><td class="l" style="color:#0f766e;font-weight:600">'+E(r[2])+'</td></tr>'; });
+    return '<div class="mk-card y27" id="fd27V1">'+
+      '<div class="y27-hd"><span class="y27-t">🔭 2027 방화문 시장 전망 — 발주 시점 분석</span><span class="y27-s">착공 → 방화문 발주 12~18개월 시차 · 신축 · 정비사업 · 리모델링·개보수</span></div>'+
+      '<div class="y27-lead">'+RICH(G('fd27Head'))+'</div>'+kpis('fd27Kpi')+
+      '<div class="y27-box" style="margin-bottom:12px"><div class="y27-bh">① 방화문 발주 강도 지수 — 반기별, 수요원별<small>자체 추정 · 2026 하반기 = 100</small></div>'+svgWave()+'<div class="y27-src" style="margin-top:2px">'+E(G('fd27WaveNote'))+'</div></div>'+
+      '<div class="y27-sec">② 축별 발주 강도 히트맵<small>발주 시점 기준</small></div>'+
+      tbl(['<축'].concat(hc),heat,760)+'<div class="y27-src" style="margin:4px 0 12px">'+E(G('fd27HeatNote'))+'</div>'+
+      '<div class="y27-box" style="margin-bottom:12px"><div class="y27-bh">③ 주요 정비사업·리모델링 현장의 방화문 발주 시기<small>막대 굵기 = 세대수</small></div>'+svgSite()+'<div class="y27-src" style="margin-top:2px">'+E(G('fd27SiteNote'))+'</div></div>'+
+      '<div class="y27-sec">④ 2027 분기별 발주 흐름과 실행 계획</div>'+
+      tbl(['분기','발주 강도','<발주 원천','<동방파스텍 실행'],q,900)+
+      '<div class="y27-sec" style="margin-top:12px">⑤ 2027 제도·원가 체크리스트<small>부자재 사양·단가에 직접 영향</small></div>'+
+      tbl(['<시점','<제도·원가','<부자재 영향'],reg,880)+
+      '<div class="y27-act" style="margin-top:12px"><b class="h">🎯 2027 실행 전략</b>'+L('fd27Act').map(function(t){return RICH(t);}).join('<br>')+'</div>'+
+      '<div class="y27-src">'+E(G('fd27Src'))+'</div></div>';
+  }catch(e){ return ''; }
+};
+/* 표 머리 누르면 정렬(상시 규칙) */
+document.addEventListener('click',function(ev){
+  var th=ev.target&&ev.target.closest?ev.target.closest('table.y27tbl th.y27s'):null; if(!th)return;
+  var tb=th.closest('table'), tbody=tb.tBodies[0]; if(!tbody)return;
+  var idx=Array.prototype.indexOf.call(th.parentNode.children,th), asc=!th.classList.contains('asc');
+  Array.prototype.forEach.call(th.parentNode.children,function(h){h.classList.remove('asc','desc');}); th.classList.add(asc?'asc':'desc');
+  var val=function(tr){ var td=tr.children[idx]; var t=td?td.textContent.trim():''; var map={'강':3,'보통~강':2.5,'보통':2,'약~보통':1.5,'약':1}; if(t in map)return map[t]; var n=parseFloat(t.replace(/[^0-9.\-]/g,'')); return isNaN(n)?t:n; };
+  var rows=Array.prototype.slice.call(tbody.rows);
+  rows.sort(function(a,b){ var x=val(a),y=val(b); var r=(typeof x==='number'&&typeof y==='number')?x-y:String(x).localeCompare(String(y),'ko'); return asc?r:-r; });
+  rows.forEach(function(r){tbody.appendChild(r);});
+},true);
+/* «2026 1~9월» 고정 글자 → 피드 값(con…) */
+window.mkConTxtV2027=function(k,d){ var v=''; try{ v=(typeof mkGet==='function')?mkGet(k):''; }catch(_e){} return (v&&String(v).trim())?String(v):d; };
+window.mkTlV2027=function(stage,d){ try{ var rows=String(window.mkConTxtV2027('conTl','')).split('\n'); for(var i=0;i<rows.length;i++){ var c=rows[i].split('|'); if(c[0]&&c[0].trim()===stage&&c[1])return c[1].trim(); } }catch(_e){} return d; };
+})();
+</script>
+
 </body>
 </html>
