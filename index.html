@@ -4100,7 +4100,7 @@ html.thL #pb .pt .x{filter:none}
 #pb .pbd{flex:1;overflow:auto}
 #pb .grp{margin:18px 0 6px;font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:.02em;display:flex;gap:6px}
 #pb .grp i{font-style:normal;font-weight:400}
-#pb .row{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(130px,1.3fr) 60px 140px minmax(170px,1.6fr);align-items:center;gap:12px;padding:11px 12px;border-radius:10px;border-bottom:1px solid var(--line)}
+#pb .row{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(130px,1.3fr) 60px 140px minmax(170px,1.6fr) 150px;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;border-bottom:1px solid var(--line)}
 #pb .row:hover{background:var(--card)}
 #pb .nm{font-size:15px;font-weight:800;min-width:0}
 #pb .nm small{display:block;font-size:12px;font-weight:400;color:var(--sub);margin-top:2px}
@@ -4113,6 +4113,14 @@ html.thL #pb .pt .x{filter:none}
 #pb .em{font-size:13px;color:var(--sub)}
 #pb .ph1:hover,#pb .em:hover{background:rgba(59,130,246,.14);color:#60a5fa}
 #pb mark{background:rgba(250,204,21,.35);color:inherit;border-radius:3px;padding:0 1px}
+/* 12-27 사용자 «직통번호 입력란을 이메일 뒤에, 여기서 수정 입력» */
+#pb .dxw{min-width:0;position:relative}
+#pb .dxw::before{content:'직통';position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:var(--dim);pointer-events:none}
+#pb .dx{width:100%;box-sizing:border-box;height:30px;border:1px solid transparent;border-radius:7px;background:rgba(148,163,184,.08);color:var(--text);font:inherit;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;padding:0 9px 0 38px;outline:none}
+#pb .dx::placeholder{color:var(--dim);font-weight:400;font-size:12px}
+#pb .dx:hover{border-color:var(--line)} #pb .dx:focus{border-color:#3b82f6;background:rgba(59,130,246,.10)}
+#pb .dx.sv{border-color:#22c55e}
+html.thL #pb .dx{background:#f3f4f6;color:#111827} html.thL #pb .dx:focus{background:#eff6ff}
 #pb .emp{padding:60px 0;text-align:center;color:var(--sub);font-size:14px;line-height:1.8}
 #pb .emp button{margin-top:10px;height:38px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
 #pb .ft{padding:22px 0 40px;font-size:12px;color:var(--sub)}
@@ -4139,6 +4147,7 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
   #pb .ex{grid-column:2/3;grid-row:1/2;text-align:right}
   #pb .ph1{grid-column:1/3}
   #pb .em{grid-column:1/3}
+  #pb .dxw{grid-column:1/3}
 }
 </style>
 <script id="home-phone-js">
@@ -4197,6 +4206,30 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
       if(last && (!D || (+last.t||0)>(+D.at||0))){ D={at:+last.t, by:last.who||'', list:last.list}; keep(); if($('pb')&&$('pb').classList.contains('on')) draw(); }
     }catch(e){}
   }
+  /* ── 직통번호 (12-27): HUB 주소록에 없는 값이라 따로 저장 → HUB 다시 가져와도 안 지워짐.
+     LS 'dbfPhoneDirV1' {m:{키:{v,at,by}}}, 서버 = 출고매칭 숨은 기록 kind 'phonedir' (id 는 늘 새 값: 서버가 같은 id 를 다시 안 받음), 키별 at 늦은 쪽 ── */
+  var DK='dbfPhoneDirV1', DX={m:{}}, DXP=false; try{ DX=JSON.parse(localStorage.getItem(DK)||'null')||{m:{}}; if(!DX.m) DX.m={}; }catch(e){ DX={m:{}}; }
+  function dKey(r){ return r.e?('e:'+String(r.e).trim().toLowerCase()):('n:'+(r.n||'')+'|'+(r.d||'')); }
+  function dGet(r){ var o=DX.m[dKey(r)]; return o&&o.v||''; }
+  function dKeep(){ try{ localStorage.setItem(DK, JSON.stringify(DX)); }catch(e){} }
+  function telFmt(v){ v=String(v||'').trim(); var d=v.replace(/\D/g,''); if(!d||d.length!==v.replace(/[\s\-().]/g,'').length) return v;
+    if(/^02/.test(d)) return d.length===9?d.replace(/^(02)(\d{3})(\d{4})$/,'$1-$2-$3'):d.length===10?d.replace(/^(02)(\d{4})(\d{4})$/,'$1-$2-$3'):v;
+    if(/^1[5-9]\d{2}/.test(d)&&d.length===8) return d.replace(/^(\d{4})(\d{4})$/,'$1-$2');
+    if(d.length===10) return d.replace(/^(\d{3})(\d{3})(\d{4})$/,'$1-$2-$3'); if(d.length===11) return d.replace(/^(\d{3})(\d{4})(\d{4})$/,'$1-$2-$3'); if(d.length===12&&/^050/.test(d)) return d.replace(/^(\d{4})(\d{4})(\d{4})$/,'$1-$2-$3'); return v; }
+  function dMerge(m){ var ch=false; Object.keys(m||{}).forEach(function(k){ var a=m[k], b=DX.m[k]; if(a&&(!b||(+a.at||0)>(+b.at||0))){ DX.m[k]=a; ch=true; } }); return ch; }
+  function dPull(){ var w=cmf(); if(!w) return; var best=null, ch=false;
+    try{ w.eval('state').db.upload.forEach(function(u){ if(u&&u.kind==='phonedir'&&u.m){ if(dMerge(u.m)) ch=true; if(!best||(+u.t||0)>(+best.t||0)) best=u; } }); }catch(e){ return; }
+    if(ch){ dKeep(); if($('pb')&&$('pb').classList.contains('on')&&!(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('dx'))) draw(); }
+    var srvT=best?+best.t||0:0, locT=0; Object.keys(DX.m).forEach(function(k){ locT=Math.max(locT,+DX.m[k].at||0); });
+    if(DXP||locT>srvT) dPush(); }
+  function dPush(){ var w=cmf(); DXP=true; if(!w) return Promise.resolve(false);
+    try{ if(!w.eval('typeof auValid!=="function"||auValid()')){ try{ window.__homeCmFresh&&window.__homeCmFresh(true); }catch(e){} return Promise.resolve(false); } }catch(e){}
+    var t=Date.now(), id='phonedir_'+t, u={id:id, kind:'phonedir', name:'사내 직통번호', rows:Object.keys(DX.m).length, maxS:0, hidden:true, t:t, m:DX.m};
+    return Promise.resolve(w.eval('sync')({payload:{upload:u}})).then(function(){ var ok=false; try{ ok=w.eval('state').db.upload.has(id); if(!ok){ w.eval('state').db.upload.set(id,u); ok=true; } }catch(e){} if(ok) DXP=false; return ok; }, function(){ return false; }); }
+  function dSave(inp){ var k=inp.getAttribute('data-dk'), v=telFmt(inp.value), o=DX.m[k], old=o&&o.v||''; inp.value=v; if(v===old) return;
+    var c=cur(); DX.m[k]={v:v, at:Date.now(), by:c?(c.name||c.id):''}; dKeep();
+    dPush().then(function(ok){ inp.classList.add('sv'); setTimeout(function(){ inp.classList.remove('sv'); },900); toast((inp.getAttribute('data-nm')||'')+' 직통번호 '+(v?'저장':'지움')+(ok?' · 모든 PC 공유':' · 이 PC 저장 (출고매칭 로그인되면 자동 공유)')); }); }
+  setInterval(function(){ try{ dPull(); }catch(e){} },20000); setTimeout(function(){ try{ dPull(); }catch(e){} },8000);
   function push(list){
     var w=cmf(), c=cur(), t=Date.now();
     D={at:t, by:c?(c.name||c.id):'', list:list}; keep();
@@ -4225,6 +4258,8 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
     $('pbQc').onclick=function(){ $('pbQ').value=''; ST.q=''; $('pbSq').classList.remove('has'); draw(); $('pbQ').focus(); };
     $('pbCh').addEventListener('click', function(e){ var x=e.target.closest('button[data-d]'); if(x){ ST.d=x.getAttribute('data-d'); draw(); return; } x=e.target.closest('button[data-ck]'); if(x){ ST.ck=x.getAttribute('data-ck'); draw(); } });
     $('pbTab').addEventListener('click', function(e){ var x=e.target.closest('button[data-tab]'); if(!x) return; ST.tab=x.getAttribute('data-tab'); draw(); $('pbBody').scrollTop=0; });
+    $('pbList').addEventListener('change', function(e){ if(e.target.classList&&e.target.classList.contains('dx')) dSave(e.target); });
+    $('pbList').addEventListener('keydown', function(e){ var t=e.target; if(!(t.classList&&t.classList.contains('dx'))) return; if(e.key==='Enter'){ e.preventDefault(); t.blur(); } else if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); var o=DX.m[t.getAttribute('data-dk')]; t.value=o&&o.v||''; t.blur(); } });
     $('pbList').addEventListener('click', function(e){ var x=e.target.closest('[data-gotab]'); if(x){ ST.tab=x.getAttribute('data-gotab'); draw(); $('pbBody').scrollTop=0; } });
     $('pbList').addEventListener('click', function(e){
       var p=e.target.closest('[data-cp]'); if(p){ copy(p.getAttribute('data-cp'), p.getAttribute('data-lb')); return; }
@@ -4246,6 +4281,7 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
       push(PARSED).then(function(ok){ impClose(); draw(); toast(n+'명 저장'+(ok?' · 모든 PC 공유':' · 이 PC만 (출고매칭 로그인 확인)')); }); };
     document.addEventListener('keydown', function(e){
       if(!w.classList.contains('on')) return;
+      var ae=document.activeElement; if(ae&&ae.classList&&ae.classList.contains('dx')) return;
       if(e.key==='Escape'){ e.stopPropagation(); if(document.activeElement===$('pbQ')&&$('pbQ').value){ $('pbQc').click(); } else close(); }
       else if(e.key==='/' && document.activeElement!==$('pbQ') && !document.activeElement.isContentEditable){ e.preventDefault(); $('pbQ').focus(); }
     }, true);
@@ -4256,15 +4292,15 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
   function copy(v,lb){ var ok=function(){ toast((lb||'')+' 복사됨  '+v); };
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, function(){ fb(); }); else fb();
     function fb(){ var a=document.createElement('textarea'); a.value=v; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); ok(); }catch(e){} a.remove(); } }
-  function open(){ $('pb').classList.add('on'); document.body.style.overflow='hidden'; pull(); draw(); loadCu().then(draw); setTimeout(function(){ $('pbQ').focus(); },30); }
+  function open(){ $('pb').classList.add('on'); document.body.style.overflow='hidden'; pull(); try{ dPull(); }catch(e){} draw(); loadCu().then(draw); setTimeout(function(){ $('pbQ').focus(); },30); }
   function close(){ $('pb').classList.remove('on'); document.body.style.overflow=''; impClose(); }
   function hl(s, q){ s=String(s||''); if(!q||isCho(q)) return esc(s); var i=s.toLowerCase().indexOf(q.toLowerCase()); if(i<0) return esc(s); return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length)); }
   function hit(r, terms){
     return terms.every(function(q){
       if(isCho(q)) return cho(r.n).indexOf(q)>=0;
-      var ql=q.toLowerCase(), all=[r.n,r.g,r.t,r.s,r.d,r.x,r.p,r.e].join(' ').toLowerCase();
+      var ql=q.toLowerCase(), dx=dGet(r), all=[r.n,r.g,r.t,r.s,r.d,r.x,r.p,r.e,dx].join(' ').toLowerCase();
       if(all.indexOf(ql)>=0) return true;
-      var dq=dig(q); return dq.length>=3 && (dig(r.p).indexOf(dq)>=0 || dig(r.x)===dq);
+      var dq=dig(q); return dq.length>=3 && (dig(r.p).indexOf(dq)>=0 || dig(r.x)===dq || dig(dx).indexOf(dq)>=0);
     });
   }
   /* ── 거래처 연락처 = 고객관리(crm.html) «고객 담당자» 와 같은 자료: 매출분석 IDB settings.custInfo[거래처].keyman/contacts + 회사전화 ── */
@@ -4293,14 +4329,15 @@ html.thL #pb .pt button:hover{border-color:#9ca3af}
       '<div class="rk">'+(rk||'&nbsp;')+'</div>'+
       '<div class="ex" title="내선">'+(r.x?'☎ <b>'+hl(r.x,q1)+'</b>':'')+'</div>'+
       (r.p?'<button type="button" class="ph1" data-cp="'+esc(r.p)+'" data-lb="'+esc(r.n)+' 전화" title="누르면 복사">'+hl(r.p,q1)+'</button>':'<span></span>')+
-      (r.e?'<button type="button" class="em" data-cp="'+esc(r.e)+'" data-lb="'+esc(r.n)+' 이메일" title="누르면 복사">'+hl(r.e,q1)+'</button>':'<span></span>')+'</div>';
+      (r.e?'<button type="button" class="em" data-cp="'+esc(r.e)+'" data-lb="'+esc(r.n)+' 이메일" title="누르면 복사">'+hl(r.e,q1)+'</button>':'<span></span>')+
+      '<div class="dxw"><input class="dx" type="tel" inputmode="tel" data-dk="'+esc(dKey(r))+'" data-nm="'+esc(r.n)+'" value="'+esc(dGet(r))+'" placeholder="번호 입력" title="직통번호 · 고치고 Enter 또는 칸 밖을 누르면 저장 (모든 PC 공유)" autocomplete="off"></div></div>';
   }
   function rowCu(r,q1){
     var rk=[r.t?'<b>'+hl(r.t,q1)+'</b>':'', r.s?hl(r.s,q1):''].filter(Boolean).join(' · ');
     return '<div class="row"><div class="nm">'+hl(r.n||'(이름 없음)',q1)+' <span class="rl'+(r.role!=='담당'?' km':'')+'">'+(r.role!=='담당'?'🔑 ':'')+r.role+'</span>'+(r.m?'<small>'+hl(r.m,q1)+'</small>':'')+'</div>'+
       '<div class="rk">'+(rk||'&nbsp;')+'</div><div class="ex"></div>'+
       (r.p?'<button type="button" class="ph1" data-cp="'+esc(r.p)+'" data-lb="'+esc(r.n)+' 전화" title="누르면 복사">'+hl(r.p,q1)+'</button>':'<span></span>')+
-      (r.e?'<button type="button" class="em" data-cp="'+esc(r.e)+'" data-lb="'+esc(r.n)+' 이메일" title="누르면 복사">'+hl(r.e,q1)+'</button>':'<span></span>')+'</div>';
+      (r.e?'<button type="button" class="em" data-cp="'+esc(r.e)+'" data-lb="'+esc(r.n)+' 이메일" title="누르면 복사">'+hl(r.e,q1)+'</button>':'<span></span>')+'<span></span></div>';
   }
   function draw(){
     var c=cur(), L=$('pbList'), terms=ST.q.trim().split(/\s+/).filter(Boolean), q1=terms.length===1?terms[0]:'';
