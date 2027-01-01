@@ -2932,9 +2932,9 @@ button,input,select,textarea{font-family:inherit}
   // 업체 + 제품 : 그 업체의 매출(매입처면 매입) 제품별 요약, 줄을 누르면 거래 이력
   function bomParty(q, spl){
     if(!PKU){ pkLoad().then(function(){ if($('srin') && $('srin').querySelector('tr[data-pv]')) bomParty(q,spl); }); }
-    var y=new Date().getFullYear(), sec=[], PV={};
+    var sec=[], PV={};
     [['sales','📈 매출','sp','업체'],['purch','📦 매입','pp','매입처']].forEach(function(S){
-      var R=DATA[S[0]]||[], rows=R.filter(function(r){ return r.party && hitAll(r.ck,spl.c) && (!spl.p.length || hitAll(r.pk,spl.p)); });
+      var yb=yBase(S[0]), y=yb.y, R=DATA[S[0]]||[], rows=R.filter(function(r){ return r.party && hitAll(r.ck,spl.c) && (!spl.p.length || hitAll(r.pk,spl.p)); });
       if(!rows.length) return;
       var parties={}; rows.forEach(function(r){ parties[r.party]=(parties[r.party]||0)+(r.supply||0); });
       var G=groupBy(rows,function(r){ return r.code+'|'+r.name+'|'+r.spec; }).map(function(g){
@@ -2944,8 +2944,8 @@ button,input,select,textarea{font-family:inherit}
       PV[S[2]]=G;
       var pl=Object.keys(parties).sort(function(a,b){ return parties[b]-parties[a]; });
       var tot=G.reduce(function(a,g){ return a+g.st.amt; },0), ytot=G.reduce(function(a,g){ return a+g.ya; },0);
-      sec.push('<div class="bm-sec">'+S[1]+' · '+pl.map(function(x){ return '<b>'+esc(x)+'</b>'; }).join(', ')+' <span class="muted">— '+G.length+'개 제품 · 올해 '+won(ytot)+'원 · 전체 '+won(tot)+'원 · 줄을 누르면 거래 이력</span></div>'+
-        '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1100px"><thead><tr><th>품번</th><th>품명</th><th>규격</th><th class="n">최근 단가</th><th class="d">최근 거래</th><th class="n">포장단위</th>'+(pl.length>1?'<th>'+S[3]+'</th>':'')+'<th class="n">올해 수량</th><th class="n">올해 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">건수</th><th></th></tr></thead><tbody>'+
+      sec.push('<div class="bm-sec">'+S[1]+' · '+pl.map(function(x){ return '<b>'+esc(x)+'</b>'; }).join(', ')+' <span class="muted">— '+G.length+'개 제품 · '+yb.lab+' '+won(ytot)+'원 · 전체 '+won(tot)+'원 · 줄을 누르면 거래 이력</span></div>'+
+        '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1100px"><thead><tr><th>품번</th><th>품명</th><th>규격</th><th class="n">최근 단가</th><th class="d">최근 거래</th><th class="n">포장단위</th>'+(pl.length>1?'<th>'+S[3]+'</th>':'')+'<th class="n">'+yb.lab+' 수량</th><th class="n">'+yb.lab+' 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">건수</th><th></th></tr></thead><tbody>'+
         G.map(function(g,i){ var inB=BOMD && bomKids(g.f.code).length ? g.f.code : (BOMD ? bomFind(g.f.code) : '');
           return '<tr class="pick" data-pv="'+S[2]+'" data-gi="'+i+'"><td class="code">'+esc(g.f.code)+'</td><td class="nm"><b>'+esc(g.f.name)+'</b></td><td>'+esc(g.f.spec)+'</td><td class="n" data-v="'+(g.st.lastP?g.st.lastP.price:'')+'"><b>'+(g.st.lastP?won(g.st.lastP.price):'—')+'</b></td><td class="d">'+ymd(g.st.last.t)+'</td>'+pkCell([g.f.code],g.rows,g.f.name+(g.f.spec?' '+g.f.spec:''))+
             (pl.length>1?'<td>'+esc(g.st.last.party)+'</td>':'')+'<td class="n" data-v="'+g.yq+'">'+(g.yq?num(g.yq):'—')+'</td><td class="n" data-v="'+g.ya+'">'+(g.ya?won(g.ya):'—')+'</td><td class="n">'+num(g.st.qty)+'</td><td class="n">'+won(g.st.amt)+'</td><td class="n">'+g.st.n+'</td>'+
@@ -2973,13 +2973,13 @@ button,input,select,textarea{font-family:inherit}
   // 검색한 제품을 매출한 업체(올해·전체), 줄을 누르면 그 업체의 이 제품 거래
   function custSection(rows, pTerms, title){
     if(!rows || !rows.length) return '';
-    var y=new Date().getFullYear(), m={};
+    var y=yBase('sales').y, m={};
     rows.forEach(function(r){ if(!r.party) return; var x=m[r.party]||(m[r.party]={p:r.party, yq:0, ya:0, q:0, a:0, n:0, t:0, codes:{}});
       x.q+=r.qty||0; x.a+=r.supply||0; x.n++; if(r.y===y){ x.yq+=r.qty||0; x.ya+=r.supply||0; } if(r.t>x.t){ x.t=r.t; x.lp=r.ok?r.price:x.lp; } x.codes[r.code]=1; });
     var L=Object.keys(m).map(function(k){ return m[k]; }).sort(function(a,b){ return b.ya-a.ya || b.a-a.a; });
     CUSTP={L:L, p:pTerms};
     return '<div class="bm-sec cpHd" style="margin-top:4px">🏢 '+(title||'매출한 업체')+' <b>'+L.length+'</b>곳'+(L.length>8?'<span class="cpQw"><input type="search" class="cpQ" placeholder="업체 검색 (이름 일부)" aria-label="업체 검색"><em class="cpN"></em></span>':'')+'</div>'+
-      '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:900px"><thead><tr><th>업체</th><th class="n">최근 단가</th><th class="d">최근 거래</th><th class="n">제품 수</th><th class="n">올해 수량</th><th class="n">올해 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">건수</th></tr></thead><tbody>'+
+      '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:900px"><thead><tr><th>업체</th><th class="n">최근 단가</th><th class="d">최근 거래</th><th class="n">제품 수</th><th class="n">'+yBase('sales').lab+' 수량</th><th class="n">'+yBase('sales').lab+' 금액</th><th class="n">전체 수량</th><th class="n">전체 금액</th><th class="n">건수</th></tr></thead><tbody>'+
       L.map(function(x,i){ return '<tr class="pick" data-cp="'+i+'" data-cpn="'+esc(pnorm(x.p))+'"><td class="nm"><b>'+esc(x.p)+'</b></td><td class="n" data-v="'+(x.lp||'')+'">'+(x.lp?won(x.lp):'—')+'</td><td class="d">'+ymd(x.t)+'</td><td class="n">'+Object.keys(x.codes).length+'</td><td class="n" data-v="'+x.yq+'">'+(x.yq?num(x.yq):'—')+'</td><td class="n" data-v="'+x.ya+'">'+(x.ya?won(x.ya):'—')+'</td><td class="n">'+num(x.q)+'</td><td class="n">'+won(x.a)+'</td><td class="n">'+x.n+'</td></tr>'; }).join('')+
       '</tbody></table></div>';
   }
@@ -3024,7 +3024,7 @@ button,input,select,textarea{font-family:inherit}
     if(!x) return '<div class="bm-sec">'+title+'</div><div class="snote">생산일지에 이 원자재 사용 기록이 없습니다. ('+esc(P.note())+')</div>';
     var ms=P.recentMonths(12), a=P.avg(x.byYm,12);
     return plcBox(x, grade, t, w)+'<div class="bm-sec">'+title+' <b>'+x.list.length+'</b>종 <span class="muted">— 월평균 '+won(a)+'kg ('+esc((ms[0]||'').replace('-','.'))+'~'+esc((ms[ms.length-1]||'').replace('-','.'))+', 이번 달 제외) · 합계 '+won(x.used)+'kg · 제품을 누르면 그 제품 화면</span></div>'+
-      '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1000px"><thead><tr><th>최근 월사용</th><th>품번</th><th>품명</th><th>규격</th><th class="n">사용중량</th><th class="n">생산수량</th><th class="n">EA당 실사용</th><th class="n">비중</th><th class="n">건수</th><th class="n">올해 매출 (수량/금액)</th></tr></thead><tbody>'+
+      '<div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1000px"><thead><tr><th>최근 월사용</th><th>품번</th><th>품명</th><th>규격</th><th class="n">사용중량</th><th class="n">생산수량</th><th class="n">EA당 실사용</th><th class="n">비중</th><th class="n">건수</th><th class="n">'+yBase('sales').lab+' 매출 (수량/금액)</th></tr></thead><tbody>'+
       x.list.map(function(p){ var v=DATA.sales?spSum(spQuick(p.code,{name:p.name,spec:p.spec})):null, bc=BOMD?(bomKids(p.code).length?p.code:(bomFind(p.code)||p.code)):p.code;
         return '<tr class="pick" data-fp="'+esc(bc)+'"><td class="d">'+esc(p.last)+'</td><td class="code">'+esc(p.code)+'</td><td class="nm"><b>'+esc(p.name)+'</b></td><td>'+esc(p.spec)+'</td><td class="n" data-v="'+p.used+'">'+kg(p.used)+'</td><td class="n">'+won(p.prod)+'</td><td class="n" data-v="'+(p.prod?p.used/p.prod:'')+'">'+(p.prod>0?num(Math.round(p.used/p.prod*1000)/1000)+' kg':'—')+'</td><td class="n">'+(x.used>0?Math.round(p.used/x.used*100):0)+'%</td><td class="n">'+won(p.n)+'</td>'+
           (v&&(v.q||v.a)?'<td class="n" data-v="'+v.a+'">'+qa(v.q,v.a)+'</td>':'<td class="n muted" data-v="">—</td>')+'</tr>'; }).join('')+'</tbody></table></div>';
@@ -3163,16 +3163,16 @@ button,input,select,textarea{font-family:inherit}
     var P=BM.prods, R=BM.raws, PRW=BM.praws||[];
     if(!P.length && !R.length && !PRW.length){ show(head('제품/원자재 검색 · '+esc(BM.q),'0건')+'<div class="snote">BOM 에서 찾지 못했습니다. 제품은 품번·품명·규격 일부(예: DB-2BH134, 십자앙카), 원자재는 이름·두께(예: EGI 1.6, STS430)로 찾아 보세요.</div>'+bomFoot()); return; }
     var LIM=300, h='';
-    if(R.length) h+='<div class="bm-sec">🧱 원자재·부자재 <b>'+R.length+'</b>건 <span class="muted">— 누르면 이 자재가 들어가는 제품</span></div><div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1300px"><thead><tr><th>구분</th><th>자재 품번</th><th>품명</th><th>규격</th><th>단위</th><th class="n">포장단위</th><th class="n">매입단가 최저~최고</th><th class="n">사용 제품</th><th class="n">월평균 매입</th><th class="n">올해 매입</th><th class="n">발주주기</th><th class="n">마지막 입고</th></tr></thead><tbody>'+
+    if(R.length) h+='<div class="bm-sec">🧱 원자재·부자재 <b>'+R.length+'</b>건 <span class="muted">— 누르면 이 자재가 들어가는 제품</span></div><div class="sbox" style="margin-bottom:16px"><table class="gs" style="min-width:1300px"><thead><tr><th>구분</th><th>자재 품번</th><th>품명</th><th>규격</th><th>단위</th><th class="n">포장단위</th><th class="n">매입단가 최저~최고</th><th class="n">사용 제품</th><th class="n">월평균 매입</th><th class="n">'+yBase('purch').lab+' 매입</th><th class="n">발주주기</th><th class="n">마지막 입고</th></tr></thead><tbody>'+
       R.slice(0,LIM).map(function(r,i){ var bq=DATA.purch?bpQuick(r):[], b=DATA.purch?bpSum(bq):null; return '<tr class="pick" data-br="'+i+'"><td>'+bomKind(r.kind)+'</td><td class="code">'+codeHtml(r.code,bq)+'</td><td class="nm"><b>'+esc(r.name)+'</b></td><td>'+esc(r.spec)+'</td><td class="d">'+esc(r.unit||'')+'</td>'+pkCell([r.code].concat(topCode(bq)), bq, r.name+(r.spec?' '+r.spec:''))+(DATA.purch?prCell(bq):'<td class="n muted" data-v="">—</td>')+'<td class="n">'+r.n.toLocaleString()+'종</td>'+
         (b&&b.n?'<td class="n" data-v="'+b.mq+'">'+qa(b.mq,b.ma,r.unit)+'</td><td class="n" data-v="'+b.q+'">'+qa(b.q,b.a,r.unit)+'</td><td class="n" data-v="'+(b.gap||'')+'">'+(b.gap?b.gap+'일':'—')+'</td><td class="d">'+ymd(b.last)+'</td>':'<td class="n muted" data-v="">매입 기록 없음</td><td class="n muted" data-v="">—</td><td class="n muted" data-v="">—</td><td class="d muted" data-v="">—</td>')+'</tr>'; }).join('')+'</tbody></table></div>';
     if(PRW.length) h+=plogRawTable(PRW, 'pr');
-    if(P.length) h+='<div class="bm-sec">📦 제품·반제품 <b>'+P.length+'</b>건 <span class="muted">— 누르면 이 제품에 쓰는 원자재</span></div><div class="sbox"><table class="gs" style="min-width:1200px"><thead><tr><th>구분</th><th>품번</th><th>품명</th><th>규격</th><th class="n">포장단위</th><th class="n">제품단가 최저~최고</th><th class="n">하위 품목</th><th class="n">월평균 매출 (수량/금액)</th><th class="n">올해 매출 (수량/금액)</th></tr></thead><tbody>'+
+    if(P.length) h+='<div class="bm-sec">📦 제품·반제품 <b>'+P.length+'</b>건 <span class="muted">— 누르면 이 제품에 쓰는 원자재</span></div><div class="sbox"><table class="gs" style="min-width:1200px"><thead><tr><th>구분</th><th>품번</th><th>품명</th><th>규격</th><th class="n">포장단위</th><th class="n">제품단가 최저~최고</th><th class="n">하위 품목</th><th class="n">월평균 매출 (수량/금액)</th><th class="n">'+yBase('sales').lab+' 매출 (수량/금액)</th></tr></thead><tbody>'+
       P.slice(0,LIM).map(function(p,i){ var sq=DATA.sales?spQuick(p.code,{name:p.name,spec:p.spec}):[], v=DATA.sales?spSum(sq):null; return '<tr class="pick" data-bp="'+i+'"><td>'+bomKind(p.kind)+'</td><td class="code">'+codeHtml(p.code,sq)+'</td><td class="nm"><b>'+esc(p.name)+'</b></td><td>'+esc(p.spec)+'</td>'+pkCell([p.code].concat(topCode(sq)), sq, p.name+(p.spec?' '+p.spec:''))+(DATA.sales?prCell(sq):'<td class="n muted" data-v="">—</td>')+'<td class="n">'+(p.plogOnly?'<span class="plg" title="BOM 에 없고 생산일지에만 있는 품번">🏭 생산일지</span>':p.n+'개')+'</td>'+
-        (v&&(v.q||v.a)?'<td class="n" data-v="'+v.ma+'">'+qa(v.mq,v.ma)+'</td><td class="n" data-v="'+v.a+'">'+qa(v.q,v.a)+'</td>':'<td class="n muted" data-v="">올해 매출 없음</td><td class="n muted" data-v="">—</td>')+'</tr>'; }).join('')+'</tbody></table></div>';
+        (v&&(v.q||v.a)?'<td class="n" data-v="'+v.ma+'">'+qa(v.mq,v.ma)+'</td><td class="n" data-v="'+v.a+'">'+qa(v.q,v.a)+'</td>':'<td class="n muted" data-v="">'+yBase('sales').lab+' 매출 없음</td><td class="n muted" data-v="">—</td>')+'</tr>'; }).join('')+'</tbody></table></div>';
     if(P.length && DATA.sales){ var seenR=new Set(), cr=[]; P.slice(0,LIM).forEach(function(p){ spQuick(p.code,{name:p.name,spec:p.spec}).forEach(function(r){ if(!seenR.has(r)){ seenR.add(r); cr.push(r); } }); });
       h+=custSection(cr, terms(BM.q), '검색한 제품을 매출한 업체'); if(CUSTP) CUSTP.label=BM.q; }
-    show(head('제품/원자재 검색 · '+esc(BM.q), (P.length+R.length+PRW.length).toLocaleString()+'건')+h+((P.length>LIM||R.length>LIM)?'<div class="snote">각 '+LIM+'건까지만 표시합니다. 검색어를 더 좁혀 주세요.</div>':'')+'<div class="snote">월평균 = 올해 합계 ÷ 올해 지난 개월 수(이번 달 포함). 발주주기 = 입고한 날들 사이의 평균 일수(전체 기간).</div>'+bomFoot());
+    show(head('제품/원자재 검색 · '+esc(BM.q), (P.length+R.length+PRW.length).toLocaleString()+'건')+h+((P.length>LIM||R.length>LIM)?'<div class="snote">각 '+LIM+'건까지만 표시합니다. 검색어를 더 좁혀 주세요.</div>':'')+'<div class="snote">월평균 = 올해 합계 ÷ 올해 지난 개월 수(이번 달 포함, 올해 자료가 없으면 지난해 합계 ÷ 12). 발주주기 = 입고한 날들 사이의 평균 일수(전체 기간).</div>'+bomFoot());
     custBind();
     $('srin').querySelectorAll('tr[data-bp]').forEach(function(tr){ tr.addEventListener('click', function(){ var c=BM.prods[+tr.getAttribute('data-bp')].code; nav(function(){ bomProd(c, true); }); }); });
     $('srin').querySelectorAll('tr[data-br]').forEach(function(tr){ tr.addEventListener('click', function(){ var c=BM.raws[+tr.getAttribute('data-br')].code; nav(function(){ bomRaw(c, true); }); }); });
@@ -3233,8 +3233,8 @@ button,input,select,textarea{font-family:inherit}
     h+=(useBom?'<span class="co-i"><span class="muted" style="font-size:12px">직접 투입</span><b>'+direct.length+'</b>곳</span>':'')+'<span class="co-i"><span class="muted" style="font-size:12px">사용 제품</span><b>'+cnt+'</b>종</span>'+(px?'<span class="co-i"><span class="muted" style="font-size:12px">월평균 사용</span><b>'+won(PLOG.avg(px.byYm,12))+'</b>kg</span>':'')+'</div></div>';
     var bpx=bpSection([{code:code, name:inf.name, spec:inf.spec, kind:inf.kind}]);
     if(useBom){ h+='<div class="bm-sec">📦 이 자재가 들어가는 제품 <span class="muted">— 제조원가 BOM 기준 (생산일지 기록 없음) · 제품을 누르면 그 제품의 원자재 전체</span></div>';
-    h+=tops.length?'<div class="sbox"><table class="gs" style="min-width:1000px"><thead><tr><th>제품 품번</th><th>품명</th><th>규격</th><th>거쳐 가는 반제품</th><th class="n">월평균 매출 (수량/금액)</th><th class="n">올해 매출 (수량/금액)</th></tr></thead><tbody>'+
-      tops.map(function(t){ var v=DATA.sales?spSum(spQuick(t.code,{name:t.name,spec:t.spec})):null, vc=v&&(v.q||v.a)?'<td class="n" data-v="'+v.ma+'">'+qa(v.mq,v.ma)+'</td><td class="n" data-v="'+v.a+'">'+qa(v.q,v.a)+'</td>':'<td class="n muted" data-v="">올해 매출 없음</td><td class="n muted" data-v="">—</td>'; return '<tr class="pick" data-fp="'+esc(t.code)+'"><td class="code">'+esc(t.code)+'</td><td class="nm"><b>'+esc(t.name||'(이름 없음)')+'</b></td><td>'+esc(t.spec)+'</td><td class="muted" style="font-size:12px">'+esc(t.via.slice(0,4).join(' · '))+(t.via.length>4?' 외 '+(t.via.length-4):'')+'</td>'+vc+'</tr>'; }).join('')+'</tbody></table></div>'
+    h+=tops.length?'<div class="sbox"><table class="gs" style="min-width:1000px"><thead><tr><th>제품 품번</th><th>품명</th><th>규격</th><th>거쳐 가는 반제품</th><th class="n">월평균 매출 (수량/금액)</th><th class="n">'+yBase('sales').lab+' 매출 (수량/금액)</th></tr></thead><tbody>'+
+      tops.map(function(t){ var v=DATA.sales?spSum(spQuick(t.code,{name:t.name,spec:t.spec})):null, vc=v&&(v.q||v.a)?'<td class="n" data-v="'+v.ma+'">'+qa(v.mq,v.ma)+'</td><td class="n" data-v="'+v.a+'">'+qa(v.q,v.a)+'</td>':'<td class="n muted" data-v="">'+yBase('sales').lab+' 매출 없음</td><td class="n muted" data-v="">—</td>'; return '<tr class="pick" data-fp="'+esc(t.code)+'"><td class="code">'+esc(t.code)+'</td><td class="nm"><b>'+esc(t.name||'(이름 없음)')+'</b></td><td>'+esc(t.spec)+'</td><td class="muted" style="font-size:12px">'+esc(t.via.slice(0,4).join(' · '))+(t.via.length>4?' 외 '+(t.via.length-4):'')+'</td>'+vc+'</tr>'; }).join('')+'</tbody></table></div>'
       :'<div class="snote">이 자재를 쓰는 제품을 찾지 못했습니다.</div>'; }
     if(pr0 && !(useBom&&PLOG.ok())) h+=plogUseSection(pr0.grade, pr0.t, pr0.w, '📦 이 원자재를 실제로 쓴 제품 <span class="muted" style="font-weight:400">(원자재 사용현황 · '+esc((pr0.grade||'')+' '+pr0.t+'x'+pr0.w)+')</span>');
     h+=bpx;
@@ -3264,16 +3264,23 @@ button,input,select,textarea{font-family:inherit}
   }
   function bpQuick(mat){ var I=bpIdx(); return I.c[bpCode(mat.code)] || I.ns[bpN(mat.name)+'|'+bpN(mat.spec)] || []; }
   function spQuick(code, inf){ var I=spIdx(); return I.c[bomNk(code)] || (inf.name ? I.ns[bpN(inf.name)+'|'+bpN(inf.spec)] : null) || []; }
+  // 2027-01 : 올해 자료가 아직 없으면 자료가 있는 마지막 해로 셈 (1월 초에 «올해 매출 없음»만 나오던 문제). k = 'sales' | 'purch'
+  var YBC={};
+  function yBase(k){
+    var R=DATA[k]||[], c=YBC[k]; if(c && c.src===R && c.cy===new Date().getFullYear()) return c;
+    var now=new Date(), cy=now.getFullYear(), mx=0; for(var i=0;i<R.length;i++){ var v=+R[i].y; if(v>mx && v<=cy) mx=v; }
+    return YBC[k]=(!mx||mx===cy) ? {src:R, cy:cy, y:cy, m:now.getMonth()+1, lab:'올해'} : {src:R, cy:cy, y:mx, m:12, lab:mx+'년'};
+  }
   // 목록용 요약: 올해 매입·월평균·발주주기·마지막 입고 / 올해 매출·월평균
   function bpSum(rows){
-    var y=new Date().getFullYear(), mths=new Date().getMonth()+1, q=0, a=0, days={}, last=0;
+    var yb=yBase('purch'), y=yb.y, mths=yb.cy===y?new Date().getMonth()+1:12, q=0, a=0, days={}, last=0;
     rows.forEach(function(r){ if(r.y===y){ q+=r.qty; a+=r.supply||r.qty*r.price; } var d=new Date(r.t); days[d.getFullYear()*10000+d.getMonth()*100+d.getDate()]=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); if(r.t>last) last=r.t; });
     var ds=Object.keys(days).map(function(k){ return days[k]; }).sort(function(x,z){ return x-z; }), gap=0;
     if(ds.length>1) gap=Math.round((ds[ds.length-1]-ds[0])/86400000/(ds.length-1));
     return {q:q, a:a, mq:q/mths, ma:a/mths, gap:gap, last:last, n:ds.length};
   }
   function spSum(rows){
-    var y=new Date().getFullYear(), mths=new Date().getMonth()+1, q=0, a=0;
+    var yb=yBase('sales'), y=yb.y, mths=yb.cy===y?new Date().getMonth()+1:12, q=0, a=0;
     rows.forEach(function(r){ if(r.y===y){ q+=r.qty||0; a+=r.supply||0; } });
     return {q:q, a:a, mq:q/mths, ma:a/mths};
   }
